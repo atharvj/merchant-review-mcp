@@ -1,0 +1,193 @@
+{
+  "sample_id": "uci-yelp-30-b93f1f8438386bce",
+  "seed": 20261024,
+  "sample_size": 30,
+  "sampling": "Rank all 1-based source lines by SHA256(ASCII '<seed>:<line>'), take first 30, display in source-line order; no label stratification.",
+  "source_file": "yelp_labelled.txt",
+  "source_sha256": "c76468b7b5c6e56a0804d728345c5f84aa2142ddb214420f61cc9cfd4c00d2ea",
+  "dataset_url": "https://archive.ics.uci.edu/dataset/331/sentiment%2Blabelled%2Bsentences",
+  "doi": "https://doi.org/10.24432/C57604",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "reviews": [
+    {
+      "review_id": "yelp-0053",
+      "source_line": 53,
+      "sentence": "Their chow mein is so good!",
+      "page": 1
+    },
+    {
+      "review_id": "yelp-0097",
+      "source_line": 97,
+      "sentence": "Will be back again!",
+      "page": 1
+    },
+    {
+      "review_id": "yelp-0101",
+      "source_line": 101,
+      "sentence": "Our server was fantastic and when he found out the wife loves roasted garlic and bone marrow, he added extra to our meal and another marrow to go!",
+      "page": 1
+    },
+    {
+      "review_id": "yelp-0115",
+      "source_line": 115,
+      "sentence": "Good prices.",
+      "page": 1
+    },
+    {
+      "review_id": "yelp-0175",
+      "source_line": 175,
+      "sentence": "Everything on the menu is terrific and we were also thrilled that they made amazing accommodations for our vegetarian daughter.",
+      "page": 1
+    },
+    {
+      "review_id": "yelp-0201",
+      "source_line": 201,
+      "sentence": "I had heard good things about this place, but it exceeding every hope I could have dreamed of.",
+      "page": 2
+    },
+    {
+      "review_id": "yelp-0216",
+      "source_line": 216,
+      "sentence": "Waitress was good though!",
+      "page": 2
+    },
+    {
+      "review_id": "yelp-0223",
+      "source_line": 223,
+      "sentence": "Lobster Bisque, Bussell Sprouts, Risotto, Filet ALL needed salt and pepper..and of course there is none at the tables.",
+      "page": 2
+    },
+    {
+      "review_id": "yelp-0268",
+      "source_line": 268,
+      "sentence": "Thus far, have only visited twice and the food was absolutely delicious each time.",
+      "page": 2
+    },
+    {
+      "review_id": "yelp-0305",
+      "source_line": 305,
+      "sentence": "Good Service-check!",
+      "page": 2
+    },
+    {
+      "review_id": "yelp-0338",
+      "source_line": 338,
+      "sentence": "The burger... I got the \"Gold Standard\" a $17 burger and was kind of disappointed.",
+      "page": 3
+    },
+    {
+      "review_id": "yelp-0409",
+      "source_line": 409,
+      "sentence": "Service was fantastic.",
+      "page": 3
+    },
+    {
+      "review_id": "yelp-0432",
+      "source_line": 432,
+      "sentence": "We loved the biscuits!!!",
+      "page": 3
+    },
+    {
+      "review_id": "yelp-0542",
+      "source_line": 542,
+      "sentence": "We waited for thirty minutes to be seated (although there were 8 vacant tables and we were the only folks waiting).",
+      "page": 3
+    },
+    {
+      "review_id": "yelp-0544",
+      "source_line": 544,
+      "sentence": "I won't try going back there even if it's empty.",
+      "page": 3
+    },
+    {
+      "review_id": "yelp-0612",
+      "source_line": 612,
+      "sentence": "I checked out this place a couple years ago and was not impressed.",
+      "page": 4
+    },
+    {
+      "review_id": "yelp-0646",
+      "source_line": 646,
+      "sentence": "Very bad Experience!",
+      "page": 4
+    },
+    {
+      "review_id": "yelp-0650",
+      "source_line": 650,
+      "sentence": "We won't be going back anytime soon!",
+      "page": 4
+    },
+    {
+      "review_id": "yelp-0696",
+      "source_line": 696,
+      "sentence": "Went for lunch - service was slow.",
+      "page": 4
+    },
+    {
+      "review_id": "yelp-0708",
+      "source_line": 708,
+      "sentence": "Would not recommend to others.",
+      "page": 4
+    },
+    {
+      "review_id": "yelp-0760",
+      "source_line": 760,
+      "sentence": "The service was poor and thats being nice.",
+      "page": 5
+    },
+    {
+      "review_id": "yelp-0794",
+      "source_line": 794,
+      "sentence": "The classic Maine Lobster Roll was fantastic.",
+      "page": 5
+    },
+    {
+      "review_id": "yelp-0829",
+      "source_line": 829,
+      "sentence": "The service here is fair at best.",
+      "page": 5
+    },
+    {
+      "review_id": "yelp-0866",
+      "source_line": 866,
+      "sentence": "They have a plethora of salads and sandwiches, and everything I've tried gets my seal of approval.",
+      "page": 5
+    },
+    {
+      "review_id": "yelp-0901",
+      "source_line": 901,
+      "sentence": "Spend your money elsewhere.",
+      "page": 5
+    },
+    {
+      "review_id": "yelp-0907",
+      "source_line": 907,
+      "sentence": "After the disappointing dinner we went elsewhere for dessert.",
+      "page": 6
+    },
+    {
+      "review_id": "yelp-0925",
+      "source_line": 925,
+      "sentence": "However, there was so much garlic in the fondue, it was barely edible.",
+      "page": 6
+    },
+    {
+      "review_id": "yelp-0969",
+      "source_line": 969,
+      "sentence": "We've have gotten a much better service from the pizza place next door than the services we received from this restaurant.",
+      "page": 6
+    },
+    {
+      "review_id": "yelp-0972",
+      "source_line": 972,
+      "sentence": "The ambiance isn't much better.",
+      "page": 6
+    },
+    {
+      "review_id": "yelp-0986",
+      "source_line": 986,
+      "sentence": "The problem I have is that they charge $11.99 for a sandwich that is no bigger than a Subway sub (which offers better and more amount of vegetables).",
+      "page": 6
+    }
+  ]
+}

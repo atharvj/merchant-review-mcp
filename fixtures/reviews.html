@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Synthetic Merchant Review Fixture</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; color: #172638; background: #eef2f6; font: 20px/1.6 system-ui, sans-serif; }
+    .banner { position: fixed; z-index: 10; top: 0; width: 100%; padding: 10px 28px; color: white; background: #773b14; font-size: 18px; font-weight: 700; }
+    main { max-width: 1040px; margin: auto; padding: 76px 28px 80px; }
+    .hero { min-height: 1250px; padding: 28px; background: white; border-radius: 12px; }
+    .product { margin-top: 120px; padding: 40px; background: #e1edf6; }
+    h1 { font-size: 38px; } h2 { font-size: 34px; scroll-margin-top: 70px; }
+    h3 { font-size: 25px; margin: 8px 0; }
+    .review-card { min-height: 390px; padding: 28px; margin: 20px 0; background: white; border: 2px solid #cbd6e1; border-radius: 12px; }
+    .rating { color: #714207; font-weight: 700; }
+    .author { color: #405367; font-size: 18px; }
+    .review-card p { font-size: 22px; }
+  </style>
+</head>
+<body>
+  <header class="banner">SYNTHETIC TEST CONTENT — fictional merchant, customers, and reviews</header>
+  <main>
+    <div class="hero">
+      <h1>Maple Lane Home — demo merchant</h1>
+      <p>This page is a local browser-automation fixture. All names, orders, ratings, and customer statements are invented. They describe no real merchant.</p>
+      <div class="product"><h2>Sample ceramic mug</h2><p>The review section is deliberately below the first screen so scrolling can be tested. There are no purchase, login, or submission actions on this page.</p></div>
+    </div>
+    <section id="customer-reviews" aria-labelledby="reviews-heading">
+      <h2 id="reviews-heading">Customer Reviews</h2>
+      <p>Five synthetic written reviews for screenshot testing. No real customer data.</p>
+      <article class="review-card" data-review>
+        <span class="rating">Synthetic rating: 5 out of 5</span><h3>Carefully packed and comfortable to hold</h3>
+        <div class="author">Fictional customer Avery — October 12, 2026</div>
+        <p itemprop="reviewBody">The mug arrived in a sturdy cardboard box with plenty of paper padding. The handle felt comfortable during breakfast, and the blue glaze matched the sample photograph. I washed it by hand twice and did not notice any marks or chips.</p>
+      </article>
+      <article class="review-card" data-review>
+        <span class="rating">Synthetic rating: 3 out of 5</span><h3>Good mug, slower delivery than expected</h3>
+        <div class="author">Fictional customer Morgan — October 14, 2026</div>
+        <p itemprop="reviewBody">The mug itself looks nice on my kitchen shelf and holds the amount of coffee I expected. Delivery took four extra days beyond the estimate. The tracking page was updated eventually, but I would have appreciated a clearer message about the delay.</p>
+      </article>
+      <article class="review-card" data-review>
+        <span class="rating">Synthetic rating: 4 out of 5</span><h3>A smaller handle than I expected</h3>
+        <div class="author">Fictional customer Taylor — October 16, 2026</div>
+        <p itemprop="reviewBody">The ceramic feels substantial and the surface is smooth around the rim. My only difficulty is fitting three fingers through the handle. I can still use it comfortably with two fingers, and it has become the cup I keep next to my reading chair.</p>
+      </article>
+      <article class="review-card" data-review>
+        <span class="rating">Synthetic rating: 2 out of 5</span><h3>Replacement needed after a chipped rim</h3>
+        <div class="author">Fictional customer Jordan — October 18, 2026</div>
+        <p itemprop="reviewBody">A small chip was visible on the rim when I unpacked the mug, so I set it aside without using it. The support team answered my message the following afternoon and offered a replacement. I am waiting for the new parcel before deciding whether to order again.</p>
+      </article>
+      <article class="review-card" data-review>
+        <span class="rating">Synthetic rating: 5 out of 5</span><h3>A useful gift with a clear care card</h3>
+        <div class="author">Fictional customer Casey — October 20, 2026</div>
+        <p itemprop="reviewBody">I bought the sample mug as a birthday gift for my sister. The included care card explained how to clean it and avoid sudden temperature changes. She liked the simple shape and said that the wide base made it feel steady on her small desk.</p>
+      </article>
+    </section>
+  </main>
+</body>
+</html>

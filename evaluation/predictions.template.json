@@ -1,0 +1,187 @@
+{
+  "sample_id": "uci-yelp-30-b93f1f8438386bce",
+  "run_id": "REPLACE_WITH_YOUR_RUN_ID",
+  "model_description": "REPLACE_WITH_MODEL_SHOWN_IN_CHATGPT_WORK",
+  "predictions": [
+    {
+      "review_id": "yelp-0053",
+      "sentiment": null,
+      "confidence": null,
+      "evidence": ""
+    },
+    {
+      "review_id": "yelp-0097",
+      "sentiment": null,
+      "confidence": null,
+      "evidence": ""
+    },
+    {
+      "review_id": "yelp-0101",
+      "sentiment": null,
+      "confidence": null,
+      "evidence": ""
+    },
+    {
+      "review_id": "yelp-0115",
+      "sentiment": null,
+      "confidence": null,
+      "evidence": ""
+    },
+    {
+      "review_id": "yelp-0175",
+      "sentiment": null,
+      "confidence": null,
+      "evidence": ""
+    },
+    {
+      "review_id": "yelp-0201",
+      "sentiment": null,
+      "confidence": null,
+      "evidence": ""
+    },
+    {
+      "review_id": "yelp-0216",
+      "sentiment": null,
+      "confidence": null,
+      "evidence": ""
+    },
+    {
+      "review_id": "yelp-0223",
+      "sentiment": null,
+      "confidence": null,
+      "evidence": ""
+    },
+    {
+      "review_id": "yelp-0268",
+      "sentiment": null,
+      "confidence": null,
+      "evidence": ""
+    },
+    {
+      "review_id": "yelp-0305",
+      "sentiment": null,
+      "confidence": null,
+      "evidence": ""
+    },
+    {
+      "review_id": "yelp-0338",
+      "sentiment": null,
+      "confidence": null,
+      "evidence": ""
+    },
+    {
+      "review_id": "yelp-0409",
+      "sentiment": null,
+      "confidence": null,
+      "evidence": ""
+    },
+    {
+      "review_id": "yelp-0432",
+      "sentiment": null,
+      "confidence": null,
+      "evidence": ""
+    },
+    {
+      "review_id": "yelp-0542",
+      "sentiment": null,
+      "confidence": null,
+      "evidence": ""
+    },
+    {
+      "review_id": "yelp-0544",
+      "sentiment": null,
+      "confidence": null,
+      "evidence": ""
+    },
+    {
+      "review_id": "yelp-0612",
+      "sentiment": null,
+      "confidence": null,
+      "evidence": ""
+    },
+    {
+      "review_id": "yelp-0646",
+      "sentiment": null,
+      "confidence": null,
+      "evidence": ""
+    },
+    {
+      "review_id": "yelp-0650",
+      "sentiment": null,
+      "confidence": null,
+      "evidence": ""
+    },
+    {
+      "review_id": "yelp-0696",
+      "sentiment": null,
+      "confidence": null,
+      "evidence": ""
+    },
+    {
+      "review_id": "yelp-0708",
+      "sentiment": null,
+      "confidence": null,
+      "evidence": ""
+    },
+    {
+      "review_id": "yelp-0760",
+      "sentiment": null,
+      "confidence": null,
+      "evidence": ""
+    },
+    {
+      "review_id": "yelp-0794",
+      "sentiment": null,
+      "confidence": null,
+      "evidence": ""
+    },
+    {
+      "review_id": "yelp-0829",
+      "sentiment": null,
+      "confidence": null,
+      "evidence": ""
+    },
+    {
+      "review_id": "yelp-0866",
+      "sentiment": null,
+      "confidence": null,
+      "evidence": ""
+    },
+    {
+      "review_id": "yelp-0901",
+      "sentiment": null,
+      "confidence": null,
+      "evidence": ""
+    },
+    {
+      "review_id": "yelp-0907",
+      "sentiment": null,
+      "confidence": null,
+      "evidence": ""
+    },
+    {
+      "review_id": "yelp-0925",
+      "sentiment": null,
+      "confidence": null,
+      "evidence": ""
+    },
+    {
+      "review_id": "yelp-0969",
+      "sentiment": null,
+      "confidence": null,
+      "evidence": ""
+    },
+    {
+      "review_id": "yelp-0972",
+      "sentiment": null,
+      "confidence": null,
+      "evidence": ""
+    },
+    {
+      "review_id": "yelp-0986",
+      "sentiment": null,
+      "confidence": null,
+      "evidence": ""
+    }
+  ]
+}

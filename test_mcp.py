@@ -11,10 +11,28 @@ MCP_URL = os.environ.get("MCP_TEST_URL", "http://127.0.0.1:8000/mcp")
 
 class MerchantRiskMCPTest(unittest.IsolatedAsyncioTestCase):
     async def test_tool_over_http(self):
-        async with Client(MCP_URL, read_timeout_seconds=10) as client:
+        target = MCP_URL
+        if target == "in-process":
+            from server import mcp
+            target = mcp
+        async with Client(target, read_timeout_seconds=10) as client:
             tools = (await client.list_tools()).tools
-            self.assertEqual([tool.name for tool in tools], ["evaluate_merchant_risk"])
-            tool = tools[0]
+            by_name = {tool.name: tool for tool in tools}
+            self.assertEqual(set(by_name), {"evaluate_merchant_risk", "capture_merchant_page", "load_review_screenshot"})
+            ingestion = by_name["load_review_screenshot"]
+            self.assertEqual(set(ingestion.input_schema["required"]), {"merchant_name", "screenshot_id"})
+            self.assertTrue(ingestion.annotations.read_only_hint)
+            self.assertFalse(ingestion.annotations.open_world_hint)
+            capture = by_name["capture_merchant_page"]
+            self.assertEqual(set(capture.input_schema["required"]), {"merchant_name", "page_url"})
+            self.assertIs(capture.input_schema["properties"]["include_image"]["default"], False)
+            self.assertEqual(capture.input_schema["properties"]["capture_mode"]["default"], "page")
+            self.assertEqual(capture.input_schema["properties"]["max_review_screenshots"]["maximum"], 3)
+            from merchant_capture import CaptureResult
+            self.assertEqual(capture.output_schema, CaptureResult.model_json_schema())
+            self.assertFalse(capture.annotations.read_only_hint)
+            self.assertTrue(capture.annotations.open_world_hint)
+            tool = by_name["evaluate_merchant_risk"]
             self.assertEqual(tool.input_schema["required"], ["merchant_name"])
             self.assertIn("website_url", tool.input_schema["properties"])
             self.assertIsNotNone(tool.output_schema)

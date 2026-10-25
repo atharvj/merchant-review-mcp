@@ -1,0 +1,76 @@
+{
+  "$defs": {
+    "Prediction": {
+      "additionalProperties": false,
+      "properties": {
+        "review_id": {
+          "title": "Review Id",
+          "type": "string"
+        },
+        "sentiment": {
+          "enum": [
+            "negative",
+            "positive"
+          ],
+          "title": "Sentiment",
+          "type": "string"
+        },
+        "confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "evidence": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Evidence",
+          "type": "string"
+        }
+      },
+      "required": [
+        "review_id",
+        "sentiment",
+        "confidence",
+        "evidence"
+      ],
+      "title": "Prediction",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "sample_id": {
+      "title": "Sample Id",
+      "type": "string"
+    },
+    "run_id": {
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Run Id",
+      "type": "string"
+    },
+    "model_description": {
+      "maxLength": 300,
+      "minLength": 1,
+      "title": "Model Description",
+      "type": "string"
+    },
+    "predictions": {
+      "items": {
+        "$ref": "#/$defs/Prediction"
+      },
+      "minItems": 1,
+      "title": "Predictions",
+      "type": "array"
+    }
+  },
+  "required": [
+    "sample_id",
+    "run_id",
+    "model_description",
+    "predictions"
+  ],
+  "title": "PredictionRun",
+  "type": "object"
+}

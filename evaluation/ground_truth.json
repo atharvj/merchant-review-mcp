@@ -1,0 +1,129 @@
+{
+  "sample_id": "uci-yelp-30-b93f1f8438386bce",
+  "mapping": {
+    "0": "negative",
+    "1": "positive"
+  },
+  "labels": [
+    {
+      "review_id": "yelp-0053",
+      "label": "positive"
+    },
+    {
+      "review_id": "yelp-0097",
+      "label": "positive"
+    },
+    {
+      "review_id": "yelp-0101",
+      "label": "positive"
+    },
+    {
+      "review_id": "yelp-0115",
+      "label": "positive"
+    },
+    {
+      "review_id": "yelp-0175",
+      "label": "positive"
+    },
+    {
+      "review_id": "yelp-0201",
+      "label": "positive"
+    },
+    {
+      "review_id": "yelp-0216",
+      "label": "positive"
+    },
+    {
+      "review_id": "yelp-0223",
+      "label": "negative"
+    },
+    {
+      "review_id": "yelp-0268",
+      "label": "positive"
+    },
+    {
+      "review_id": "yelp-0305",
+      "label": "positive"
+    },
+    {
+      "review_id": "yelp-0338",
+      "label": "negative"
+    },
+    {
+      "review_id": "yelp-0409",
+      "label": "positive"
+    },
+    {
+      "review_id": "yelp-0432",
+      "label": "positive"
+    },
+    {
+      "review_id": "yelp-0542",
+      "label": "negative"
+    },
+    {
+      "review_id": "yelp-0544",
+      "label": "negative"
+    },
+    {
+      "review_id": "yelp-0612",
+      "label": "negative"
+    },
+    {
+      "review_id": "yelp-0646",
+      "label": "negative"
+    },
+    {
+      "review_id": "yelp-0650",
+      "label": "negative"
+    },
+    {
+      "review_id": "yelp-0696",
+      "label": "negative"
+    },
+    {
+      "review_id": "yelp-0708",
+      "label": "negative"
+    },
+    {
+      "review_id": "yelp-0760",
+      "label": "negative"
+    },
+    {
+      "review_id": "yelp-0794",
+      "label": "positive"
+    },
+    {
+      "review_id": "yelp-0829",
+      "label": "negative"
+    },
+    {
+      "review_id": "yelp-0866",
+      "label": "positive"
+    },
+    {
+      "review_id": "yelp-0901",
+      "label": "negative"
+    },
+    {
+      "review_id": "yelp-0907",
+      "label": "negative"
+    },
+    {
+      "review_id": "yelp-0925",
+      "label": "negative"
+    },
+    {
+      "review_id": "yelp-0969",
+      "label": "negative"
+    },
+    {
+      "review_id": "yelp-0972",
+      "label": "negative"
+    },
+    {
+      "review_id": "yelp-0986",
+      "label": "negative"
+    }
+  ]
+}

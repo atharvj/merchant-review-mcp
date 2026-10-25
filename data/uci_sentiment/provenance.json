@@ -1,0 +1,37 @@
+{
+  "dataset": "Sentiment Labelled Sentences",
+  "creator": "Dimitrios Kotzias",
+  "year": 2015,
+  "repository": "UCI Machine Learning Repository",
+  "dataset_url": "https://archive.ics.uci.edu/dataset/331/sentiment%2Blabelled%2Bsentences",
+  "doi": "https://doi.org/10.24432/C57604",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "license_legalcode_url": "https://creativecommons.org/licenses/by/4.0/legalcode.en",
+  "license_evidence": "Official UCI dataset page License section explicitly identifies Creative Commons Attribution 4.0 International (CC BY 4.0).",
+  "verified_date": "2026-10-24",
+  "source_url": "https://archive.ics.uci.edu/static/public/331/sentiment%2Blabelled%2Bsentences.zip",
+  "download_http_status": 200,
+  "archive_sha256": "afc26626d710899948693e1a61405dce197f57ffa719fa1130d346b4cc095343",
+  "member": "sentiment labelled sentences/yelp_labelled.txt",
+  "member_sha256": "c76468b7b5c6e56a0804d728345c5f84aa2142ddb214420f61cc9cfd4c00d2ea",
+  "upstream_readme_sha256": "736c26aa54e3614459e50314ece0698051f0923d108ed53938dcb1aa0483bfd4",
+  "paper": {
+    "title": "From Group to Individual Labels Using Deep Features",
+    "authors": [
+      "Dimitrios Kotzias",
+      "Misha Denil",
+      "Nando de Freitas",
+      "Padhraic Smyth"
+    ],
+    "venue": "KDD 2015"
+  },
+  "origin_as_declared_by_upstream": "Yelp Dataset Challenge; historical restaurant-review sentences, merchant unspecified",
+  "changes": "Unchanged sentence text; reproducible subset, line-based IDs and HTML layout added; sentiment labels withheld from browser fixtures.",
+  "license_evidence_snapshot": {
+    "file": "uci-dataset-page.html",
+    "sha256": "dd42af9799776a2d67f5f970704cb692f7fdc63a27f08fdfa1057e9cbf29292c",
+    "retrieved_date": "2026-10-24",
+    "url": "https://archive.ics.uci.edu/dataset/331/sentiment%2Blabelled%2Bsentences"
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "mcp_endpoint": "https://stooge-slinging-divisible.ngrok-free.dev/mcp",
+  "capture": {
+    "merchant_name": "Synthetic Maple Lane Fixture",
+    "requested_url": "https://stooge-slinging-divisible.ngrok-free.dev/demo/reviews",
+    "final_url": "https://stooge-slinging-divisible.ngrok-free.dev/demo/reviews",
+    "screenshot_file_path": "/Users/atharvjoshi/Downloads/coding/merchant-risk-mcp/screenshots/merchant-page-20261024T091528-8cad64c5.png",
+    "timestamp": "2026-10-24T09:15:28.994641+00:00",
+    "success": true,
+    "content_status": "useful_content",
+    "error": null,
+    "headless": false,
+    "http_status": 200,
+    "blocked_request_count": 0,
+    "review_capture": {
+      "status": "captured",
+      "section_label": "Customer Reviews",
+      "review_items_found": 5,
+      "visible_reviews_captured": 5,
+      "max_screenshots": 3,
+      "screenshots": [
+        {
+          "index": 1,
+          "screenshot_file_path": "/Users/atharvjoshi/Downloads/coding/merchant-risk-mcp/screenshots/merchant-page-20261024T091528-8cad64c5-review-01.png",
+          "timestamp": "2026-10-24T09:15:29.361625+00:00",
+          "scroll_y": 1284.0,
+          "visible_review_indices": [
+            1,
+            2
+          ],
+          "width": 1280,
+          "height": 900
+        },
+        {
+          "index": 2,
+          "screenshot_file_path": "/Users/atharvjoshi/Downloads/coding/merchant-risk-mcp/screenshots/merchant-page-20261024T091528-8cad64c5-review-02.png",
+          "timestamp": "2026-10-24T09:15:29.617575+00:00",
+          "scroll_y": 2064.0,
+          "visible_review_indices": [
+            2,
+            3,
+            4
+          ],
+          "width": 1280,
+          "height": 900
+        },
+        {
+          "index": 3,
+          "screenshot_file_path": "/Users/atharvjoshi/Downloads/coding/merchant-risk-mcp/screenshots/merchant-page-20261024T091528-8cad64c5-review-03.png",
+          "timestamp": "2026-10-24T09:15:29.866017+00:00",
+          "scroll_y": 2719.0,
+          "visible_review_indices": [
+            4,
+            5
+          ],
+          "width": 1280,
+          "height": 900
+        }
+      ],
+      "truncated": false,
+      "error": null,
+      "page_content_status": null
+    }
+  },
+  "received_image_byte_sizes": [
+    134902,
+    124736,
+    113527
+  ],
+  "received_png_paths": [
+    "/Users/atharvjoshi/Downloads/coding/merchant-risk-mcp/screenshots/merchant-page-20261024T091528-8cad64c5-review-01-received-mcp-image.png",
+    "/Users/atharvjoshi/Downloads/coding/merchant-risk-mcp/screenshots/merchant-page-20261024T091528-8cad64c5-review-02-received-mcp-image.png",
+    "/Users/atharvjoshi/Downloads/coding/merchant-risk-mcp/screenshots/merchant-page-20261024T091528-8cad64c5-review-03-received-mcp-image.png"
+  ]
+}

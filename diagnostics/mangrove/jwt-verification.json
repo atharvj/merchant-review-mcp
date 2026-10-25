@@ -1,0 +1,7 @@
+{
+  "signature": "1f0YGeiiZtPkhVFAdJKJxoIK_Jn41Rk0xpQ_r-YHxYK3DWVUIHXAFSZXYOSnTwfxEktBKJGYvDOmRvtNis_Gsg",
+  "signature_verified": true,
+  "payload_fields_match": true,
+  "subject_note": "API canonicalizes geo query parameter order; parsed subject equals signed subject.",
+  "customer_purchase_verified": false
+}

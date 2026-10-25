@@ -1,0 +1,311 @@
+{
+  "url": "https://api.mangrove.reviews/reviews?q=coffee&opinionated=true&examples=false&limit=12",
+  "http_status": 200,
+  "fetched_at": "2026-10-25T01:05:09.307654+00:00",
+  "response": {
+    "reviews": [
+      {
+        "signature": "AH8PFp5wBn9H9jqZNYfqLVEQatbwJT1jJ1U7ynu9rHmJSLgkUA8jDhqXJC_mc9dhvIJ-UGIM6-XLyRnE-iMRSQ",
+        "jwt": "eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6Ii0tLS0tQkVHSU4gUFVCTElDIEtFWS0tLS0tTUZrd0V3WUhLb1pJemowQ0FRWUlLb1pJemowREFRY0RRZ0FFTXhVTzRSOHdUQXN5bVhxd1NITVUxUUVodmgzR00yd3FRQjZCQ2dyNUFQaEhnVHBRR2lFTXhnNWROTk9kdEJXUldnWWpFaUxXL3dlZDZiYUVpR1N6T0E9PS0tLS0tRU5EIFBVQkxJQyBLRVktLS0tLSIsImp3ayI6IntcImFsZ1wiOlwiRVMyNTZcIixcImNydlwiOlwiUC0yNTZcIixcImV4dFwiOnRydWUsXCJrZXlfb3BzXCI6W1widmVyaWZ5XCJdLFwia3R5XCI6XCJFQ1wiLFwieFwiOlwiTXhVTzRSOHdUQXN5bVhxd1NITVUxUUVodmgzR00yd3FRQjZCQ2dyNUFQZ1wiLFwieVwiOlwiUjRFNlVCb2hETVlPWFRUVG5iUVZrVm9HSXhJaTF2OEhuZW0yaEloa3N6Z1wifSJ9.eyJzdWIiOiJnZW86NDIuMjk1ODc1MCwtNzEuMjk1MTAwMz9xPUJvY2FkbyUyMFRhcGFzJTIwQmFyJnU9MzAiLCJvcGluaW9uIjoiVGhpcyBpcyBhIGZpbmUgZGluaW5nIHJlc3RhdXJhbnQsIHNlcnZpbmcgVGFwYXMgaW4gdGhlIHN0eWxlIG9mIFNwYWluLCB3aXRoIGEgYml0IG9mIGZ1c2lvbi4gICBUaGUgZm9vZCBpcyBxdWl0ZSBnb29kLiAgVGhlcmUgaXMgYSBnb29kIGJ5LXRoZS1nbGFzcyB3aW5lIGxpc3QsIGFuZCBhIGdsYXNzIG9mIFRlbXByYW5pbGxvIHdhcyBzZXJ2ZWQgdW5kYW1hZ2VkLiAgU2VydmljZSB3YXMgZ29vZCwgd2l0aCB0aGUgbGV2ZWwgb2Ygd2luZSBrbm93bGVkZ2UgeW91IGV4cGVjdCBhdCB0aGlzIHByaWNlIHBvaW50LCBidXQgZG8gbm90IGFsd2F5cyBlbmNvdW50ZXIuICAgVGVuZGVybG9pbiBvcmRlcmVkIHJhcmUgd2FzIG1lZGl1bSAoYnV0IGl0IHdhcyBnb29kIG1lYXQgYW5kIHRoZSBhY2NvbXBhbnlpbmcgc2F1Y2UvcmljZS9ldGMuICB3ZXJlIGdyZWF0KS4gRGVjYWYgY29mZmVlIHdhcyBkcmlua2FibGUgd2l0aCBzdWdhciwgYnV0IG5vdCByZWFsbHkgcGxlYXNhbnQgd2l0aG91dCAod2hpY2ggbWVhbnMgaXQgb3VnaHQgdG8gYmUgbXVjaCBiZXR0ZXIhKS4gICBUaGUgYW1iaWVuY2UgaXMgbW9kZXJuIGFuZCBoYXJkLWVkZ2VkLCBtYXJyZWQgYnkgYSB2aXNpYmxlIFRWLiAgSXQncyBqdXN0IG5vdCB0aGF0IGNvenksIHdoaWNoIGlzIGhvdyBpdCBzaG91bGQgYmUgKGNvbXBhcmUgdG8gU29sZWEgaW4gV2FsdGhhbSkuXG5cbk92ZXJhbGwsIEknbSBhdCA0IGZvciBmb29kIHdpdGggbmVnYXRpdmVzIGZvciBjb2ZmZWUgYW5kIFRWLCBhbmQgYSBtaWxkIG5lZ2F0aXZlIGZvciB0aGUgdG9vLXN0ZXJpbGUgYW1iaWVuY2UuIiwibWV0YWRhdGEiOnsiY2xpZW50X2lkIjoiaHR0cHM6Ly9tYW5ncm92ZS5yZXZpZXdzIiwibmlja25hbWUiOiJQbHVtYkFwcGxlIiwib3NtX2lkIjoibm9kZS82NjAzOTY1NzYzIn0sInJhdGluZyI6NTAsImlhdCI6MTc5Mjg4Nzg0OX0.AH8PFp5wBn9H9jqZNYfqLVEQatbwJT1jJ1U7ynu9rHmJSLgkUA8jDhqXJC_mc9dhvIJ-UGIM6-XLyRnE-iMRSQ",
+        "kid": "-----BEGIN PUBLIC KEY-----MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEMxUO4R8wTAsymXqwSHMU1QEhvh3GM2wqQB6BCgr5APhHgTpQGiEMxg5dNNOdtBWRWgYjEiLW/wed6baEiGSzOA==-----END PUBLIC KEY-----",
+        "payload": {
+          "iat": 1792887849,
+          "sub": "geo:42.295875,-71.2951003?q=Bocado%20Tapas%20Bar&u=30",
+          "rating": 50,
+          "opinion": "This is a fine dining restaurant, serving Tapas in the style of Spain, with a bit of fusion.   The food is quite good.  There is a good by-the-glass wine list, and a glass of Tempranillo was served undamaged.  Service was good, with the level of wine knowledge you expect at this price point, but do not always encounter.   Tenderloin ordered rare was medium (but it was good meat and the accompanying sauce/rice/etc.  were great). Decaf coffee was drinkable with sugar, but not really pleasant without (which means it ought to be much better!).   The ambience is modern and hard-edged, marred by a visible TV.  It's just not that cozy, which is how it should be (compare to Solea in Waltham).\n\nOverall, I'm at 4 for food with negatives for coffee and TV, and a mild negative for the too-sterile ambience.",
+          "metadata": {
+            "client_id": "https://mangrove.reviews",
+            "nickname": "PlumbApple",
+            "osm_id": "node/6603965763"
+          }
+        },
+        "scheme": "geo",
+        "geo": {
+          "coordinates": {
+            "lat": 42.295875,
+            "lon": -71.2951003
+          },
+          "uncertainty": 30
+        }
+      },
+      {
+        "signature": "PjY7YoNKDC37lrhbEi3_tlVKoLssqwkhHB9ehTYGZ4DrIoLkggSRVttN-xJAv7lHT6cUJ6S7SybbKZykwRE7XQ",
+        "jwt": "eyJhbGciOiJFUzI1NiIsImtpZCI6Ii0tLS0tQkVHSU4gUFVCTElDIEtFWS0tLS0tTUZrd0V3WUhLb1pJemowQ0FRWUlLb1pJemowREFRY0RRZ0FFNjB6ckFVSmRTWHhtYjZMUWFVaUpBckg2S0ZIbzh5MUlaZzhkZGdlNnd6SzdEZ3VxdDhRQlNRbmd6aDc5cU10N1JnT3daQzl0c3ptN3ZVdzdzVWhsSGc9PS0tLS0tRU5EIFBVQkxJQyBLRVktLS0tLSIsImp3ayI6IntcImNydlwiOlwiUC0yNTZcIixcImV4dFwiOnRydWUsXCJrZXlfb3BzXCI6W1widmVyaWZ5XCJdLFwia3R5XCI6XCJFQ1wiLFwieFwiOlwiNjB6ckFVSmRTWHhtYjZMUWFVaUpBckg2S0ZIbzh5MUlaZzhkZGdlNnd6SVwiLFwieVwiOlwidXc0THFyZkVBVWtKNE00ZV9hakxlMFlEc0dRdmJiTTV1NzFNTzdGSVpSNFwifSIsImVuYyI6InV0Zi04In0.eyJzdWIiOiJnZW86NDUuNDgyODc0NSw5LjIzMDUzMTU_dT0zMCZxPUNhZmYlQzMlQTklMjBQYWNpbmkiLCJyYXRpbmciOjEwMCwib3BpbmlvbiI6IlNwZWNpYWx0eSBjb2ZmZWUsIGJpcnJlIGFydGlnaWFuYWxpIGUuLi4gYmFyYmllcmUuIiwibWV0YWRhdGEiOnsiY2xpZW50X2lkIjoiaHR0cHM6Ly9tYXBjb21wbGV0ZS5vcmcvc2hvcHMuaHRtbD96PTExLjgmbGF0PTQ1LjQ4Mjg3NDUmbG9uPTkuMjMwNTMxNSNub2RlLzE0Mjg3NDk5NjAxIiwib3NtX2lkIjoibm9kZS8xNDI4NzQ5OTYwMS8xIn0sImlhdCI6MTc5MjgzOTY1NH0.PjY7YoNKDC37lrhbEi3_tlVKoLssqwkhHB9ehTYGZ4DrIoLkggSRVttN-xJAv7lHT6cUJ6S7SybbKZykwRE7XQ",
+        "kid": "-----BEGIN PUBLIC KEY-----MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE60zrAUJdSXxmb6LQaUiJArH6KFHo8y1IZg8ddge6wzK7Dguqt8QBSQngzh79qMt7RgOwZC9tszm7vUw7sUhlHg==-----END PUBLIC KEY-----",
+        "payload": {
+          "iat": 1792839654,
+          "sub": "geo:45.4828745,9.2305315?q=Caff%C3%A9%20Pacini&u=30",
+          "rating": 100,
+          "opinion": "Specialty coffee, birre artigianali e... barbiere.",
+          "metadata": {
+            "client_id": "https://mapcomplete.org/shops.html?z=11.8&lat=45.4828745&lon=9.2305315#node/14287499601",
+            "osm_id": "node/14287499601/1"
+          }
+        },
+        "scheme": "geo",
+        "geo": {
+          "coordinates": {
+            "lat": 45.4828745,
+            "lon": 9.2305315
+          },
+          "uncertainty": 30
+        }
+      },
+      {
+        "signature": "BVMfwWXrICpvRn0F5oNGzErMotoxOEB6Ogt4HYDdxtul2hq5ZUMyKZ7991k3DB_RP26AzjT3QwcqyDHdqtIavQ",
+        "jwt": "eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6Ii0tLS0tQkVHSU4gUFVCTElDIEtFWS0tLS0tTUZrd0V3WUhLb1pJemowQ0FRWUlLb1pJemowREFRY0RRZ0FFR1o0ejFKSDBjRXR5SnVvZXdUenNMTHhoN24vSlJ6VmdrcTNScElLQ295dGNJTkFXVHF4Ny9mekxLdlBtaVNJeC9DckYva0ZQamRlZG1CNFN1VDhnS0E9PS0tLS0tRU5EIFBVQkxJQyBLRVktLS0tLSIsImp3ayI6IntcImFsZ1wiOlwiRVMyNTZcIixcImNydlwiOlwiUC0yNTZcIixcImV4dFwiOnRydWUsXCJrZXlfb3BzXCI6W1widmVyaWZ5XCJdLFwia3R5XCI6XCJFQ1wiLFwieFwiOlwiR1o0ejFKSDBjRXR5SnVvZXdUenNMTHhoN25fSlJ6VmdrcTNScElLQ295c1wiLFwieVwiOlwiWENEUUZrNnNlXzM4eXlyejVva2lNZndxeGY1QlQ0M1huWmdlRXJrX0lDZ1wifSJ9.eyJzdWIiOiJnZW86NTIuODIzMjcyMCwtMS4yNTM1MTU3P3E9R2FsbGVyeSUyMDExOSZ1PTMwIiwib3BpbmlvbiI6IkxvdmVseSBzcG90IHdpdGggZXhjZWxsZW50IGNha2VzLiBXZSBoYWQgY29mZmVlIGFuZCB3YWxudXQgYW5kIGEgbWFzc2l2ZSBDaGVsc2VhIGJ1bi4iLCJtZXRhZGF0YSI6eyJjbGllbnRfaWQiOiJodHRwczovL21hbmdyb3ZlLnJldmlld3MiLCJmYW1pbHlfbmFtZSI6IlBvdHRzIiwiZ2l2ZW5fbmFtZSI6IkRhdmUiLCJvc21faWQiOiJ3YXkvMTA0MzgxMzM3In0sInJhdGluZyI6MTAwLCJpYXQiOjE3OTI3NjQ1NTl9.BVMfwWXrICpvRn0F5oNGzErMotoxOEB6Ogt4HYDdxtul2hq5ZUMyKZ7991k3DB_RP26AzjT3QwcqyDHdqtIavQ",
+        "kid": "-----BEGIN PUBLIC KEY-----MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEGZ4z1JH0cEtyJuoewTzsLLxh7n/JRzVgkq3RpIKCoytcINAWTqx7/fzLKvPmiSIx/CrF/kFPjdedmB4SuT8gKA==-----END PUBLIC KEY-----",
+        "payload": {
+          "iat": 1792764559,
+          "sub": "geo:52.823272,-1.2535157?q=Gallery%20119&u=30",
+          "rating": 100,
+          "opinion": "Lovely spot with excellent cakes. We had coffee and walnut and a massive Chelsea bun.",
+          "metadata": {
+            "client_id": "https://mangrove.reviews",
+            "family_name": "Potts",
+            "given_name": "Dave",
+            "osm_id": "way/104381337"
+          }
+        },
+        "scheme": "geo",
+        "geo": {
+          "coordinates": {
+            "lat": 52.823272,
+            "lon": -1.2535157
+          },
+          "uncertainty": 30
+        }
+      },
+      {
+        "signature": "1f0YGeiiZtPkhVFAdJKJxoIK_Jn41Rk0xpQ_r-YHxYK3DWVUIHXAFSZXYOSnTwfxEktBKJGYvDOmRvtNis_Gsg",
+        "jwt": "eyJhbGciOiJFUzI1NiIsImtpZCI6Ii0tLS0tQkVHSU4gUFVCTElDIEtFWS0tLS0tTUZrd0V3WUhLb1pJemowQ0FRWUlLb1pJemowREFRY0RRZ0FFZC85YTgwMVZDTklBZmIrU2dRRGQ1cGV1U3I0dWFXcUx6cThjeWVNVFp4QXVrUUl3ZDZUR0laVk1aZTJxNFd6VEdVZ1JsVFhEM3lyZC94MHVxMENnalE9PS0tLS0tRU5EIFBVQkxJQyBLRVktLS0tLSIsImp3ayI6IntcImNydlwiOlwiUC0yNTZcIixcImV4dFwiOnRydWUsXCJrZXlfb3BzXCI6W1widmVyaWZ5XCJdLFwia3R5XCI6XCJFQ1wiLFwieFwiOlwiZF85YTgwMVZDTklBZmItU2dRRGQ1cGV1U3I0dWFXcUx6cThjeWVNVFp4QVwiLFwieVwiOlwiTHBFQ01IZWt4aUdWVEdYdHF1RnMweGxJRVpVMXc5OHEzZjhkTHF0QW9JMFwifSIsImVuYyI6InV0Zi04In0.eyJzdWIiOiJnZW86NTIuMjUzOTI2MywyMS4wNDI4ODg0P3U9MzAmcT1BdmUlMjBDb2ZmZWUiLCJyYXRpbmciOjkwLCJvcGluaW9uIjoiQSB0aW55IGNhZmUgdGhhdCBzZXJ2ZXMgYW5kIHNlbGxzIGxvY2FsbHktcm9hc3RlZCBiZWFucy4gTG92ZWx5IHNlcnZpY2UuIiwibWV0YWRhdGEiOnsiY2xpZW50X2lkIjoiaHR0cHM6Ly9tYXBjb21wbGV0ZS5vcmcvY2FmZXNfYW5kX3B1YnMuaHRtbD96PTE0LjUmbGF0PTUyLjI1MzkyNjMmbG9uPTIxLjA0Mjg4ODQjbm9kZS85OTM3Mzg5NDA4Iiwibmlja25hbWUiOiJlaWdlbnZhbCIsIm9zbV9pZCI6Im5vZGUvOTkzNzM4OTQwOC8zIn0sImlhdCI6MTc5MjY3MTA3OH0.1f0YGeiiZtPkhVFAdJKJxoIK_Jn41Rk0xpQ_r-YHxYK3DWVUIHXAFSZXYOSnTwfxEktBKJGYvDOmRvtNis_Gsg",
+        "kid": "-----BEGIN PUBLIC KEY-----MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEd/9a801VCNIAfb+SgQDd5peuSr4uaWqLzq8cyeMTZxAukQIwd6TGIZVMZe2q4WzTGUgRlTXD3yrd/x0uq0CgjQ==-----END PUBLIC KEY-----",
+        "payload": {
+          "iat": 1792671078,
+          "sub": "geo:52.2539263,21.0428884?q=Ave%20Coffee&u=30",
+          "rating": 90,
+          "opinion": "A tiny cafe that serves and sells locally-roasted beans. Lovely service.",
+          "metadata": {
+            "client_id": "https://mapcomplete.org/cafes_and_pubs.html?z=14.5&lat=52.2539263&lon=21.0428884#node/9937389408",
+            "nickname": "eigenval",
+            "osm_id": "node/9937389408/3"
+          }
+        },
+        "scheme": "geo",
+        "geo": {
+          "coordinates": {
+            "lat": 52.2539263,
+            "lon": 21.0428884
+          },
+          "uncertainty": 30
+        }
+      },
+      {
+        "signature": "EUNMcKHHzsRmEGD7MtSPiMg0oV1CdZ-kgpVcVdpXw1hppA9Omwq1hOd_NXINQZfIZSxmxYVfXypdasBKoV_YTA",
+        "jwt": "eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6Ii0tLS0tQkVHSU4gUFVCTElDIEtFWS0tLS0tTUZrd0V3WUhLb1pJemowQ0FRWUlLb1pJemowREFRY0RRZ0FFb1ZiSnluREJRWHBZY0FsL1FSeHYxNEw1N21MVWMwN1ZwMC9SemY1ZXAxYkpwZk9wVHFieHV6U05tNTVwaE9CMGpCZlRENVcrVURZNzBsRGgvZHlyb3c9PS0tLS0tRU5EIFBVQkxJQyBLRVktLS0tLSIsImp3ayI6IntcImNydlwiOlwiUC0yNTZcIixcImV4dFwiOnRydWUsXCJrZXlfb3BzXCI6W1widmVyaWZ5XCJdLFwia3R5XCI6XCJFQ1wiLFwieFwiOlwib1ZiSnluREJRWHBZY0FsX1FSeHYxNEw1N21MVWMwN1ZwMF9SemY1ZXAxWVwiLFwieVwiOlwieWFYenFVNm04YnMwalp1ZWFZVGdkSXdYMHctVnZsQTJPOUpRNGYzY3E2TVwifSJ9.eyJzdWIiOiJ1cm46bWFyZXNpOmFta2pjUlB6N1F2MmZrV2J4VkZoeDFGLTJzTTliaWpMRXhseTdadWRvTWdObld1Z3pUT1hRcWNPd2UwUzZpWmdJQ05PSjlHVXdlZHFqbEZBS2VoV3pBIiwib3BpbmlvbiI6IlRoZSBjb2ZmZWUgaXNu4oCZdCBhbnl0aGluZyB0byB3cml0ZSBob21lIGFib3V0IChNZXNvYW1lcmljYW4gaW5zcGlyZWQsIHNvIGZhciBpdCBqdXN0IHRhc3RlcyBsaWtlIGF2ZXJhZ2UgY29mZmVlKSBidXQgdGhlIHNwYWNlIGlzIGFtYXppbmcuIFBsZW50eSBvZiBzZWF0cywgZ3JlYXQgYW1iaWFuY2UsIGEgc21hbGwgbGlicmFyeSBhbmQgYSBjb21tdW5pdHkgc3BhY2UgdGhhdCByZWd1bGFybHkgaG9sZHMgZXZlbnRzLiIsIm1ldGFkYXRhIjp7ImNsaWVudF9pZCI6Imh0dHBzOi8vbWFuZ3JvdmUucmV2aWV3cyIsIm5pY2tuYW1lIjoiR3JlZW5sYW5kIn0sImFjdGlvbiI6ImVkaXQiLCJyYXRpbmciOjEwMCwiaWF0IjoxNzkyNTE2NjI3fQ.EUNMcKHHzsRmEGD7MtSPiMg0oV1CdZ-kgpVcVdpXw1hppA9Omwq1hOd_NXINQZfIZSxmxYVfXypdasBKoV_YTA",
+        "kid": "-----BEGIN PUBLIC KEY-----MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEoVbJynDBQXpYcAl/QRxv14L57mLUc07Vp0/Rzf5ep1bJpfOpTqbxuzSNm55phOB0jBfTD5W+UDY70lDh/dyrow==-----END PUBLIC KEY-----",
+        "payload": {
+          "iat": 1792516627,
+          "sub": "urn:maresi:amkjcRPz7Qv2fkWbxVFhx1F-2sM9bijLExly7ZudoMgNnWugzTOXQqcOwe0S6iZgICNOJ9GUwedqjlFAKehWzA",
+          "rating": 100,
+          "opinion": "The coffee isn\u2019t anything to write home about (Mesoamerican inspired, so far it just tastes like average coffee) but the space is amazing. Plenty of seats, great ambiance, a small library and a community space that regularly holds events.",
+          "metadata": {
+            "client_id": "https://mangrove.reviews",
+            "nickname": "Greenland"
+          },
+          "action": "edit"
+        },
+        "scheme": "urn:maresi",
+        "geo": {
+          "coordinates": null,
+          "uncertainty": null
+        },
+        "original_sub": "geo:39.7404947,-104.8768063?q=Ollin%20Cafetzin&u=30"
+      },
+      {
+        "signature": "Lv3TeAFDsEIYvJNb1xbNSqRlue5Lpld4KPD1RiAoPrMA4YDeQAsvUIuwEvEq9f7p0SbBhnve_7rEUgMjQjZnIw",
+        "jwt": "eyJhbGciOiJFUzI1NiIsImtpZCI6Ii0tLS0tQkVHSU4gUFVCTElDIEtFWS0tLS0tTUZrd0V3WUhLb1pJemowQ0FRWUlLb1pJemowREFRY0RRZ0FFZC85YTgwMVZDTklBZmIrU2dRRGQ1cGV1U3I0dWFXcUx6cThjeWVNVFp4QXVrUUl3ZDZUR0laVk1aZTJxNFd6VEdVZ1JsVFhEM3lyZC94MHVxMENnalE9PS0tLS0tRU5EIFBVQkxJQyBLRVktLS0tLSIsImp3ayI6IntcImNydlwiOlwiUC0yNTZcIixcImV4dFwiOnRydWUsXCJrZXlfb3BzXCI6W1widmVyaWZ5XCJdLFwia3R5XCI6XCJFQ1wiLFwieFwiOlwiZF85YTgwMVZDTklBZmItU2dRRGQ1cGV1U3I0dWFXcUx6cThjeWVNVFp4QVwiLFwieVwiOlwiTHBFQ01IZWt4aUdWVEdYdHF1RnMweGxJRVpVMXc5OHEzZjhkTHF0QW9JMFwifSIsImVuYyI6InV0Zi04In0.eyJzdWIiOiJnZW86NTAuMDYwNTg1NywxOS45Mzk1NTIxP3U9MzAmcT1CLk8uSC5PLiUyMENvZmZlZSUyNkJhciIsInJhdGluZyI6ODAsIm9waW5pb24iOiJTb2Zhcywgb2theSBjb2ZmZWUgd2l0aCBjaG9pY2Ugb2YgZXNwcmVzc28gYmVhbnMuIFRoZSBtdXNpYyBvbiB0aGUgbG91ZCBzaWRlLiIsIm1ldGFkYXRhIjp7ImNsaWVudF9pZCI6Imh0dHBzOi8vbWFwY29tcGxldGUub3JnL2NhZmVzX2FuZF9wdWJzLmh0bWw_ej0xNC41JmxhdD01MC4wNjA1ODU3Jmxvbj0xOS45Mzk1NTIxI25vZGUvOTUyMjE1MDAwNSIsIm5pY2tuYW1lIjoiZWlnZW52YWwiLCJvc21faWQiOiJub2RlLzk1MjIxNTAwMDUvNiJ9LCJpYXQiOjE3OTI1MDc1ODR9.Lv3TeAFDsEIYvJNb1xbNSqRlue5Lpld4KPD1RiAoPrMA4YDeQAsvUIuwEvEq9f7p0SbBhnve_7rEUgMjQjZnIw",
+        "kid": "-----BEGIN PUBLIC KEY-----MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEd/9a801VCNIAfb+SgQDd5peuSr4uaWqLzq8cyeMTZxAukQIwd6TGIZVMZe2q4WzTGUgRlTXD3yrd/x0uq0CgjQ==-----END PUBLIC KEY-----",
+        "payload": {
+          "iat": 1792507584,
+          "sub": "geo:50.0605857,19.9395521?q=B.O.H.O.%20Coffee%26Bar&u=30",
+          "rating": 80,
+          "opinion": "Sofas, okay coffee with choice of espresso beans. The music on the loud side.",
+          "metadata": {
+            "client_id": "https://mapcomplete.org/cafes_and_pubs.html?z=14.5&lat=50.0605857&lon=19.9395521#node/9522150005",
+            "nickname": "eigenval",
+            "osm_id": "node/9522150005/6"
+          }
+        },
+        "scheme": "geo",
+        "geo": {
+          "coordinates": {
+            "lat": 50.0605857,
+            "lon": 19.9395521
+          },
+          "uncertainty": 30
+        }
+      },
+      {
+        "signature": "fqyZPZQFiyFWgCEPXdEQJwCy2fU5CBoZbiwe5D5eGOy8iBoQ0vHYjLfXPTnec2XUx6yIKCt9d2YEUz9ALpLCEg",
+        "jwt": "eyJhbGciOiJFUzI1NiIsImtpZCI6Ii0tLS0tQkVHSU4gUFVCTElDIEtFWS0tLS0tTUZrd0V3WUhLb1pJemowQ0FRWUlLb1pJemowREFRY0RRZ0FFZDhVeGhTYkNEeXNqazBzendVTUpyc1o1RnMvN0krTXI5T1U1RERPR1JzbXVNcHRVUkFrcEJIeDdtcXZib3kyMFlnL1BEYnYySWlSNlhaWTlBS1V2Unc9PS0tLS0tRU5EIFBVQkxJQyBLRVktLS0tLSIsImp3ayI6IntcImNydlwiOlwiUC0yNTZcIixcImV4dFwiOnRydWUsXCJrZXlfb3BzXCI6W1widmVyaWZ5XCJdLFwia3R5XCI6XCJFQ1wiLFwieFwiOlwiZDhVeGhTYkNEeXNqazBzendVTUpyc1o1RnNfN0ktTXI5T1U1RERPR1Jza1wiLFwieVwiOlwicmpLYlZFUUpLUVI4ZTVxcjI2TXR0R0lQencyNzlpSWtlbDJXUFFDbEwwY1wifSIsImVuYyI6InV0Zi04In0.eyJzdWIiOiJnZW86MzcuMTc4NTExOSwtMy42MDM3NTc3P3U9MzAmcT1FbCUyMENpZWxvIiwicmF0aW5nIjoxMDAsIm9waW5pb24iOiJXb25kZXJmdWwgcGxhY2UgdG8gZ2V0IGEgY29mZmVlLCB0b3N0YWRhcywgcGFzdHJpZXMsIHRlYSwgY3LDqnBlcyBhbmQgbWFueSBvdGhlciB0aGluZ3MuIE5pY2UgdmlldyBvZiB0aGUgY2h1cmNoIG9uIHRoZSBvdGhlciBzaWRlIG9mIHRoZSBzdHJlZXQgdG9vIiwibWV0YWRhdGEiOnsiY2xpZW50X2lkIjoiaHR0cHM6Ly9tYXBjb21wbGV0ZS5vcmcvY2FmZXNfYW5kX3B1YnMuaHRtbD96PTE0JmxhdD0zNy4xNzg1MTE5Jmxvbj0tMy42MDM3NTc3JnJvdGF0aW9uPTIzI25vZGUvNTMwNTQwNzgyMSIsIm5pY2tuYW1lIjoiX0F0bGFzXyIsIm9zbV9pZCI6Im5vZGUvNTMwNTQwNzgyMS8yIn0sImlhdCI6MTc5MjQ5ODI0Mn0.fqyZPZQFiyFWgCEPXdEQJwCy2fU5CBoZbiwe5D5eGOy8iBoQ0vHYjLfXPTnec2XUx6yIKCt9d2YEUz9ALpLCEg",
+        "kid": "-----BEGIN PUBLIC KEY-----MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEd8UxhSbCDysjk0szwUMJrsZ5Fs/7I+Mr9OU5DDOGRsmuMptURAkpBHx7mqvboy20Yg/PDbv2IiR6XZY9AKUvRw==-----END PUBLIC KEY-----",
+        "payload": {
+          "iat": 1792498242,
+          "sub": "geo:37.1785119,-3.6037577?q=El%20Cielo&u=30",
+          "rating": 100,
+          "opinion": "Wonderful place to get a coffee, tostadas, pastries, tea, cr\u00eapes and many other things. Nice view of the church on the other side of the street too",
+          "metadata": {
+            "client_id": "https://mapcomplete.org/cafes_and_pubs.html?z=14&lat=37.1785119&lon=-3.6037577&rotation=23#node/5305407821",
+            "nickname": "_Atlas_",
+            "osm_id": "node/5305407821/2"
+          }
+        },
+        "scheme": "geo",
+        "geo": {
+          "coordinates": {
+            "lat": 37.1785119,
+            "lon": -3.6037577
+          },
+          "uncertainty": 30
+        }
+      },
+      {
+        "signature": "uQwdV8GULZnYTIJEccxlENpnKjjfzTm15f-sWxLBYLYNVTAAVVE1K0eP_so1TMHQ9EOKliZM_X5LpTgtn9FKag",
+        "jwt": "eyJhbGciOiJFUzI1NiIsImtpZCI6Ii0tLS0tQkVHSU4gUFVCTElDIEtFWS0tLS0tTUZrd0V3WUhLb1pJemowQ0FRWUlLb1pJemowREFRY0RRZ0FFNzliSUhyQkIvdk9YbHBhSURWb2J5RldKV28zMWk0RTFxdERhaVowaURLall2dVAxL3UyRG5aNmcvWUZkK2tyTktwKzJkQTlsOTJRM1BuSFZvU0hTRkE9PS0tLS0tRU5EIFBVQkxJQyBLRVktLS0tLSIsImp3ayI6IntcImFsZ1wiOlwiRVMyNTZcIixcImNydlwiOlwiUC0yNTZcIixcImV4dFwiOnRydWUsXCJrZXlfb3BzXCI6W1widmVyaWZ5XCJdLFwia3R5XCI6XCJFQ1wiLFwieFwiOlwiNzliSUhyQkJfdk9YbHBhSURWb2J5RldKV28zMWk0RTFxdERhaVowaURLZ1wiLFwieVwiOlwiMkw3ajlmN3RnNTJlb1AyQlhmcEt6U3FmdG5RUFpmZGtOejV4MWFFaDBoUVwifSIsImVuYyI6InV0Zi04In0.eyJzdWIiOiJnZW86NTEuNTIzMzAxMSwtMC4xMzcxODI5P3U9NSZxPUhhcHB5JTIwQm9uZXMlMjBDb2ZmZWUiLCJyYXRpbmciOjEwMCwib3BpbmlvbiI6Ik5pY2UgY29mZmVlIGFuZCBjb29raWUiLCJtZXRhZGF0YSI6eyJjbGllbnRfaWQiOiJodHRwczovL21hcGNvbXBsZXRlLm9yZy9jYWZlc19hbmRfcHVicy5odG1sP3o9MTguOCZsYXQ9NTEuNTIzMzAxMSZsb249LTAuMTM3MTgyOSN3YXkvMjk0ODg2MjcwIiwib3NtX2lkIjoid2F5LzI5NDg4NjI3MC8xNSJ9LCJpYXQiOjE3OTI0OTI2MjF9.uQwdV8GULZnYTIJEccxlENpnKjjfzTm15f-sWxLBYLYNVTAAVVE1K0eP_so1TMHQ9EOKliZM_X5LpTgtn9FKag",
+        "kid": "-----BEGIN PUBLIC KEY-----MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE79bIHrBB/vOXlpaIDVobyFWJWo31i4E1qtDaiZ0iDKjYvuP1/u2DnZ6g/YFd+krNKp+2dA9l92Q3PnHVoSHSFA==-----END PUBLIC KEY-----",
+        "payload": {
+          "iat": 1792492621,
+          "sub": "geo:51.5233011,-0.1371829?q=Happy%20Bones%20Coffee&u=5",
+          "rating": 100,
+          "opinion": "Nice coffee and cookie",
+          "metadata": {
+            "client_id": "https://mapcomplete.org/cafes_and_pubs.html?z=18.8&lat=51.5233011&lon=-0.1371829#way/294886270",
+            "osm_id": "way/294886270/15"
+          }
+        },
+        "scheme": "geo",
+        "geo": {
+          "coordinates": {
+            "lat": 51.5233011,
+            "lon": -0.1371829
+          },
+          "uncertainty": 5
+        }
+      },
+      {
+        "signature": "ymKXEnRp-i2_qa2zYqCqgRjQjuXyUlYD5Of4S-fLFDMoEetebpSBsrROob789UUy0GvPwH8dxyjZfA2whMLIpg",
+        "jwt": "eyJhbGciOiJFUzI1NiIsImtpZCI6Ii0tLS0tQkVHSU4gUFVCTElDIEtFWS0tLS0tTUZrd0V3WUhLb1pJemowQ0FRWUlLb1pJemowREFRY0RRZ0FFZC85YTgwMVZDTklBZmIrU2dRRGQ1cGV1U3I0dWFXcUx6cThjeWVNVFp4QXVrUUl3ZDZUR0laVk1aZTJxNFd6VEdVZ1JsVFhEM3lyZC94MHVxMENnalE9PS0tLS0tRU5EIFBVQkxJQyBLRVktLS0tLSIsImp3ayI6IntcImNydlwiOlwiUC0yNTZcIixcImV4dFwiOnRydWUsXCJrZXlfb3BzXCI6W1widmVyaWZ5XCJdLFwia3R5XCI6XCJFQ1wiLFwieFwiOlwiZF85YTgwMVZDTklBZmItU2dRRGQ1cGV1U3I0dWFXcUx6cThjeWVNVFp4QVwiLFwieVwiOlwiTHBFQ01IZWt4aUdWVEdYdHF1RnMweGxJRVpVMXc5OHEzZjhkTHF0QW9JMFwifSIsImVuYyI6InV0Zi04In0.eyJzdWIiOiJnZW86NTAuMDUyNDAxLDE5Ljk0MTc1NTc_dT0zMCZxPUNhdmklMjBDYWZlIiwicmF0aW5nIjo4MCwib3BpbmlvbiI6IkNvb2wgdmliZSB3aXRoIG11c2ljIHBsYXlpbmcgZnJvbSB2aW55bCByZWNvcmRzLCB2ZXJ5IGdvb2QgY29mZmVlLCBubyBjaG9pY2Ugb2YgZXNwcmVzc28gYmVhbnMgdGhvdWdoLiIsIm1ldGFkYXRhIjp7ImNsaWVudF9pZCI6Imh0dHBzOi8vbWFwY29tcGxldGUub3JnL2NhZmVzX2FuZF9wdWJzLmh0bWw_ej0xNC41JmxhdD01MC4wNTI0MDEmbG9uPTE5Ljk0MTc1NTcjbm9kZS8xMTM2NzM4NzAzMCIsIm5pY2tuYW1lIjoiZWlnZW52YWwiLCJvc21faWQiOiJub2RlLzExMzY3Mzg3MDMwLzE2In0sImlhdCI6MTc5MjQ4OTU5N30.ymKXEnRp-i2_qa2zYqCqgRjQjuXyUlYD5Of4S-fLFDMoEetebpSBsrROob789UUy0GvPwH8dxyjZfA2whMLIpg",
+        "kid": "-----BEGIN PUBLIC KEY-----MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEd/9a801VCNIAfb+SgQDd5peuSr4uaWqLzq8cyeMTZxAukQIwd6TGIZVMZe2q4WzTGUgRlTXD3yrd/x0uq0CgjQ==-----END PUBLIC KEY-----",
+        "payload": {
+          "iat": 1792489597,
+          "sub": "geo:50.052401,19.9417557?q=Cavi%20Cafe&u=30",
+          "rating": 80,
+          "opinion": "Cool vibe with music playing from vinyl records, very good coffee, no choice of espresso beans though.",
+          "metadata": {
+            "client_id": "https://mapcomplete.org/cafes_and_pubs.html?z=14.5&lat=50.052401&lon=19.9417557#node/11367387030",
+            "nickname": "eigenval",
+            "osm_id": "node/11367387030/16"
+          }
+        },
+        "scheme": "geo",
+        "geo": {
+          "coordinates": {
+            "lat": 50.052401,
+            "lon": 19.9417557
+          },
+          "uncertainty": 30
+        }
+      },
+      {
+        "signature": "UPnF0Pznzz-N2UxGVZusdsH39sLAE30uGq-eYZ-4E5NKz2tJUn64hcb5zG2IuWV2sOgu7BZuP4TaNUtkasYGKA",
+        "jwt": "eyJhbGciOiJFUzI1NiIsImtpZCI6Ii0tLS0tQkVHSU4gUFVCTElDIEtFWS0tLS0tTUZrd0V3WUhLb1pJemowQ0FRWUlLb1pJemowREFRY0RRZ0FFZC85YTgwMVZDTklBZmIrU2dRRGQ1cGV1U3I0dWFXcUx6cThjeWVNVFp4QXVrUUl3ZDZUR0laVk1aZTJxNFd6VEdVZ1JsVFhEM3lyZC94MHVxMENnalE9PS0tLS0tRU5EIFBVQkxJQyBLRVktLS0tLSIsImp3ayI6IntcImNydlwiOlwiUC0yNTZcIixcImV4dFwiOnRydWUsXCJrZXlfb3BzXCI6W1widmVyaWZ5XCJdLFwia3R5XCI6XCJFQ1wiLFwieFwiOlwiZF85YTgwMVZDTklBZmItU2dRRGQ1cGV1U3I0dWFXcUx6cThjeWVNVFp4QVwiLFwieVwiOlwiTHBFQ01IZWt4aUdWVEdYdHF1RnMweGxJRVpVMXc5OHEzZjhkTHF0QW9JMFwifSIsImVuYyI6InV0Zi04In0.eyJzdWIiOiJnZW86NTAuMDUxNzgzNCwxOS45NDM2MTA2P3U9MTkmcT1TdHJpbmclMjBUYXN0ZSUyMENvZmZlZSIsInJhdGluZyI6MTAwLCJvcGluaW9uIjoiR3JlYXQgY29mZmVlLCBuaWNlIGd1aXRhcnMuIiwiaW1hZ2VzIjpbeyJzcmMiOiJodHRwczovL2ZpbGVzLm1hbmdyb3ZlLnJldmlld3MvN0lTd1ZJaC1yTWFwZWVfSTZHaVh2UmwwOEVPczF0NGlMTzR6aUY0Y1otOCJ9LHsic3JjIjoiaHR0cHM6Ly9maWxlcy5tYW5ncm92ZS5yZXZpZXdzL1lDcV9vMnJldUVsamtrdVFjeUgyQ3REUUZ2S1J3X2VGS1VKQlJud0dVMVEifV0sIm1ldGFkYXRhIjp7ImNsaWVudF9pZCI6Imh0dHBzOi8vbWFwY29tcGxldGUub3JnL2NhZmVzX2FuZF9wdWJzLmh0bWw_ej0xNy43JmxhdD01MC4wNTE3ODM0Jmxvbj0xOS45NDM2MTA2I3dheS8xNTE5MDgyNjciLCJuaWNrbmFtZSI6ImVpZ2VudmFsIiwib3NtX2lkIjoid2F5LzE1MTkwODI2Ny82In0sImlhdCI6MTc5MjM5NzM5N30.UPnF0Pznzz-N2UxGVZusdsH39sLAE30uGq-eYZ-4E5NKz2tJUn64hcb5zG2IuWV2sOgu7BZuP4TaNUtkasYGKA",
+        "kid": "-----BEGIN PUBLIC KEY-----MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEd/9a801VCNIAfb+SgQDd5peuSr4uaWqLzq8cyeMTZxAukQIwd6TGIZVMZe2q4WzTGUgRlTXD3yrd/x0uq0CgjQ==-----END PUBLIC KEY-----",
+        "payload": {
+          "iat": 1792397397,
+          "sub": "geo:50.0517834,19.9436106?q=String%20Taste%20Coffee&u=19",
+          "rating": 100,
+          "opinion": "Great coffee, nice guitars.",
+          "images": [
+            {
+              "src": "https://files.mangrove.reviews/7ISwVIh-rMapee_I6GiXvRl08EOs1t4iLO4ziF4cZ-8",
+              "label": null
+            },
+            {
+              "src": "https://files.mangrove.reviews/YCq_o2reuEljkkuQcyH2CtDQFvKRw_eFKUJBRnwGU1Q",
+              "label": null
+            }
+          ],
+          "metadata": {
+            "client_id": "https://mapcomplete.org/cafes_and_pubs.html?z=17.7&lat=50.0517834&lon=19.9436106#way/151908267",
+            "nickname": "eigenval",
+            "osm_id": "way/151908267/6"
+          }
+        },
+        "scheme": "geo",
+        "geo": {
+          "coordinates": {
+            "lat": 50.0517834,
+            "lon": 19.9436106
+          },
+          "uncertainty": 19
+        }
+      },
+      {
+        "signature": "YJ8ptkg9iHgH5ozu5leyCfVYOZXViT_1Yx61t2A2KsMQDnLDoDbnTRBxsL_1ONogt0-wZUHLfaCX47qin6F38A",
+        "jwt": "eyJhbGciOiJFUzI1NiIsImtpZCI6Ii0tLS0tQkVHSU4gUFVCTElDIEtFWS0tLS0tTUZrd0V3WUhLb1pJemowQ0FRWUlLb1pJemowREFRY0RRZ0FFWGxQekZQUld2VFhBNmtRQTJWVzZCRjE2cHF6a1RHTFRLWW5DV3drcnVINkZNK3RmOWFQcmpNNmdOOE1lUE1lTGs0Q2JJTHkrNDBKT1A2aEs5ZlZYVWc9PS0tLS0tRU5EIFBVQkxJQyBLRVktLS0tLSIsImp3ayI6IntcImNydlwiOlwiUC0yNTZcIixcImV4dFwiOnRydWUsXCJrZXlfb3BzXCI6W1widmVyaWZ5XCJdLFwia3R5XCI6XCJFQ1wiLFwieFwiOlwiWGxQekZQUld2VFhBNmtRQTJWVzZCRjE2cHF6a1RHTFRLWW5DV3drcnVINFwiLFwieVwiOlwiaFRQclhfV2o2NHpPb0RmREhqekhpNU9BbXlDOHZ1TkNUai1vU3ZYMVYxSVwifSIsImVuYyI6InV0Zi04In0.eyJzdWIiOiJnZW86MzIuODQ0NTEwMiwtMTE2Ljk5NzYxNz91PTEwJnE9S2FmZmVlJTIwTWVpc3RlciUyMC0lMjBTYW50ZWUlMjBDb2ZmZWVob3VzZSIsInJhdGluZyI6NzAsIm9waW5pb24iOiJPayIsIm1ldGFkYXRhIjp7ImNsaWVudF9pZCI6Imh0dHBzOi8vbG9jYWxob3N0L2NhZmVzX2FuZF9wdWJzLmh0bWw_ej0xOC43JmxhdD0zMi44NDQ2NTc1NDEwNjkmbG9uPS0xMTYuOTk3NjAzMTQ4Mjg5MDQjbm9kZS8yMTA0OTY4Nzk1Iiwibmlja25hbWUiOiJXaGlza2V5IENhdCJ9LCJpYXQiOjE3OTIzOTI1NjN9.YJ8ptkg9iHgH5ozu5leyCfVYOZXViT_1Yx61t2A2KsMQDnLDoDbnTRBxsL_1ONogt0-wZUHLfaCX47qin6F38A",
+        "kid": "-----BEGIN PUBLIC KEY-----MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEXlPzFPRWvTXA6kQA2VW6BF16pqzkTGLTKYnCWwkruH6FM+tf9aPrjM6gN8MePMeLk4CbILy+40JOP6hK9fVXUg==-----END PUBLIC KEY-----",
+        "payload": {
+          "iat": 1792392563,
+          "sub": "geo:32.8445102,-116.997617?q=Kaffee%20Meister%20-%20Santee%20Coffeehouse&u=10",
+          "rating": 70,
+          "opinion": "Ok",
+          "metadata": {
+            "client_id": "https://localhost/cafes_and_pubs.html?z=18.7&lat=32.844657541069&lon=-116.99760314828904#node/2104968795",
+            "nickname": "Whiskey Cat"
+          }
+        },
+        "scheme": "geo",
+        "geo": {
+          "coordinates": {
+            "lat": 32.8445102,
+            "lon": -116.997617
+          },
+          "uncertainty": 10
+        }
+      },
+      {
+        "signature": "R3Cbss_D6YVNIcloC0KCTRuJ7ohFyKWroD99bhtBAoeM-hN3M7Qj65lQlPmK-9t4UnEhs8XN08bZsv2pMfYhQg",
+        "jwt": "eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6Ii0tLS0tQkVHSU4gUFVCTElDIEtFWS0tLS0tTUZrd0V3WUhLb1pJemowQ0FRWUlLb1pJemowREFRY0RRZ0FFemZlRGNoL3RDVk84M2d5VWxnQnZJQVpwelBiL0w1ZHI0TkVFQUVnSkltMHNqOFJxZ2ZlMkI0K1UxOGp2UCttR2xvTFdnd1Q2SWhKejdKb2VmaE5DOWc9PS0tLS0tRU5EIFBVQkxJQyBLRVktLS0tLSIsImp3ayI6IntcImFsZ1wiOlwiRVMyNTZcIixcImNydlwiOlwiUC0yNTZcIixcImV4dFwiOnRydWUsXCJrZXlfb3BzXCI6W1widmVyaWZ5XCJdLFwia3R5XCI6XCJFQ1wiLFwieFwiOlwiemZlRGNoX3RDVk84M2d5VWxnQnZJQVpwelBiX0w1ZHI0TkVFQUVnSkltMFwiLFwieVwiOlwiTElfRWFvSDN0Z2VQbE5mSTd6X3BocGFDMW9NRS1pSVNjLXlhSG40VFF2WVwifSJ9.eyJzdWIiOiJnZW86NTAuMDg5OTIwNywxNC40Mjk4NzcyP3E9TWluaWhvb2QmdT0zMCIsIm9waW5pb24iOiJOaWNlIGluZG9vciBwbGF5IGNlbnRlciB3aXRoIGEgY29mZmVlIHNob3AuSXQgaXMgc3R5bGl6ZWQgaW50byBhIHRvd24gc3F1YXJlLiBUaGVyZSBhcmUgc2V2ZXJhbCBob3VzZXMgZWFjaCBiZWluZyBhIGNpdHkgYW1lbml0eSB3aXRoIHRoZW1lZCB0b3lzLiBUaGVyZSBpcyBhIGdyb2Nlcnkgc3RvcmUsIHdvcmtzaG9wLCBzdGFibGUsIHNjaG9vbCwgdmV0ZXJpbmF0eSwgZXRjLiBJbiB0aGUgY29ybmVyIGlzIGZlbmNlIHByb3RlY3RlZCBhcmVhIGZvciB0aGUgc21hbGxlc3Qga2lkcyB3aXRoICBhcHByb3ByaWF0ZSB0b3lzIGZvciB0aGVtLiBUaGVyZSBhcmUgYWxzbyBzaXR0aW5nIHRhYmxlcyBhbmQgc2VydmUgZHJpbmtzIGFuZCBsb2NhbCBzbmFja3Mgc3VpdGFibGUgZm9yIGtpZHMuXG5Zb3UgcGF5IGZvciBzdGF5aW5nIHRoZXJlLCBjdXJyZW50bHkgaXQncyA5MENaSy8zMG1pbi4gSXQncyBkb3VibGUgdGhlIHByaWNlIHdlIGFyZSB1c2VkIHRvIGhlcmUgaW4gUHJhZ3VlLCBidXQgaXQncyBhY2NlcHRhYmxlIGhlcmUgaW4gdGhlIHZlcnkgY2l0eSBjZW50ZXIgSSBndWVzcy4gVGhleSBoYXZlIHRoZWlyIG93biB0b2lsZXQgcm9vbXMgd2l0aCBjaGFuZ2luZyB0YWJsZXMgLSBnb29kIHRvIGtub3cgYXMgdG9pbGV0cyBpbiB0aGUgc2hvcHBpbmcgbWFsbCBhcmUgcGFpZC5cbk91ciBvbmUgeWVhciBvbGQgbG92ZWQgaXQgdGhlcmUuIFdlIGFzIHBhcmVudHMgdG9vLCBidXQga2VlcCBpbiBtaW5kIGl0J3MgcXVpdGUgYnVzeSB0aGVyZS4gQWxzbyB0aGUgY29mZmVlIHRoZXkgc2VydmUgaXNuJ3QgdGhhdCBnb29kLCBiZXR0ZXIgaGF2ZSBzb21lIGxlbW9uYWRlIG9yIGNhcHB1Y2Npbm8sIHdoZXJlIHRoZSBtaWxrIGhpZGVzIGl0IGEgYml0LiIsIm1ldGFkYXRhIjp7ImNsaWVudF9pZCI6Imh0dHBzOi8vbWFuZ3JvdmUucmV2aWV3cyIsIm5pY2tuYW1lIjoic2tvcnBpbC5jeiIsImZhbWlseV9uYW1lIjoixaBrb3JwaWwiLCJnaXZlbl9uYW1lIjoixaB0xJtww6FuIiwiZ2VuZGVyIjoibWFsZSIsImV4cGVyaWVuY2VfY29udGV4dCI6ImZhbWlseSIsImFnZSI6MzcsIm9zbV9pZCI6Im5vZGUvMTQyOTYwOTQzOTUifSwicmF0aW5nIjo3NSwiaWF0IjoxNzkyMzE5NjE4fQ.R3Cbss_D6YVNIcloC0KCTRuJ7ohFyKWroD99bhtBAoeM-hN3M7Qj65lQlPmK-9t4UnEhs8XN08bZsv2pMfYhQg",
+        "kid": "-----BEGIN PUBLIC KEY-----MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEzfeDch/tCVO83gyUlgBvIAZpzPb/L5dr4NEEAEgJIm0sj8Rqgfe2B4+U18jvP+mGloLWgwT6IhJz7JoefhNC9g==-----END PUBLIC KEY-----",
+        "payload": {
+          "iat": 1792319618,
+          "sub": "geo:50.0899207,14.4298772?q=Minihood&u=30",
+          "rating": 75,
+          "opinion": "Nice indoor play center with a coffee shop.It is stylized into a town square. There are several houses each being a city amenity with themed toys. There is a grocery store, workshop, stable, school, veterinaty, etc. In the corner is fence protected area for the smallest kids with  appropriate toys for them. There are also sitting tables and serve drinks and local snacks suitable for kids.\nYou pay for staying there, currently it's 90CZK/30min. It's double the price we are used to here in Prague, but it's acceptable here in the very city center I guess. They have their own toilet rooms with changing tables - good to know as toilets in the shopping mall are paid.\nOur one year old loved it there. We as parents too, but keep in mind it's quite busy there. Also the coffee they serve isn't that good, better have some lemonade or cappuccino, where the milk hides it a bit.",
+          "metadata": {
+            "age": 37,
+            "client_id": "https://mangrove.reviews",
+            "experience_context": "family",
+            "family_name": "\u0160korpil",
+            "gender": "male",
+            "given_name": "\u0160t\u011bp\u00e1n",
+            "nickname": "skorpil.cz",
+            "osm_id": "node/14296094395"
+          }
+        },
+        "scheme": "geo",
+        "geo": {
+          "coordinates": {
+            "lat": 50.0899207,
+            "lon": 14.4298772
+          },
+          "uncertainty": 30
+        },
+        "did": "did:plc:3tnh7gmeisvndwihze5qevft"
+      }
+    ],
+    "issuers": null,
+    "maresi_subjects": null
+  }
+}

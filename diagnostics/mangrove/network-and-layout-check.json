@@ -1,0 +1,116 @@
+{
+  "note": "Separate repeat using the same registered MCP tool and real Chromium, with temporary observation hooks; production source unchanged.",
+  "capture": {
+    "merchant_name": "Ave Coffee \u2014 Warsaw, Poland",
+    "requested_url": "https://mangrove.reviews/list?signature=1f0YGeiiZtPkhVFAdJKJxoIK_Jn41Rk0xpQ_r-YHxYK3DWVUIHXAFSZXYOSnTwfxEktBKJGYvDOmRvtNis_Gsg",
+    "final_url": "https://mangrove.reviews/list?signature=1f0YGeiiZtPkhVFAdJKJxoIK_Jn41Rk0xpQ_r-YHxYK3DWVUIHXAFSZXYOSnTwfxEktBKJGYvDOmRvtNis_Gsg",
+    "screenshot_file_path": "/Users/atharvjoshi/Downloads/coding/merchant-risk-mcp/screenshots/merchant-page-20261025T010903-a72566b7.png",
+    "timestamp": "2026-10-25T01:09:03.805900+00:00",
+    "success": true,
+    "content_status": "useful_content",
+    "error": null,
+    "headless": true,
+    "http_status": 200,
+    "blocked_request_count": 12,
+    "review_capture": null
+  },
+  "blocked_requests": [
+    {
+      "url": "https://fonts.googleapis.com/css?family=Roboto:100,300,400,500,700,900&display=swap",
+      "hostname": "fonts.googleapis.com",
+      "method": "GET",
+      "resource_type": "stylesheet",
+      "reason": "destination_not_permitted"
+    },
+    {
+      "url": "https://cdn.jsdelivr.net/npm/@mdi/font@latest/css/materialdesignicons.min.css",
+      "hostname": "cdn.jsdelivr.net",
+      "method": "GET",
+      "resource_type": "stylesheet",
+      "reason": "destination_not_permitted"
+    },
+    {
+      "url": "https://api.mangrove.reviews/batch",
+      "hostname": "api.mangrove.reviews",
+      "method": "POST",
+      "resource_type": "fetch",
+      "reason": "method_not_permitted"
+    },
+    {
+      "url": "https://open-reviews.net/apps.json",
+      "hostname": "open-reviews.net",
+      "method": "GET",
+      "resource_type": "fetch",
+      "reason": "destination_not_permitted"
+    },
+    {
+      "url": "https://c.tile.openstreetmap.org/1/0/0.png",
+      "hostname": "c.tile.openstreetmap.org",
+      "method": "GET",
+      "resource_type": "image",
+      "reason": "destination_not_permitted"
+    },
+    {
+      "url": "https://b.tile.openstreetmap.org/1/0/1.png",
+      "hostname": "b.tile.openstreetmap.org",
+      "method": "GET",
+      "resource_type": "image",
+      "reason": "destination_not_permitted"
+    },
+    {
+      "url": "https://b.tile.openstreetmap.org/1/1/0.png",
+      "hostname": "b.tile.openstreetmap.org",
+      "method": "GET",
+      "resource_type": "image",
+      "reason": "destination_not_permitted"
+    },
+    {
+      "url": "https://a.tile.openstreetmap.org/1/1/1.png",
+      "hostname": "a.tile.openstreetmap.org",
+      "method": "GET",
+      "resource_type": "image",
+      "reason": "destination_not_permitted"
+    },
+    {
+      "url": "https://b.tile.openstreetmap.org/1/1/0.png",
+      "hostname": "b.tile.openstreetmap.org",
+      "method": "GET",
+      "resource_type": "image",
+      "reason": "destination_not_permitted"
+    },
+    {
+      "url": "https://a.tile.openstreetmap.org/1/1/1.png",
+      "hostname": "a.tile.openstreetmap.org",
+      "method": "GET",
+      "resource_type": "image",
+      "reason": "destination_not_permitted"
+    },
+    {
+      "url": "https://c.tile.openstreetmap.org/1/0/0.png",
+      "hostname": "c.tile.openstreetmap.org",
+      "method": "GET",
+      "resource_type": "image",
+      "reason": "destination_not_permitted"
+    },
+    {
+      "url": "https://b.tile.openstreetmap.org/1/0/1.png",
+      "hostname": "b.tile.openstreetmap.org",
+      "method": "GET",
+      "resource_type": "image",
+      "reason": "destination_not_permitted"
+    }
+  ],
+  "layout": [
+    {
+      "exact_review_text": "A tiny cafe that serves and sells locally-roasted beans. Lovely service.",
+      "bounding_box": {
+        "x": 87.5,
+        "y": 354.59375,
+        "width": 439.875,
+        "height": 16
+      },
+      "font_size": "14px",
+      "merchant_heading_present": true
+    }
+  ]
+}

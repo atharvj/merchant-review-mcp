@@ -10,3 +10,8 @@ __pycache__/
 invocations.log
 *.log
 .DS_Store
+.playwright-browsers/
+screenshots/
+data/uci_sentiment/source.zip
+evaluation/runs/
+yelp-playwright-test-results.zip
