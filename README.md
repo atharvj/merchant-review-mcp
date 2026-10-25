@@ -1,6 +1,6 @@
 # Merchant Risk MCP
 
-I built a Python MCP server for my Credio internship that lets ChatGPT Work capture webpages and receive screenshots it can read.
+I built a Python MCP server that lets ChatGPT Work capture webpages and receive screenshots it can read.
 
 ## What I proved
 
