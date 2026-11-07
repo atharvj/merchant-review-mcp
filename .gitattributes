@@ -3,5 +3,3 @@
 data/uci_sentiment/yelp_labelled.txt -text -whitespace
 data/uci_sentiment/upstream-readme.txt -text -whitespace
 data/uci_sentiment/uci-dataset-page.html -text -whitespace
-diagnostics/restaurantji-robots-2026-10-24.txt -text -whitespace
-diagnostics/mangrove/*.html -text -whitespace

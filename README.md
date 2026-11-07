@@ -1,22 +1,9 @@
-# Merchant Risk MCP
+# Merchant Review MCP
 
-I built a Python MCP server that lets ChatGPT Work capture webpages and receive screenshots it can read.
+A small Python MCP server that lets ChatGPT Work take screenshots of merchant pages and read them.
 
-## What I proved
+I used Playwright for browser capture and the official MCP SDK to send the screenshots back as images. It can also capture review sections or load an approved screenshot saved locally.
 
-ChatGPT Work called my tool, captured a real published review of **Ave Coffee in Warsaw** from **Mangrove Reviews**, and read the returned PNG.
+I tested it with a real review of Ave Coffee on Mangrove, and ChatGPT could read the returned image.
 
-[View the screenshot](evidence/mangrove/ave-coffee-review.png) · [Source and proof](LIVE_REVIEW_EVIDENCE.md)
-
-## What it does
-
-- **Capture pages and review sections** using Playwright.
-- **Return actual images** through MCP, alongside capture details.
-- **Load operator-approved screenshots** from a protected local folder.
-- **Demonstrate merchant-risk results** with fictional examples only.
-
-Built with **Python, the official MCP SDK, Playwright and Chromium**. Includes 59 tests. Browser access is restricted to approved hosts; blocked pages are reported as failures.
-
-The captured review is by **eigenval**, shared through Mangrove under **CC BY 4.0**. [Full attribution](evidence/mangrove/README.md).
-
-[Setup and testing](TECHNICAL_GUIDE.md) · [Optional sentiment experiment](SENTIMENT_EVALUATION.md)
+[Example screenshot](evidence/mangrove/ave-coffee-review.png)
