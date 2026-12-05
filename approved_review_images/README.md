@@ -22,3 +22,5 @@ Use lowercase letters, numbers, hyphens or underscores for IDs; no paths or link
 Images must be PNG/JPEG, at most 2 MiB, 64–2048 pixels wide, 64–4096 high and at most 8 million pixels. Symlinks aren't accepted.
 
 For test images, use `synthetic_fixture` or `authorized_validation_sample` as the evidence kind. Remove the JSON record to stop serving an image.
+
+The image-loading tests use a [screenshot](../fixtures/ingestion/synthetic-reviews.png) of the project's [synthetic review page](../fixtures/reviews.html). All names and reviews in the fixture are fictional.
