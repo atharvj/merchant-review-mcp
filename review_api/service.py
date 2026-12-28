@@ -28,6 +28,7 @@ class ReviewService:
         self.images = {}
         self.tasks = set()
         self.website_runs = {}
+        self.price_runs = {}
         self.website_busy = False
 
     def start(self, request: ReviewRequest) -> Run:
@@ -79,14 +80,21 @@ class ReviewService:
 
     async def website(self, request):
         """Keep a small, separate cache for the larger browser evidence sets."""
-        from playwright.async_api import Error as BrowserError
         from website.agent import investigate
+        return await self._specialist(request, investigate, self.website_runs, 75)
+
+    async def prices(self, request):
+        from pricing.agent import investigate
+        return await self._specialist(request, investigate, self.price_runs, 95)
+
+    async def _specialist(self, request, investigate, cache, timeout):
+        from playwright.async_api import Error as BrowserError
 
         if self.website_busy:
             raise Problem(503, "busy")
         self.website_busy = True
         try:
-            async with asyncio.timeout(75):
+            async with asyncio.timeout(timeout):
                 report, images = await investigate(request)
         except TimeoutError:
             raise Problem(504, "timeout") from None
@@ -94,12 +102,12 @@ class ReviewService:
             raise Problem(503, "browser_unavailable") from None
         finally:
             self.website_busy = False
-        if len(self.website_runs) >= min(self.capacity, 4):
-            oldest = next(iter(self.website_runs))
-            del self.website_runs[oldest]
+        if len(cache) >= min(self.capacity, 4):
+            oldest = next(iter(cache))
+            del cache[oldest]
             self.images.pop(oldest, None)
         key = str(report.run_id)
-        self.website_runs[key] = report
+        cache[key] = report
         self.images[key] = images
         return report
 
@@ -108,8 +116,15 @@ class ReviewService:
             raise Problem(404, "run_not_found")
         return self.website_runs[run_id]
 
+    def get_prices(self, run_id):
+        if run_id not in self.price_runs:
+            raise Problem(404, "run_not_found")
+        return self.price_runs[run_id]
+
     def image(self, run_id: str, evidence_id: str) -> bytes:
-        if run_id in self.website_runs:
+        if run_id in self.price_runs:
+            result = self.price_runs[run_id]
+        elif run_id in self.website_runs:
             result = self.website_runs[run_id]
         else:
             run = self.get(run_id)
