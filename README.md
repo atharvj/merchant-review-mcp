@@ -2,6 +2,8 @@
 
 A small Python server for capturing merchant pages and review sections with Playwright. It can return PNG screenshots to a Model Context Protocol (MCP) client or load [approved local screenshots](approved_review_images/README.md). The risk tool returns fictional demo ratings.
 
+For the [local review API and sample reports](examples/reviews/README.md), run `.venv/bin/python -m review_api --fixtures` after installing the Python dependencies. The three synthetic cases work without Chromium.
+
 ## Run locally
 
 Use Python 3.12 and run these commands from the repository root.
