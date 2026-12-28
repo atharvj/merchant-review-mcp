@@ -34,6 +34,13 @@ EXPECTED = {
     "different-clock": ("same-seller", "unresolved"),
     "external-same": ("same-seller", "consistent"),
     "contradiction": ("same-seller", "unresolved"),
+    **{key: ("different-seller", "possible-conflict") for key in (
+        "buy-now", "platform", "item", "get-here", "reject-returns", "passive",
+        "no-refund", "refund-only", "cannot-return", "nested")},
+    **{key: ("different-seller", "unresolved") for key in (
+        "negation", "custom", "conditional", "sku-collision", "sku-only", "color-collision", "no-promise")},
+    "unsafe-buy": ("unresolved", "unresolved"),
+    "unknown-seller": ("unknown", "possible-conflict"),
 }
 FIELDS = {
     "consistent": {
@@ -51,6 +58,7 @@ FIELDS = {
     "exception": {"final_sale": "Exception: this product is final sale."},
 }
 EXPECTED_STOP = {
+    "unsafe-buy": "unsafe-action",
     "blocked": "access-denied", "missing": "http-error", "loop": "redirect-loop",
     "unauthorized": "unapproved-host", "challenge": "captcha",
 }

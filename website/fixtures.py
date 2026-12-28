@@ -9,7 +9,23 @@ HANDOFF = ROOT + "continue"
 SELLER = "https://fern.example/h20"
 PAYMENT = "https://processor.example/details"
 MARKET = "https://market.example/listing"
+PURCHASE_LABELS = {
+    "buy-now": "Buy now", "platform": "Buy on TikTok Shop", "item": "Shop this item",
+    "get-here": "Get it here", "unsafe-buy": "Purchase today",
+}
+VARIATIONS = {
+    "reject-returns": "We do not accept returns.",
+    "passive": "Returns are not accepted.",
+    "no-refund": "All purchases are nonrefundable.",
+    "refund-only": "No refunds will be issued.",
+    "cannot-return": "This item cannot be returned.",
+    "negation": "This item is not final sale.",
+    "custom": "Returns are accepted except for customized products.",
+    "conditional": "Returns are available only if pre-approved.",
+}
 CASES = (
+    *PURCHASE_LABELS, *VARIATIONS, "sku-collision", "sku-only", "color-collision", "nested",
+    "unknown-seller", "no-promise",
     "consistent", "conflict", "processor", "different-seller", "exception", "subscription",
     "missing", "blocked", "loop", "unauthorized", "javascript", "injection", "marketplace",
     "mismatch", "ambiguous", "challenge", "destination-policy", "different-window",
@@ -29,6 +45,39 @@ def html(title, body):
 
 
 def pages(case):
+    if case in PURCHASE_LABELS or case in VARIATIONS or case in (
+        "sku-collision", "sku-only", "color-collision", "nested", "unknown-seller", "no-promise"
+    ):
+        from dataclasses import replace
+        site = pages("conflict")
+
+        def change(url, old, new):
+            site[url] = replace(site[url], body=site[url].body.replace(old.encode(), new.encode()))
+
+        if case in PURCHASE_LABELS:
+            change(PRODUCT, "View checkout details", PURCHASE_LABELS[case])
+        if case == "unsafe-buy":
+            change(PRODUCT, "/continue", "/cart")
+            site[ROOT+"cart"] = Reply(200)
+        if case in VARIATIONS:
+            change(SELLER, "The new blue H20 is final sale.", VARIATIONS[case])
+        if case in ("sku-collision", "sku-only", "color-collision"):
+            for url in (SELLER, PRODUCT):
+                description = "SKU: 123."
+                if case == "sku-collision":
+                    description += " Model X99-RED." if url == SELLER else " Model H20-BLUE."
+                if case == "color-collision":
+                    description += " Brand: Sample. Model: H20. Color: " + ("red" if url == SELLER else "blue")
+                change(url, "SKU: H20-BLUE. New blue H20.", description)
+        if case == "nested":
+            change(PRODUCT, "View checkout details", "<span>Buy</span> <strong>from our partner</strong>")
+            change(ROOT, "Exchanges &amp; money back", "<span>Refund guidelines</span>")
+        if case == "unknown-seller":
+            change(SELLER, "Sold by Fern Demo Supply.", "Thank you for your order.")
+        if case == "no-promise":
+            change(RETURNS, " for a refund", " for store credit")
+            change(SELLER, "The new blue H20 is final sale.", "No refunds will be issued.")
+        return site
     if case not in CASES:
         raise ValueError("Unknown replay")
     links = """

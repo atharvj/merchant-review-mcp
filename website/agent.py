@@ -17,7 +17,7 @@ from review_api.contract import Evidence, ID, Model, Observation, Section, Text,
 from .browser import render
 from .fixtures import CASES, ROOT, pages
 from .navigation import Navigator, Visit
-from .planner import prioritize
+from .planner import clarify, prioritize
 from .policy import Comparison, Finding, REQUIRED, compare
 
 MAX_PAGES = 12
@@ -184,6 +184,12 @@ async def explore(request, navigator, context):
     comparison = compare(findings)
     handoff = identify(findings, destination)
     questions = []
+    ambiguous = next((f for f in findings if f.field == "uncertain_terms"), None)
+    if ambiguous and request.mode == "live" and os.getenv("WEBSITE_LOCAL_MODEL"):
+        question, method = await clarify(ambiguous)
+        if question:
+            questions.append(question)
+            reasoning = method + "-clarification"
     if comparison.outcome != "consistent":
         questions.append("Which terms apply to this item and who handles refunds?")
     if comparison.outcome == "unresolved":

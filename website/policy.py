@@ -3,6 +3,7 @@
 import re
 from typing import Literal
 
+from .language import IDENTIFIERS, attributes, linked_identity, purchase_intent, restrictions
 from review_api.contract import Model, Text, ID
 
 Side = Literal["storefront", "destination"]
@@ -42,6 +43,8 @@ INSTRUCTION = re.compile(r"ignore (?:all |any )?(?:previous |prior )?instruction
 def topic(label, path, product=False):
     if INSTRUCTION.search(label):
         return None
+    if purchase_intent(label):
+        return "checkout"
     # A label takes precedence over path hints. Neither can grant network access.
     for hint in (label, path):
         for name, pattern in LINKS.items():
@@ -79,7 +82,7 @@ RULES = {
 def extract(text):
     if INSTRUCTION.search(text) or not 2 <= len(text) <= 500:
         return {}
-    values = {}
+    values = attributes(text)
     for field, pattern in RULES.items():
         match = re.search(pattern, text, re.I)
         if match:
@@ -90,17 +93,18 @@ def extract(text):
         values.pop("support")
     if "return_cost" in values:
         values.pop("shipping_time", None)
+    values.update(restrictions(text))
     if not re.search(r"return|final[- ]sale|non[- ]?refundable|refund", text, re.I):
         return values
     ambiguous = re.search(r"\b(?:may|might|discretion|case-by-case|not final|not a final|if approved)\b", text, re.I)
     final = re.search(r"final[- ]sale|no returns|cannot be returned|non[- ]?returnable", text, re.I)
     window = re.search(r"(?:return(?:s|ed)?\b.{0,45}?" + DAYS + "|" + DAYS + r".{0,16}?return)", text, re.I)
-    if ambiguous or (final and window) or ("exclusion" in values and not re.search(
+    if "uncertain_terms" in values or ambiguous or (final and window) or ("exclusion" in values and not re.search(
         r"this (?:item|product)", text, re.I
     )):
         values["uncertain_terms"] = text
     elif final:
-        values["final_sale"] = text
+        values.update(restrictions(text))
     elif window and not re.search(r"return (?:shipping|postage)|refunds? (?:processed|issued)", text, re.I):
         values["return_days"] = next(g for g in window.groups() if g)
     return values
@@ -116,13 +120,20 @@ def compare(facts):
                           evidence_ids=list(dict.fromkeys(f.evidence_id for f in rows)))
 
     a, b = "storefront", "destination"
-    sku = [select(side, {"sku", "upc"}) for side in (a, b)]
-    ids = [{(f.field, f.value.casefold()) for f in rows} for rows in sku]
-    if not ids[0] or len({field for field, _ in ids[0]}) != len(ids[0]) or ids[0] != ids[1]:
-        return decision("unresolved", "Identical item not established on both pages.", sku[0] + sku[1])
-    fields = {"return_days", "final_sale"}
+    sku = [select(side, IDENTIFIERS) for side in (a, b)]
+    issue = linked_identity(facts)
+    if issue:
+        return decision("unresolved", "Item match unresolved: " + issue, sku[0] + sku[1])
+    fields = {"return_days", "final_sale", "returns_denied"}
     left, right = select(a, fields), select(b, fields)
     uncertain = select(a, {"uncertain_terms"}) + select(b, {"uncertain_terms"})
+    # A refund denial only conflicts with an explicit refund promise.
+    for source, other in ((a, b), (b, a)):
+        denied = select(source, {"refunds_denied"})
+        promises = [f for f in select(other, {"return_days"}) if re.search(
+            r"for (?:a |a full )?refund", f.excerpt, re.I)]
+        if denied and promises and not uncertain:
+            return decision("possible-conflict", "A refund promise conflicts with a refund restriction.", promises + denied)
     if not left or not right or uncertain:
         return decision("unresolved", "Missing or ambiguous return terms.", left + right + uncertain)
     specific = [f for f in left if f.scope == "product" and f.field == "final_sale"]
@@ -130,7 +141,7 @@ def compare(facts):
         return decision("exception", "An item-specific final-sale exception matches checkout.", left + right)
 
     def values(rows):
-        return {(f.field, f.value if f.field != "final_sale" else True) for f in rows}
+        return {("no-return", True) if f.field in ("final_sale", "returns_denied") else (f.field, f.value) for f in rows}
 
     if len(values(left)) != 1 or len(values(right)) != 1:
         return decision("unresolved", "Multiple terms on one side. Check applicability.", left + right)

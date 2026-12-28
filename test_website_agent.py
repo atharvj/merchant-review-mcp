@@ -23,6 +23,13 @@ class ExtractionTests(unittest.TestCase):
         self.assertEqual(topic("Delivery information", "/details"), "shipping")
         self.assertEqual(topic("Our story", "/random"), "about")
 
+    def test_scope_and_negation(self):
+        self.assertEqual(set(extract("We do not accept returns.")), {"returns_denied"})
+        self.assertEqual(set(extract("No refunds will be issued.")), {"refunds_denied"})
+        self.assertNotIn("final_sale", extract("This item is not final sale."))
+        self.assertIn("uncertain_terms", extract("Returns accepted except for custom orders."))
+        self.assertNotEqual(topic("Order history", "/help"), "checkout")
+
     def test_saved_report_matches_every_original(self):
         root = Path(__file__).resolve().parent / "examples" / "website"
         report = WebsiteReport.model_validate_json((root / "report.json").read_text())

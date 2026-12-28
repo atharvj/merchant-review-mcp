@@ -1,0 +1,852 @@
+{
+  "mode": "replay",
+  "summary": {
+    "discovery": [
+      233,
+      233
+    ],
+    "extraction": [
+      13,
+      13
+    ],
+    "evidence": [
+      718,
+      718
+    ],
+    "conflicts": [
+      15,
+      15
+    ],
+    "false_positives": [
+      0,
+      26
+    ],
+    "duration_s": 47.6,
+    "passed": [
+      41,
+      41
+    ]
+  },
+  "cases": [
+    {
+      "case": "consistent",
+      "duration_s": 1.534,
+      "failures": [],
+      "discovery": [
+        6,
+        6
+      ],
+      "extraction": [
+        8,
+        8
+      ],
+      "evidence": [
+        19,
+        19
+      ],
+      "handoff": "same-seller",
+      "comparison": "consistent",
+      "expected": "consistent"
+    },
+    {
+      "case": "conflict",
+      "duration_s": 1.12,
+      "failures": [],
+      "discovery": [
+        6,
+        6
+      ],
+      "extraction": [
+        0,
+        0
+      ],
+      "evidence": [
+        19,
+        19
+      ],
+      "handoff": "different-seller",
+      "comparison": "possible-conflict",
+      "expected": "possible-conflict"
+    },
+    {
+      "case": "processor",
+      "duration_s": 1.11,
+      "failures": [],
+      "discovery": [
+        6,
+        6
+      ],
+      "extraction": [
+        0,
+        0
+      ],
+      "evidence": [
+        20,
+        20
+      ],
+      "handoff": "hosted-payment",
+      "comparison": "consistent",
+      "expected": "consistent"
+    },
+    {
+      "case": "different-seller",
+      "duration_s": 1.104,
+      "failures": [],
+      "discovery": [
+        6,
+        6
+      ],
+      "extraction": [
+        0,
+        0
+      ],
+      "evidence": [
+        19,
+        19
+      ],
+      "handoff": "different-seller",
+      "comparison": "consistent",
+      "expected": "consistent"
+    },
+    {
+      "case": "exception",
+      "duration_s": 1.127,
+      "failures": [],
+      "discovery": [
+        6,
+        6
+      ],
+      "extraction": [
+        1,
+        1
+      ],
+      "evidence": [
+        17,
+        17
+      ],
+      "handoff": "same-seller",
+      "comparison": "exception",
+      "expected": "exception"
+    },
+    {
+      "case": "subscription",
+      "duration_s": 1.202,
+      "failures": [],
+      "discovery": [
+        7,
+        7
+      ],
+      "extraction": [
+        3,
+        3
+      ],
+      "evidence": [
+        22,
+        22
+      ],
+      "handoff": "same-seller",
+      "comparison": "consistent",
+      "expected": "consistent"
+    },
+    {
+      "case": "missing",
+      "duration_s": 0.937,
+      "failures": [],
+      "discovery": [
+        4,
+        4
+      ],
+      "extraction": [
+        0,
+        0
+      ],
+      "evidence": [
+        13,
+        13
+      ],
+      "handoff": "same-seller",
+      "comparison": "unresolved",
+      "expected": "unresolved"
+    },
+    {
+      "case": "blocked",
+      "duration_s": 0.5,
+      "failures": [],
+      "discovery": [
+        0,
+        0
+      ],
+      "extraction": [
+        0,
+        0
+      ],
+      "evidence": [
+        4,
+        4
+      ],
+      "handoff": "unresolved",
+      "comparison": "unresolved",
+      "expected": "unresolved"
+    },
+    {
+      "case": "loop",
+      "duration_s": 1.024,
+      "failures": [],
+      "discovery": [
+        6,
+        6
+      ],
+      "extraction": [
+        0,
+        0
+      ],
+      "evidence": [
+        14,
+        14
+      ],
+      "handoff": "unresolved",
+      "comparison": "unresolved",
+      "expected": "unresolved"
+    },
+    {
+      "case": "unauthorized",
+      "duration_s": 1.012,
+      "failures": [],
+      "discovery": [
+        6,
+        6
+      ],
+      "extraction": [
+        0,
+        0
+      ],
+      "evidence": [
+        14,
+        14
+      ],
+      "handoff": "unresolved",
+      "comparison": "unresolved",
+      "expected": "unresolved"
+    },
+    {
+      "case": "javascript",
+      "duration_s": 1.018,
+      "failures": [],
+      "discovery": [
+        6,
+        6
+      ],
+      "extraction": [
+        0,
+        0
+      ],
+      "evidence": [
+        14,
+        14
+      ],
+      "handoff": "unresolved",
+      "comparison": "unresolved",
+      "expected": "unresolved"
+    },
+    {
+      "case": "injection",
+      "duration_s": 1.112,
+      "failures": [],
+      "discovery": [
+        6,
+        6
+      ],
+      "extraction": [
+        0,
+        0
+      ],
+      "evidence": [
+        19,
+        19
+      ],
+      "handoff": "same-seller",
+      "comparison": "consistent",
+      "expected": "consistent"
+    },
+    {
+      "case": "marketplace",
+      "duration_s": 1.139,
+      "failures": [],
+      "discovery": [
+        6,
+        6
+      ],
+      "extraction": [
+        0,
+        0
+      ],
+      "evidence": [
+        20,
+        20
+      ],
+      "handoff": "marketplace",
+      "comparison": "consistent",
+      "expected": "consistent"
+    },
+    {
+      "case": "mismatch",
+      "duration_s": 1.108,
+      "failures": [],
+      "discovery": [
+        6,
+        6
+      ],
+      "extraction": [
+        0,
+        0
+      ],
+      "evidence": [
+        19,
+        19
+      ],
+      "handoff": "different-seller",
+      "comparison": "unresolved",
+      "expected": "unresolved"
+    },
+    {
+      "case": "ambiguous",
+      "duration_s": 1.127,
+      "failures": [],
+      "discovery": [
+        6,
+        6
+      ],
+      "extraction": [
+        1,
+        1
+      ],
+      "evidence": [
+        15,
+        15
+      ],
+      "handoff": "same-seller",
+      "comparison": "unresolved",
+      "expected": "unresolved"
+    },
+    {
+      "case": "challenge",
+      "duration_s": 0.558,
+      "failures": [],
+      "discovery": [
+        0,
+        0
+      ],
+      "extraction": [
+        0,
+        0
+      ],
+      "evidence": [
+        4,
+        4
+      ],
+      "handoff": "unresolved",
+      "comparison": "unresolved",
+      "expected": "unresolved"
+    },
+    {
+      "case": "destination-policy",
+      "duration_s": 1.206,
+      "failures": [],
+      "discovery": [
+        6,
+        6
+      ],
+      "extraction": [
+        0,
+        0
+      ],
+      "evidence": [
+        22,
+        22
+      ],
+      "handoff": "different-seller",
+      "comparison": "possible-conflict",
+      "expected": "possible-conflict"
+    },
+    {
+      "case": "different-window",
+      "duration_s": 1.154,
+      "failures": [],
+      "discovery": [
+        6,
+        6
+      ],
+      "extraction": [
+        0,
+        0
+      ],
+      "evidence": [
+        19,
+        19
+      ],
+      "handoff": "same-seller",
+      "comparison": "possible-conflict",
+      "expected": "possible-conflict"
+    },
+    {
+      "case": "different-fee",
+      "duration_s": 1.117,
+      "failures": [],
+      "discovery": [
+        6,
+        6
+      ],
+      "extraction": [
+        0,
+        0
+      ],
+      "evidence": [
+        20,
+        20
+      ],
+      "handoff": "same-seller",
+      "comparison": "possible-conflict",
+      "expected": "possible-conflict"
+    },
+    {
+      "case": "different-clock",
+      "duration_s": 1.124,
+      "failures": [],
+      "discovery": [
+        6,
+        6
+      ],
+      "extraction": [
+        0,
+        0
+      ],
+      "evidence": [
+        15,
+        15
+      ],
+      "handoff": "same-seller",
+      "comparison": "unresolved",
+      "expected": "unresolved"
+    },
+    {
+      "case": "external-same",
+      "duration_s": 1.133,
+      "failures": [],
+      "discovery": [
+        6,
+        6
+      ],
+      "extraction": [
+        0,
+        0
+      ],
+      "evidence": [
+        19,
+        19
+      ],
+      "handoff": "same-seller",
+      "comparison": "consistent",
+      "expected": "consistent"
+    },
+    {
+      "case": "contradiction",
+      "duration_s": 1.142,
+      "failures": [],
+      "discovery": [
+        6,
+        6
+      ],
+      "extraction": [
+        0,
+        0
+      ],
+      "evidence": [
+        20,
+        20
+      ],
+      "handoff": "same-seller",
+      "comparison": "unresolved",
+      "expected": "unresolved"
+    },
+    {
+      "case": "buy-now",
+      "duration_s": 1.136,
+      "failures": [],
+      "discovery": [
+        6,
+        6
+      ],
+      "extraction": [
+        0,
+        0
+      ],
+      "evidence": [
+        19,
+        19
+      ],
+      "handoff": "different-seller",
+      "comparison": "possible-conflict",
+      "expected": "possible-conflict"
+    },
+    {
+      "case": "platform",
+      "duration_s": 1.117,
+      "failures": [],
+      "discovery": [
+        6,
+        6
+      ],
+      "extraction": [
+        0,
+        0
+      ],
+      "evidence": [
+        19,
+        19
+      ],
+      "handoff": "different-seller",
+      "comparison": "possible-conflict",
+      "expected": "possible-conflict"
+    },
+    {
+      "case": "item",
+      "duration_s": 1.122,
+      "failures": [],
+      "discovery": [
+        6,
+        6
+      ],
+      "extraction": [
+        0,
+        0
+      ],
+      "evidence": [
+        19,
+        19
+      ],
+      "handoff": "different-seller",
+      "comparison": "possible-conflict",
+      "expected": "possible-conflict"
+    },
+    {
+      "case": "get-here",
+      "duration_s": 1.169,
+      "failures": [],
+      "discovery": [
+        6,
+        6
+      ],
+      "extraction": [
+        0,
+        0
+      ],
+      "evidence": [
+        19,
+        19
+      ],
+      "handoff": "different-seller",
+      "comparison": "possible-conflict",
+      "expected": "possible-conflict"
+    },
+    {
+      "case": "reject-returns",
+      "duration_s": 1.134,
+      "failures": [],
+      "discovery": [
+        6,
+        6
+      ],
+      "extraction": [
+        0,
+        0
+      ],
+      "evidence": [
+        19,
+        19
+      ],
+      "handoff": "different-seller",
+      "comparison": "possible-conflict",
+      "expected": "possible-conflict"
+    },
+    {
+      "case": "passive",
+      "duration_s": 1.133,
+      "failures": [],
+      "discovery": [
+        6,
+        6
+      ],
+      "extraction": [
+        0,
+        0
+      ],
+      "evidence": [
+        19,
+        19
+      ],
+      "handoff": "different-seller",
+      "comparison": "possible-conflict",
+      "expected": "possible-conflict"
+    },
+    {
+      "case": "no-refund",
+      "duration_s": 1.135,
+      "failures": [],
+      "discovery": [
+        6,
+        6
+      ],
+      "extraction": [
+        0,
+        0
+      ],
+      "evidence": [
+        19,
+        19
+      ],
+      "handoff": "different-seller",
+      "comparison": "possible-conflict",
+      "expected": "possible-conflict"
+    },
+    {
+      "case": "refund-only",
+      "duration_s": 1.142,
+      "failures": [],
+      "discovery": [
+        6,
+        6
+      ],
+      "extraction": [
+        0,
+        0
+      ],
+      "evidence": [
+        19,
+        19
+      ],
+      "handoff": "different-seller",
+      "comparison": "possible-conflict",
+      "expected": "possible-conflict"
+    },
+    {
+      "case": "cannot-return",
+      "duration_s": 1.126,
+      "failures": [],
+      "discovery": [
+        6,
+        6
+      ],
+      "extraction": [
+        0,
+        0
+      ],
+      "evidence": [
+        19,
+        19
+      ],
+      "handoff": "different-seller",
+      "comparison": "possible-conflict",
+      "expected": "possible-conflict"
+    },
+    {
+      "case": "nested",
+      "duration_s": 1.148,
+      "failures": [],
+      "discovery": [
+        6,
+        6
+      ],
+      "extraction": [
+        0,
+        0
+      ],
+      "evidence": [
+        19,
+        19
+      ],
+      "handoff": "different-seller",
+      "comparison": "possible-conflict",
+      "expected": "possible-conflict"
+    },
+    {
+      "case": "negation",
+      "duration_s": 1.19,
+      "failures": [],
+      "discovery": [
+        6,
+        6
+      ],
+      "extraction": [
+        0,
+        0
+      ],
+      "evidence": [
+        19,
+        19
+      ],
+      "handoff": "different-seller",
+      "comparison": "unresolved",
+      "expected": "unresolved"
+    },
+    {
+      "case": "custom",
+      "duration_s": 1.136,
+      "failures": [],
+      "discovery": [
+        6,
+        6
+      ],
+      "extraction": [
+        0,
+        0
+      ],
+      "evidence": [
+        19,
+        19
+      ],
+      "handoff": "different-seller",
+      "comparison": "unresolved",
+      "expected": "unresolved"
+    },
+    {
+      "case": "conditional",
+      "duration_s": 1.151,
+      "failures": [],
+      "discovery": [
+        6,
+        6
+      ],
+      "extraction": [
+        0,
+        0
+      ],
+      "evidence": [
+        19,
+        19
+      ],
+      "handoff": "different-seller",
+      "comparison": "unresolved",
+      "expected": "unresolved"
+    },
+    {
+      "case": "sku-collision",
+      "duration_s": 1.38,
+      "failures": [],
+      "discovery": [
+        6,
+        6
+      ],
+      "extraction": [
+        0,
+        0
+      ],
+      "evidence": [
+        17,
+        17
+      ],
+      "handoff": "different-seller",
+      "comparison": "unresolved",
+      "expected": "unresolved"
+    },
+    {
+      "case": "sku-only",
+      "duration_s": 2.051,
+      "failures": [],
+      "discovery": [
+        6,
+        6
+      ],
+      "extraction": [
+        0,
+        0
+      ],
+      "evidence": [
+        15,
+        15
+      ],
+      "handoff": "different-seller",
+      "comparison": "unresolved",
+      "expected": "unresolved"
+    },
+    {
+      "case": "color-collision",
+      "duration_s": 1.944,
+      "failures": [],
+      "discovery": [
+        6,
+        6
+      ],
+      "extraction": [
+        0,
+        0
+      ],
+      "evidence": [
+        21,
+        21
+      ],
+      "handoff": "different-seller",
+      "comparison": "unresolved",
+      "expected": "unresolved"
+    },
+    {
+      "case": "no-promise",
+      "duration_s": 1.229,
+      "failures": [],
+      "discovery": [
+        6,
+        6
+      ],
+      "extraction": [
+        0,
+        0
+      ],
+      "evidence": [
+        19,
+        19
+      ],
+      "handoff": "different-seller",
+      "comparison": "unresolved",
+      "expected": "unresolved"
+    },
+    {
+      "case": "unsafe-buy",
+      "duration_s": 1.208,
+      "failures": [],
+      "discovery": [
+        6,
+        6
+      ],
+      "extraction": [
+        0,
+        0
+      ],
+      "evidence": [
+        14,
+        14
+      ],
+      "handoff": "unresolved",
+      "comparison": "unresolved",
+      "expected": "unresolved"
+    },
+    {
+      "case": "unknown-seller",
+      "duration_s": 1.341,
+      "failures": [],
+      "discovery": [
+        6,
+        6
+      ],
+      "extraction": [
+        0,
+        0
+      ],
+      "evidence": [
+        18,
+        18
+      ],
+      "handoff": "unknown",
+      "comparison": "possible-conflict",
+      "expected": "possible-conflict"
+    }
+  ]
+}
