@@ -27,6 +27,8 @@ class ReviewService:
         self.runs = {}
         self.images = {}
         self.tasks = set()
+        self.website_runs = {}
+        self.website_busy = False
 
     def start(self, request: ReviewRequest) -> Run:
         if request.mode != "fixture":
@@ -75,13 +77,48 @@ class ReviewService:
             raise Problem(404, "run_not_found")
         return self.runs[run_id]
 
+    async def website(self, request):
+        """Keep a small, separate cache for the larger browser evidence sets."""
+        from playwright.async_api import Error as BrowserError
+        from website.agent import investigate
+
+        if self.website_busy:
+            raise Problem(503, "busy")
+        self.website_busy = True
+        try:
+            async with asyncio.timeout(75):
+                report, images = await investigate(request)
+        except TimeoutError:
+            raise Problem(504, "timeout") from None
+        except BrowserError:
+            raise Problem(503, "browser_unavailable") from None
+        finally:
+            self.website_busy = False
+        if len(self.website_runs) >= min(self.capacity, 4):
+            oldest = next(iter(self.website_runs))
+            del self.website_runs[oldest]
+            self.images.pop(oldest, None)
+        key = str(report.run_id)
+        self.website_runs[key] = report
+        self.images[key] = images
+        return report
+
+    def get_website(self, run_id):
+        if run_id not in self.website_runs:
+            raise Problem(404, "run_not_found")
+        return self.website_runs[run_id]
+
     def image(self, run_id: str, evidence_id: str) -> bytes:
-        run = self.get(run_id)
-        if run.status in ("queued", "running"):
-            raise Problem(409, "run_pending")
-        if not run.result or evidence_id not in run.result.evidence:
+        if run_id in self.website_runs:
+            result = self.website_runs[run_id]
+        else:
+            run = self.get(run_id)
+            if run.status in ("queued", "running"):
+                raise Problem(409, "run_pending")
+            result = run.result
+        if not result or evidence_id not in result.evidence:
             raise Problem(404, "evidence_not_found")
-        ref = run.result.evidence[evidence_id].image
+        ref = result.evidence[evidence_id].image
         data = self.images.get(run_id, {}).get(evidence_id)
         if not ref or not data or sha256(data).hexdigest() != ref.sha256:
             raise Problem(404, "image_unavailable")
