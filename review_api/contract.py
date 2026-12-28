@@ -101,7 +101,7 @@ class Offer(Model):
 
 
 class Pricing(Section):
-    currency: Literal["USD"] | None
+    currency: Annotated[str, Field(pattern=r"^[A-Z]{3}$")] | None
     offers: list[Offer]
     sample_median: float | None
     difference_percent: float | None

@@ -246,7 +246,7 @@
         "currency": {
           "anyOf": [
             {
-              "const": "USD",
+              "pattern": "^[A-Z]{3}$",
               "type": "string"
             },
             {
