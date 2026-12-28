@@ -1,0 +1,17 @@
+{
+  "h20": {"base": 64, "prices": [98,39,102], "labels": ["accept","different-condition","accept"], "median":100, "percent":-36},
+  "storage": {"base":64, "prices":[50,62,49,71,25], "labels":["different-generation","different-capacity","different-condition","accept","carrier-contract"]},
+  "clothing": {"base":64, "prices":[80,60,72.50,63.50,15], "labels":["different-size","different-color","accept","accept","different-region"], "median":68, "percent":-5.88},
+  "coffee": {"base":64, "prices":[5,31,48,40], "labels":["different-pack","subscription","missing-bundle","membership"]},
+  "bicycle": {"base":64, "prices":[109,79,89,40,55,59], "labels":["accept","duplicate-seller","accept","own-listing","different-gtin","different-color"], "median":99, "percent":-35.35},
+  "service": {"base":null, "prices":[], "labels":[], "coverage":"not_applicable"},
+  "no-results": {"base":64, "prices":[], "labels":[]},
+  "outage": {"base":64, "prices":[], "labels":[], "failure":true},
+  "missing-id": {"base":64, "prices":[100,200], "labels":["insufficient-identity","insufficient-identity"]},
+  "metadata-conflict": {"base":64, "prices":[15,39,90], "labels":["stale-metadata","price-disagreement","accept"]},
+  "single": {"base":100, "prices":[98], "labels":["accept"]},
+  "above": {"base":125, "prices":[98,102], "labels":["accept","accept"], "median":100, "percent":25},
+  "equal": {"base":100, "prices":[98,102], "labels":["accept","accept"], "median":100, "percent":0},
+  "camera": {"base":64, "prices":[17,109,95,15,74], "labels":["accessory","accept","accept","authenticity-unverified","different-mpn"], "median":102, "percent":-37.25},
+  "conditional": {"base":64, "prices":[12,9,81,21,18,null], "labels":["trade-in","installment","currency-mismatch","out-of-stock","conditional","access-denied"]}
+}

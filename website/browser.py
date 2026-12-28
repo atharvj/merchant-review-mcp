@@ -1,5 +1,6 @@
 """Render the approved response bytes in network-isolated Chromium."""
 
+from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from hashlib import sha256
@@ -55,7 +56,8 @@ class PageData:
     facts: list[Finding]
 
 
-async def render(context, visit, body, side, images, evidence, index):
+@asynccontextmanager
+async def document(context, visit, body):
     page = await context.new_page()
     page.set_default_timeout(5000)
     sent = False
@@ -75,6 +77,13 @@ async def render(context, visit, body, side, images, evidence, index):
     try:
         await page.route("**/*", serve)
         await page.goto(visit.final_url, wait_until="load")
+        yield page
+    finally:
+        await page.close()
+
+
+async def render(context, visit, body, side, images, evidence, index):
+    async with document(context, visit, body) as page:
         status, _ = await inspect_page(page, 200)
         if status != "useful_content":
             visit.outcome = status
@@ -129,5 +138,3 @@ async def render(context, visit, body, side, images, evidence, index):
         if visit.outcome == "received":
             visit.outcome = "observed" if not rows else "excerpt-limit"
         return PageData(links, data["interactive"], facts)
-    finally:
-        await page.close()

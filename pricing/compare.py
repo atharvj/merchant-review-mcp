@@ -20,6 +20,8 @@ class Listing(Model):
     origin: str = "storefront"
     product: Identity = Identity()
     seller: str = ""
+    deal_link: str | None = Field(None, pattern=r"^https://www\.cheapshark\.com/redirect\?dealID=[a-zA-Z0-9%+_=-]+$")
+    metadata_fields: list[str] = []
     price: Decimal | None = Field(None, ge=0, le=1_000_000_000)
     currency: str = Field("", pattern=r"^([A-Z]{3})?$")
     shipping: Decimal | None = Field(None, ge=0, le=1_000_000_000)
@@ -95,7 +97,9 @@ def unusable(item):
 
 def decide(base, item, seen):
     seller = seller_id(item.seller)
-    if (seller and seller == seller_id(base.seller)) or (host(item) and host(item) == host(base)):
+    if seller and seller == seller_id(base.seller):
+        return "rejected", "own-listing"
+    if host(item) and host(item) == host(base) and not (seller and seller_id(base.seller)):
         return "rejected", "own-listing"
     reason = unusable(item)
     if reason:

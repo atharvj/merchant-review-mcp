@@ -67,6 +67,10 @@ def match(left: Identity, right: Identity, *, linked=False) -> Match:
         return Match(status="rejected", reason="different-gtin")
     if (left.gtin and not a) or (right.gtin and not b):
         return Match(status="uncertain", reason="invalid-gtin")
+    if right.kind and not left.kind and any(word in right.kind.lower() for word in (
+        "case for", "cover for", "replacement for", "accessory for"
+    )):
+        return Match(status="rejected", reason="accessory")
     if missing:
         return Match(status="uncertain", reason="missing-" + missing[0])
     if a and a == b:
