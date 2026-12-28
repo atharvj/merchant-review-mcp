@@ -15,7 +15,7 @@
     ]
   },
   "created_at": "2025-01-01T00:00:00Z",
-  "updated_at": "2025-01-01T00:00:00Z",
+  "updated_at": "2026-12-28T20:03:14.763869Z",
   "status": "complete",
   "result": {
     "seller": "Fern Demo Supply",
@@ -35,7 +35,7 @@
     "conflicts": [
       {
         "kind": "interpretation",
-        "text": "The storefront and seller may offer different return terms for the same H20.",
+        "text": "Different return terms for the same listed item identifier.",
         "evidence_ids": [
           "store-policy",
           "seller-policy"
@@ -105,14 +105,14 @@
       "observations": [
         {
           "kind": "observed_fact",
-          "text": "The storefront advertises 30-day returns.",
+          "text": "Return the new blue H20 within 30 days for a refund.",
           "evidence_ids": [
             "store-policy"
           ]
         },
         {
           "kind": "observed_fact",
-          "text": "The linked seller describes the same item as final sale.",
+          "text": "The new blue H20 is final sale.",
           "evidence_ids": [
             "seller-policy"
           ]
@@ -147,23 +147,23 @@
       "store-policy": {
         "source_url": "https://larkspur.example/returns",
         "final_url": "https://larkspur.example/returns",
-        "captured_at": "2025-01-01T00:00:00Z",
+        "captured_at": "2026-12-28T20:03:14.670110Z",
         "capture_status": "observed",
         "excerpt": "Return the new blue H20 within 30 days for a refund.",
         "image": {
           "original": "store-policy",
-          "sha256": "d10aceaceb682669f83088adfc1976260ea84aa55e38fcf92dcfd2caf9e1dee8"
+          "sha256": "e20abdfe0cdcb72cf3268bc106d70bd31402ece350aa3f17579446d18c06312a"
         }
       },
       "seller-policy": {
-        "source_url": "https://fern.example/h20",
+        "source_url": "https://larkspur.example/continue",
         "final_url": "https://fern.example/h20",
-        "captured_at": "2025-01-01T00:00:00Z",
+        "captured_at": "2026-12-28T20:03:14.763869Z",
         "capture_status": "observed",
-        "excerpt": "Sold by Fern Demo Supply. The new blue H20 is final sale.",
+        "excerpt": "The new blue H20 is final sale.",
         "image": {
           "original": "seller-policy",
-          "sha256": "a4bfbc852da30a805dfb2af1d7b0cd5799557574a2ff622e49310b2b5879ac6d"
+          "sha256": "3f233a840afd2d9993ae9bb92fb6fc3678ab8ec957b7f35f2e45646e62662950"
         }
       },
       "store": {

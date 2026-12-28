@@ -30,6 +30,10 @@ EXPECTED = {
     "challenge": ("unresolved", "unresolved"),
     "destination-policy": ("different-seller", "possible-conflict"),
     "different-window": ("same-seller", "possible-conflict"),
+    "different-fee": ("same-seller", "possible-conflict"),
+    "different-clock": ("same-seller", "unresolved"),
+    "external-same": ("same-seller", "consistent"),
+    "contradiction": ("same-seller", "unresolved"),
 }
 FIELDS = {
     "consistent": {

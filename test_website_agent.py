@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 import unittest
 from hashlib import sha256
 from unittest.mock import patch
@@ -21,6 +22,13 @@ class ExtractionTests(unittest.TestCase):
         self.assertEqual(extract("Fulfilled by Demo Studio.")["fulfillment"], "Demo Studio")
         self.assertEqual(topic("Delivery information", "/details"), "shipping")
         self.assertEqual(topic("Our story", "/random"), "about")
+
+    def test_saved_report_matches_every_original(self):
+        root = Path(__file__).resolve().parent / "examples" / "website"
+        report = WebsiteReport.model_validate_json((root / "report.json").read_text())
+        self.assertEqual(report.request.mode, "replay")
+        for key, evidence in report.evidence.items():
+            self.assertEqual(sha256((root / f"{key}.png").read_bytes()).hexdigest(), evidence.image.sha256)
 
     def test_offline_identity_is_explicit(self):
         with self.assertRaises(ValidationError):

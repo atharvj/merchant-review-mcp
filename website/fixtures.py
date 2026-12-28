@@ -13,6 +13,7 @@ CASES = (
     "consistent", "conflict", "processor", "different-seller", "exception", "subscription",
     "missing", "blocked", "loop", "unauthorized", "javascript", "injection", "marketplace",
     "mismatch", "ambiguous", "challenge", "destination-policy", "different-window",
+    "different-fee", "different-clock", "external-same", "contradiction",
 )
 
 
@@ -54,6 +55,10 @@ def pages(case):
         rules = "<p>Returns may be considered on a case-by-case basis.</p>"
     if case == "exception":
         rules = "<p>Most products can be returned within 30 days.</p>"
+    if case == "different-clock":
+        rules = "<p>Returns accepted within 30 days of delivery.</p>"
+    if case == "contradiction":
+        rules += "<p>No returns on any item.</p>"
     if case == "missing":
         links = links.replace('<a href="/data">Privacy notice</a>', '')
     cta = '<a href="/continue">View checkout details</a>'
@@ -64,7 +69,10 @@ def pages(case):
         product += "<p>Exception: this product is final sale.</p>"
     shop = {
         ROOT: html("Larkspur Demo Shop", links),
-        RETURNS: html("Returns and exchanges", '<div style="height:960px"></div>' + rules),
+        RETURNS: html("Returns and exchanges", (
+            '<div style="height:960px"></div>'
+            '<p>SYNTHETIC EXAMPLE &nbsp; / &nbsp; Larkspur Demo Shop &nbsp; / &nbsp; Returns</p>'
+            + rules + '<div style="height:410px"></div>')),
         PRODUCT: html("New blue H20", product),
         ROOT + "rights": html("Terms of service", seller + "<p>Orders are subject to stock availability.</p>"),
         ROOT + "dispatch": html("Shipping", "<p>Orders ship within 2 business days.</p>"),
@@ -84,6 +92,12 @@ def pages(case):
     if case in ("conflict", "different-seller", "mismatch", "destination-policy"):
         dest = SELLER
         seller = "<p>Sold by Fern Demo Supply.</p>"
+    if case == "external-same":
+        dest = PAYMENT
+    if case == "different-fee":
+        returns += "<p>A 25% restocking fee applies.</p>"
+    if case == "different-clock":
+        returns = "<p>Returns accepted within 30 days of purchase.</p>"
     if case == "processor":
         dest = PAYMENT
         extra = "<p>Payment processed by Demo Payments.</p>"

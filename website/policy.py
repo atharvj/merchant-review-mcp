@@ -84,6 +84,10 @@ def extract(text):
         match = re.search(pattern, text, re.I)
         if match:
             values[field] = next((g.strip() for g in match.groups() if g), text)
+    if "support" in values and "@" not in values["support"] and not re.search(
+        r"contact|help|support|phone|call|tel", text, re.I
+    ):
+        values.pop("support")
     if "return_cost" in values:
         values.pop("shipping_time", None)
     if not re.search(r"return|final[- ]sale|non[- ]?refundable|refund", text, re.I):
@@ -91,7 +95,9 @@ def extract(text):
     ambiguous = re.search(r"\b(?:may|might|discretion|case-by-case|not final|not a final|if approved)\b", text, re.I)
     final = re.search(r"final[- ]sale|no returns|cannot be returned|non[- ]?returnable", text, re.I)
     window = re.search(r"(?:return(?:s|ed)?\b.{0,45}?" + DAYS + "|" + DAYS + r".{0,16}?return)", text, re.I)
-    if ambiguous or (final and window) or ("exclusion" in values and "clearance" in text.lower()):
+    if ambiguous or (final and window) or ("exclusion" in values and not re.search(
+        r"this (?:item|product)", text, re.I
+    )):
         values["uncertain_terms"] = text
     elif final:
         values["final_sale"] = text
@@ -124,10 +130,30 @@ def compare(facts):
         return decision("exception", "An item-specific final-sale exception matches checkout.", left + right)
 
     def values(rows):
-        return {(f.field, f.value if f.field == "return_days" else True) for f in rows}
+        return {(f.field, f.value if f.field != "final_sale" else True) for f in rows}
 
     if len(values(left)) != 1 or len(values(right)) != 1:
         return decision("unresolved", "Multiple terms on one side. Check applicability.", left + right)
+    if all(f.field == "return_days" for f in left + right):
+        def clock(fact):
+            text = fact.excerpt.lower()
+            return next((kind for kind in ("purchase", "delivery", "receipt", "shipment") if kind in text), None)
+
+        if len({clock(row) for row in left + right}) != 1:
+            return decision("unresolved", "The return clocks may have different starting points.", left + right)
     if values(left) != values(right):
         return decision("possible-conflict", "Different return terms for the same listed item identifier.", left + right)
-    return decision("consistent", "The observed return terms agree for this item identifier.", left + right)
+    for field in ("restocking_fee", "refund_time"):
+        origin, target = select(a, {field}), select(b, {field})
+        if not origin or not target:
+            continue
+        if len(values(origin)) > 1 or len(values(target)) > 1:
+            return decision("unresolved", f"Multiple values for {field}.", origin + target)
+        x, y = origin[0].value.lower(), target[0].value.lower()
+        if x != y:
+            # Avoid comparing a flat fee with a percentage or calendar with business days.
+            units = lambda value: re.sub(r"[0-9.]", "", value).strip()
+            if units(x) != units(y):
+                return decision("unresolved", f"Different units for {field}.", origin + target)
+            return decision("possible-conflict", f"Different {field.replace('_', ' ')} for this item.", origin + target)
+    return decision("consistent", "The comparable return terms agree for this item identifier.", left + right)

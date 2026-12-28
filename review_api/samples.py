@@ -3,6 +3,7 @@
 from datetime import datetime, timezone
 from decimal import Decimal
 from hashlib import sha256
+import json
 from pathlib import Path
 from statistics import median
 from uuid import NAMESPACE_URL, uuid5
@@ -55,17 +56,22 @@ def no_comparison(reason):
 def returns_case():
     images = {}
     evidence = {}
-    for key, url, excerpt in [
-        ("store-policy", "https://larkspur.example/returns",
-         "Return the new blue H20 within 30 days for a refund."),
-        ("seller-policy", "https://fern.example/h20",
-         "Sold by Fern Demo Supply. The new blue H20 is final sale."),
-    ]:
-        # Fixed synthetic PNGs keep the original checksums identical on every OS.
-        images[key] = (Path(__file__).resolve().parents[1] / "examples" / "reviews"
-                       / "images" / f"{key}.png").read_bytes()
-        ref = ImageRef(original=key, sha256=sha256(images[key]).hexdigest())
-        evidence[key] = source(url, excerpt, image=ref)
+    root = Path(__file__).resolve().parents[1] / "examples"
+    snapshot = json.loads((root / "website" / "report.json").read_text())
+    if snapshot["request"]["mode"] != "replay" or snapshot["request"]["case_id"] != "conflict":
+        raise ValueError("Expected an offline website example")
+    ids = snapshot["comparison"]["evidence_ids"]
+    for key, original, field in zip(("store-policy", "seller-policy"), ids,
+                                    ("return_days", "final_sale"), strict=True):
+        row = Evidence.model_validate(snapshot["evidence"][original])
+        excerpt = next(f["excerpt"] for f in snapshot["findings"]
+                       if f["evidence_id"] == original and f["field"] == field)
+        images[key] = (root / "reviews" / "images" / f"{key}.png").read_bytes()
+        if not row.image or sha256(images[key]).hexdigest() != row.image.sha256:
+            raise ValueError("Sample image checksum mismatch")
+        evidence[key] = row.model_copy(update={
+            "image": ImageRef(original=key, sha256=row.image.sha256), "excerpt": excerpt,
+        })
 
     offers = []
     for key, host, seller, amount, role, reason in [
@@ -86,7 +92,7 @@ def returns_case():
         "store", "first", "second",
     )
     conflict = interpretation(
-        "The storefront and seller may offer different return terms for the same H20.",
+        snapshot["comparison"]["reason"],
         "store-policy", "seller-policy",
     )
     complaints = []
@@ -110,8 +116,8 @@ def returns_case():
                         offers=offers, currency="USD", sample_median=float(baseline),
                         difference_percent=float(difference)),
         website=Section(coverage="covered", reason_codes=["possible-policy-conflict"], observations=[
-            fact("The storefront advertises 30-day returns.", "store-policy"),
-            fact("The linked seller describes the same item as final sale.", "seller-policy"),
+            fact(evidence["store-policy"].excerpt, "store-policy"),
+            fact(evidence["seller-policy"].excerpt, "seller-policy"),
         ]),
         reviews=Reviews(coverage="covered", reason_codes=["refund-reported-missing"],
                         written_count=len(complaints), complaint_count=len(complaints), observations=complaints),
@@ -167,4 +173,6 @@ def replay(request: ReviewRequest, run_id, created, updated):
 
 
 def example(request):
-    return replay(request, uuid5(NAMESPACE_URL, request.storefront_url), AS_OF, AS_OF)
+    run, images = replay(request, uuid5(NAMESPACE_URL, request.storefront_url), AS_OF, AS_OF)
+    latest = max(e.captured_at for e in run.result.evidence.values())
+    return run.model_copy(update={"updated_at": latest}), images

@@ -29,7 +29,7 @@ VISIBLE = r"""() => {
      if (/buy|cart|checkout|pay now|order now|purchase/i.test(text)) interactive = true;
      continue;
    }
-   if (text && links.length < 150)
+   if (text && links.length < 150 && !/^(?:mailto:|tel:)/i.test(href))
      links.push([text.slice(0,120), el.href, !!el.closest('[itemtype*="Product"],.product_pod,.product-card')]);
  }
  const lines = [];
@@ -91,7 +91,7 @@ async def render(context, visit, body, side, images, evidence, index):
         seen = set()
         for text, top, bottom in data["lines"]:
             fields = extract(text)
-            if "://" in text or "token=" in text.lower():
+            if "://" in text or "token=" in text.lower() or "password" in text.lower():
                 continue
             if fields and text not in seen:
                 rows.append((text, top, bottom, fields))
@@ -102,7 +102,7 @@ async def render(context, visit, body, side, images, evidence, index):
             if len(images) >= 24:
                 visit.outcome = "image-budget"
                 break
-            start = max(0, rows[0][1] - 65) if rows else 0
+            start = max(0, rows[0][1] - 165) if rows else 0
             scroll = await page.evaluate("y => {window.scrollTo({top:y,behavior:'instant'}); return scrollY}", start)
             visible = [row for row in rows if scroll <= row[1] and row[2] <= scroll + 900]
             if page.url != visit.final_url or (await inspect_page(page, 200))[0] != "useful_content":

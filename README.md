@@ -4,6 +4,8 @@ A small Python server for capturing merchant pages and review sections with Play
 
 For the [local review API and sample reports](examples/reviews/README.md), run `.venv/bin/python -m review_api --fixtures` after installing the Python dependencies. The three synthetic cases work without Chromium.
 
+Try the [website specialist](website/README.md) with `.venv/bin/python -m website --replay conflict` after setup. It compares return terms and saves the original browser screenshots.
+
 ## Run locally
 
 Use Python 3.12 and run these commands from the repository root.

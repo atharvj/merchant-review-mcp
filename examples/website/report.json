@@ -1,0 +1,547 @@
+{
+  "run_id": "7f627ea9-4362-40f1-8693-590344355ddb",
+  "created_at": "2026-12-28T20:03:15.221366Z",
+  "request": {
+    "mode": "replay",
+    "merchant_name": "Larkspur Demo Shop",
+    "storefront_url": "https://larkspur.example/",
+    "case_id": "conflict"
+  },
+  "reasoning": "deterministic",
+  "website": {
+    "coverage": "covered",
+    "reason_codes": [
+      "pages-checked"
+    ],
+    "observations": [
+      {
+        "kind": "observed_fact",
+        "text": "SKU: H20-BLUE. New blue H20.",
+        "evidence_ids": [
+          "web-02-1"
+        ]
+      },
+      {
+        "kind": "observed_fact",
+        "text": "Sold by Larkspur Demo Shop.",
+        "evidence_ids": [
+          "web-02-1"
+        ]
+      },
+      {
+        "kind": "observed_fact",
+        "text": "Return the new blue H20 within 30 days for a refund.",
+        "evidence_ids": [
+          "web-03-1"
+        ]
+      },
+      {
+        "kind": "observed_fact",
+        "text": "Eligible items must be unused with original packaging.",
+        "evidence_ids": [
+          "web-03-1"
+        ]
+      },
+      {
+        "kind": "observed_fact",
+        "text": "Refunds are processed within 5 business days.",
+        "evidence_ids": [
+          "web-03-1"
+        ]
+      },
+      {
+        "kind": "observed_fact",
+        "text": "A 10% restocking fee applies.",
+        "evidence_ids": [
+          "web-03-1"
+        ]
+      },
+      {
+        "kind": "observed_fact",
+        "text": "Buyer pays return shipping.",
+        "evidence_ids": [
+          "web-03-1"
+        ]
+      },
+      {
+        "kind": "observed_fact",
+        "text": "SKU: H20-BLUE. New blue H20.",
+        "evidence_ids": [
+          "web-04-1"
+        ]
+      },
+      {
+        "kind": "observed_fact",
+        "text": "Sold by Fern Demo Supply.",
+        "evidence_ids": [
+          "web-04-1"
+        ]
+      },
+      {
+        "kind": "observed_fact",
+        "text": "The new blue H20 is final sale.",
+        "evidence_ids": [
+          "web-04-1"
+        ]
+      },
+      {
+        "kind": "observed_fact",
+        "text": "Sold by Larkspur Demo Shop.",
+        "evidence_ids": [
+          "web-05-1"
+        ]
+      },
+      {
+        "kind": "observed_fact",
+        "text": "Orders ship within 2 business days.",
+        "evidence_ids": [
+          "web-06-1"
+        ]
+      },
+      {
+        "kind": "observed_fact",
+        "text": "Contact support at help@larkspur.example.",
+        "evidence_ids": [
+          "web-07-1"
+        ]
+      },
+      {
+        "kind": "observed_fact",
+        "text": "We use your address to deliver orders.",
+        "evidence_ids": [
+          "web-08-1"
+        ]
+      },
+      {
+        "kind": "observed_fact",
+        "text": "Operated by Larkspur Demo Shop.",
+        "evidence_ids": [
+          "web-09-1"
+        ]
+      },
+      {
+        "kind": "interpretation",
+        "text": "Different return terms for the same listed item identifier.",
+        "evidence_ids": [
+          "web-03-1",
+          "web-04-1"
+        ]
+      }
+    ]
+  },
+  "visits": [
+    {
+      "purpose": "storefront",
+      "side": "storefront",
+      "link_text": null,
+      "linked_from": null,
+      "target": "https://larkspur.example/",
+      "hops": [
+        {
+          "url": "https://larkspur.example/",
+          "status": 200
+        }
+      ],
+      "final_url": "https://larkspur.example/",
+      "stopped_before": null,
+      "outcome": "observed",
+      "evidence_ids": [
+        "web-01-1"
+      ]
+    },
+    {
+      "purpose": "product",
+      "side": "storefront",
+      "link_text": "View product",
+      "linked_from": "https://larkspur.example/",
+      "target": "https://larkspur.example/h20",
+      "hops": [
+        {
+          "url": "https://larkspur.example/h20",
+          "status": 200
+        }
+      ],
+      "final_url": "https://larkspur.example/h20",
+      "stopped_before": null,
+      "outcome": "observed",
+      "evidence_ids": [
+        "web-02-1"
+      ]
+    },
+    {
+      "purpose": "returns",
+      "side": "storefront",
+      "link_text": "Exchanges & money back",
+      "linked_from": "https://larkspur.example/",
+      "target": "https://larkspur.example/returns",
+      "hops": [
+        {
+          "url": "https://larkspur.example/returns",
+          "status": 200
+        }
+      ],
+      "final_url": "https://larkspur.example/returns",
+      "stopped_before": null,
+      "outcome": "observed",
+      "evidence_ids": [
+        "web-03-1"
+      ]
+    },
+    {
+      "purpose": "checkout",
+      "side": "destination",
+      "link_text": "View checkout details",
+      "linked_from": "https://larkspur.example/h20",
+      "target": "https://larkspur.example/continue",
+      "hops": [
+        {
+          "url": "https://larkspur.example/continue",
+          "status": 302
+        },
+        {
+          "url": "https://fern.example/h20",
+          "status": 200
+        }
+      ],
+      "final_url": "https://fern.example/h20",
+      "stopped_before": null,
+      "outcome": "observed",
+      "evidence_ids": [
+        "web-04-1"
+      ]
+    },
+    {
+      "purpose": "terms",
+      "side": "storefront",
+      "link_text": "User agreement",
+      "linked_from": "https://larkspur.example/",
+      "target": "https://larkspur.example/rights",
+      "hops": [
+        {
+          "url": "https://larkspur.example/rights",
+          "status": 200
+        }
+      ],
+      "final_url": "https://larkspur.example/rights",
+      "stopped_before": null,
+      "outcome": "observed",
+      "evidence_ids": [
+        "web-05-1"
+      ]
+    },
+    {
+      "purpose": "shipping",
+      "side": "storefront",
+      "link_text": "Delivery information",
+      "linked_from": "https://larkspur.example/",
+      "target": "https://larkspur.example/dispatch",
+      "hops": [
+        {
+          "url": "https://larkspur.example/dispatch",
+          "status": 200
+        }
+      ],
+      "final_url": "https://larkspur.example/dispatch",
+      "stopped_before": null,
+      "outcome": "observed",
+      "evidence_ids": [
+        "web-06-1"
+      ]
+    },
+    {
+      "purpose": "contact",
+      "side": "storefront",
+      "link_text": "Get in touch",
+      "linked_from": "https://larkspur.example/",
+      "target": "https://larkspur.example/help",
+      "hops": [
+        {
+          "url": "https://larkspur.example/help",
+          "status": 200
+        }
+      ],
+      "final_url": "https://larkspur.example/help",
+      "stopped_before": null,
+      "outcome": "observed",
+      "evidence_ids": [
+        "web-07-1"
+      ]
+    },
+    {
+      "purpose": "privacy",
+      "side": "storefront",
+      "link_text": "Privacy notice",
+      "linked_from": "https://larkspur.example/",
+      "target": "https://larkspur.example/data",
+      "hops": [
+        {
+          "url": "https://larkspur.example/data",
+          "status": 200
+        }
+      ],
+      "final_url": "https://larkspur.example/data",
+      "stopped_before": null,
+      "outcome": "observed",
+      "evidence_ids": [
+        "web-08-1"
+      ]
+    },
+    {
+      "purpose": "about",
+      "side": "storefront",
+      "link_text": "Our story",
+      "linked_from": "https://larkspur.example/",
+      "target": "https://larkspur.example/story",
+      "hops": [
+        {
+          "url": "https://larkspur.example/story",
+          "status": 200
+        }
+      ],
+      "final_url": "https://larkspur.example/story",
+      "stopped_before": null,
+      "outcome": "observed",
+      "evidence_ids": [
+        "web-09-1"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "side": "storefront",
+      "scope": "product",
+      "field": "sku",
+      "value": "H20-BLUE",
+      "excerpt": "SKU: H20-BLUE. New blue H20.",
+      "evidence_id": "web-02-1"
+    },
+    {
+      "side": "storefront",
+      "scope": "product",
+      "field": "seller",
+      "value": "Larkspur Demo Shop",
+      "excerpt": "Sold by Larkspur Demo Shop.",
+      "evidence_id": "web-02-1"
+    },
+    {
+      "side": "storefront",
+      "scope": "returns",
+      "field": "return_days",
+      "value": "30",
+      "excerpt": "Return the new blue H20 within 30 days for a refund.",
+      "evidence_id": "web-03-1"
+    },
+    {
+      "side": "storefront",
+      "scope": "returns",
+      "field": "return_eligibility",
+      "value": "Eligible items must be unused with original packaging.",
+      "excerpt": "Eligible items must be unused with original packaging.",
+      "evidence_id": "web-03-1"
+    },
+    {
+      "side": "storefront",
+      "scope": "returns",
+      "field": "refund_time",
+      "value": "5 business days",
+      "excerpt": "Refunds are processed within 5 business days.",
+      "evidence_id": "web-03-1"
+    },
+    {
+      "side": "storefront",
+      "scope": "returns",
+      "field": "restocking_fee",
+      "value": "10%",
+      "excerpt": "A 10% restocking fee applies.",
+      "evidence_id": "web-03-1"
+    },
+    {
+      "side": "storefront",
+      "scope": "returns",
+      "field": "return_cost",
+      "value": "Buyer pays return shipping.",
+      "excerpt": "Buyer pays return shipping.",
+      "evidence_id": "web-03-1"
+    },
+    {
+      "side": "destination",
+      "scope": "checkout",
+      "field": "sku",
+      "value": "H20-BLUE",
+      "excerpt": "SKU: H20-BLUE. New blue H20.",
+      "evidence_id": "web-04-1"
+    },
+    {
+      "side": "destination",
+      "scope": "checkout",
+      "field": "seller",
+      "value": "Fern Demo Supply",
+      "excerpt": "Sold by Fern Demo Supply.",
+      "evidence_id": "web-04-1"
+    },
+    {
+      "side": "destination",
+      "scope": "checkout",
+      "field": "final_sale",
+      "value": "The new blue H20 is final sale.",
+      "excerpt": "The new blue H20 is final sale.",
+      "evidence_id": "web-04-1"
+    },
+    {
+      "side": "storefront",
+      "scope": "terms",
+      "field": "seller",
+      "value": "Larkspur Demo Shop",
+      "excerpt": "Sold by Larkspur Demo Shop.",
+      "evidence_id": "web-05-1"
+    },
+    {
+      "side": "storefront",
+      "scope": "shipping",
+      "field": "shipping_time",
+      "value": "2 business days",
+      "excerpt": "Orders ship within 2 business days.",
+      "evidence_id": "web-06-1"
+    },
+    {
+      "side": "storefront",
+      "scope": "contact",
+      "field": "support",
+      "value": "help@larkspur.example",
+      "excerpt": "Contact support at help@larkspur.example.",
+      "evidence_id": "web-07-1"
+    },
+    {
+      "side": "storefront",
+      "scope": "privacy",
+      "field": "privacy_use",
+      "value": "We use your address to deliver orders.",
+      "excerpt": "We use your address to deliver orders.",
+      "evidence_id": "web-08-1"
+    },
+    {
+      "side": "storefront",
+      "scope": "about",
+      "field": "operator",
+      "value": "Larkspur Demo Shop",
+      "excerpt": "Operated by Larkspur Demo Shop.",
+      "evidence_id": "web-09-1"
+    }
+  ],
+  "destination_domain": "fern.example",
+  "handoff": "different-seller",
+  "comparison": {
+    "outcome": "possible-conflict",
+    "reason": "Different return terms for the same listed item identifier.",
+    "evidence_ids": [
+      "web-03-1",
+      "web-04-1"
+    ]
+  },
+  "gaps": [],
+  "questions": [
+    "Which terms apply to this item and who handles refunds?",
+    "Who sells and fulfills this order?"
+  ],
+  "evidence": {
+    "web-01-1": {
+      "source_url": "https://larkspur.example/",
+      "final_url": "https://larkspur.example/",
+      "captured_at": "2026-12-28T20:03:14.477487Z",
+      "capture_status": "observed",
+      "excerpt": "Larkspur Demo Shop",
+      "image": {
+        "original": "web-01-1",
+        "sha256": "212f5e3357d10cd4f7635feee555379b56119a80018ee1b76c29c8fa3b475026"
+      }
+    },
+    "web-02-1": {
+      "source_url": "https://larkspur.example/h20",
+      "final_url": "https://larkspur.example/h20",
+      "captured_at": "2026-12-28T20:03:14.572542Z",
+      "capture_status": "observed",
+      "excerpt": "SKU: H20-BLUE. New blue H20.",
+      "image": {
+        "original": "web-02-1",
+        "sha256": "4ced2f1db465c6646cfc8425c7f1c3ff05b08be8266728b5f7c96e0794d5c871"
+      }
+    },
+    "web-03-1": {
+      "source_url": "https://larkspur.example/returns",
+      "final_url": "https://larkspur.example/returns",
+      "captured_at": "2026-12-28T20:03:14.670110Z",
+      "capture_status": "observed",
+      "excerpt": "Return the new blue H20 within 30 days for a refund.",
+      "image": {
+        "original": "web-03-1",
+        "sha256": "e20abdfe0cdcb72cf3268bc106d70bd31402ece350aa3f17579446d18c06312a"
+      }
+    },
+    "web-04-1": {
+      "source_url": "https://larkspur.example/continue",
+      "final_url": "https://fern.example/h20",
+      "captured_at": "2026-12-28T20:03:14.763869Z",
+      "capture_status": "observed",
+      "excerpt": "SKU: H20-BLUE. New blue H20.",
+      "image": {
+        "original": "web-04-1",
+        "sha256": "3f233a840afd2d9993ae9bb92fb6fc3678ab8ec957b7f35f2e45646e62662950"
+      }
+    },
+    "web-05-1": {
+      "source_url": "https://larkspur.example/rights",
+      "final_url": "https://larkspur.example/rights",
+      "captured_at": "2026-12-28T20:03:14.855341Z",
+      "capture_status": "observed",
+      "excerpt": "Sold by Larkspur Demo Shop.",
+      "image": {
+        "original": "web-05-1",
+        "sha256": "d2d1ced3c2e66ad3dab710f9ca66ceefce11b4d74aa756f310bc03c9e17c1d09"
+      }
+    },
+    "web-06-1": {
+      "source_url": "https://larkspur.example/dispatch",
+      "final_url": "https://larkspur.example/dispatch",
+      "captured_at": "2026-12-28T20:03:14.945195Z",
+      "capture_status": "observed",
+      "excerpt": "Orders ship within 2 business days.",
+      "image": {
+        "original": "web-06-1",
+        "sha256": "ef94699afa0e8aaca4e556b769bac30304f562b93d20fe80544d7ded1d5a6aa1"
+      }
+    },
+    "web-07-1": {
+      "source_url": "https://larkspur.example/help",
+      "final_url": "https://larkspur.example/help",
+      "captured_at": "2026-12-28T20:03:15.036057Z",
+      "capture_status": "observed",
+      "excerpt": "Contact support at help@larkspur.example.",
+      "image": {
+        "original": "web-07-1",
+        "sha256": "211a7535467ce10193ac47325dbd3185ef06c045c9d8bee92898e8c9793debe0"
+      }
+    },
+    "web-08-1": {
+      "source_url": "https://larkspur.example/data",
+      "final_url": "https://larkspur.example/data",
+      "captured_at": "2026-12-28T20:03:15.128370Z",
+      "capture_status": "observed",
+      "excerpt": "We use your address to deliver orders.",
+      "image": {
+        "original": "web-08-1",
+        "sha256": "0c9ce8b5eca55832986d1adeac588a61b10824279750f343183deab6c5634a14"
+      }
+    },
+    "web-09-1": {
+      "source_url": "https://larkspur.example/story",
+      "final_url": "https://larkspur.example/story",
+      "captured_at": "2026-12-28T20:03:15.219960Z",
+      "capture_status": "observed",
+      "excerpt": "Operated by Larkspur Demo Shop.",
+      "image": {
+        "original": "web-09-1",
+        "sha256": "2f1d59edfa638412f34df5b4969c01bb4f56f24621e8df4b73431759e9fec4f1"
+      }
+    }
+  }
+}
