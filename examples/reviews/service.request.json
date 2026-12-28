@@ -1,0 +1,11 @@
+{
+  "mode": "fixture",
+  "case_id": "service",
+  "merchant_name": "Juniper Demo Repairs",
+  "storefront_url": "https://juniper.example",
+  "location": null,
+  "product_urls": [],
+  "review_urls": [
+    "https://reviews.example/juniper"
+  ]
+}

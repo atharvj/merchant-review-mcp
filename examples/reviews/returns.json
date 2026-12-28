@@ -1,0 +1,220 @@
+{
+  "schema_version": "1.0",
+  "run_id": "368b2098-a0d8-5168-996b-2885742e90ed",
+  "request": {
+    "mode": "fixture",
+    "case_id": "returns",
+    "merchant_name": "Larkspur Demo Shop",
+    "storefront_url": "https://larkspur.example",
+    "location": "Example City",
+    "product_urls": [
+      "https://larkspur.example/h20"
+    ],
+    "review_urls": [
+      "https://reviews.example/larkspur"
+    ]
+  },
+  "created_at": "2025-01-01T00:00:00Z",
+  "updated_at": "2025-01-01T00:00:00Z",
+  "status": "complete",
+  "result": {
+    "seller": "Fern Demo Supply",
+    "summary": {
+      "kind": "interpretation",
+      "text": "Return terms may conflict. Two customers allege missing refunds. Neither account is verified.",
+      "evidence_ids": [
+        "store-policy",
+        "seller-policy",
+        "refund-one",
+        "refund-two"
+      ]
+    },
+    "questions": [
+      "Who handles refunds for the H20, and which return terms apply?"
+    ],
+    "conflicts": [
+      {
+        "kind": "interpretation",
+        "text": "The storefront and seller may offer different return terms for the same H20.",
+        "evidence_ids": [
+          "store-policy",
+          "seller-policy"
+        ]
+      }
+    ],
+    "gaps": [],
+    "pricing": {
+      "coverage": "covered",
+      "reason_codes": [
+        "two-comparables"
+      ],
+      "observations": [
+        {
+          "kind": "observed_fact",
+          "text": "The new blue H20 is 36% below the two-seller median of USD 100.00.",
+          "evidence_ids": [
+            "store",
+            "first",
+            "second"
+          ]
+        }
+      ],
+      "currency": "USD",
+      "offers": [
+        {
+          "seller": "Fern Demo Supply",
+          "item": "New blue H20",
+          "price": 64.0,
+          "role": "storefront",
+          "reason": "listed-price",
+          "evidence_id": "store"
+        },
+        {
+          "seller": "Reed Demo Goods",
+          "item": "New blue H20",
+          "price": 98.0,
+          "role": "comparable",
+          "reason": "same-item",
+          "evidence_id": "first"
+        },
+        {
+          "seller": "Birch Demo Goods",
+          "item": "New blue H20",
+          "price": 102.0,
+          "role": "comparable",
+          "reason": "same-item",
+          "evidence_id": "second"
+        },
+        {
+          "seller": "Elm Demo Goods",
+          "item": "Refurbished blue H20",
+          "price": 39.0,
+          "role": "excluded",
+          "reason": "refurbished",
+          "evidence_id": "used"
+        }
+      ],
+      "sample_median": 100.0,
+      "difference_percent": -36.0
+    },
+    "website": {
+      "coverage": "covered",
+      "reason_codes": [
+        "possible-policy-conflict"
+      ],
+      "observations": [
+        {
+          "kind": "observed_fact",
+          "text": "The storefront advertises 30-day returns.",
+          "evidence_ids": [
+            "store-policy"
+          ]
+        },
+        {
+          "kind": "observed_fact",
+          "text": "The linked seller describes the same item as final sale.",
+          "evidence_ids": [
+            "seller-policy"
+          ]
+        }
+      ]
+    },
+    "reviews": {
+      "coverage": "covered",
+      "reason_codes": [
+        "refund-reported-missing"
+      ],
+      "observations": [
+        {
+          "kind": "customer_allegation",
+          "text": "A customer reports a missing refund.",
+          "evidence_ids": [
+            "refund-one"
+          ]
+        },
+        {
+          "kind": "customer_allegation",
+          "text": "A customer reports a missing refund.",
+          "evidence_ids": [
+            "refund-two"
+          ]
+        }
+      ],
+      "written_count": 2,
+      "complaint_count": 2
+    },
+    "evidence": {
+      "store-policy": {
+        "source_url": "https://larkspur.example/returns",
+        "final_url": "https://larkspur.example/returns",
+        "captured_at": "2025-01-01T00:00:00Z",
+        "capture_status": "observed",
+        "excerpt": "Return the new blue H20 within 30 days for a refund.",
+        "image": {
+          "original": "store-policy",
+          "sha256": "d10aceaceb682669f83088adfc1976260ea84aa55e38fcf92dcfd2caf9e1dee8"
+        }
+      },
+      "seller-policy": {
+        "source_url": "https://fern.example/h20",
+        "final_url": "https://fern.example/h20",
+        "captured_at": "2025-01-01T00:00:00Z",
+        "capture_status": "observed",
+        "excerpt": "Sold by Fern Demo Supply. The new blue H20 is final sale.",
+        "image": {
+          "original": "seller-policy",
+          "sha256": "a4bfbc852da30a805dfb2af1d7b0cd5799557574a2ff622e49310b2b5879ac6d"
+        }
+      },
+      "store": {
+        "source_url": "https://larkspur.example/h20",
+        "final_url": "https://larkspur.example/h20",
+        "captured_at": "2025-01-01T00:00:00Z",
+        "capture_status": "observed",
+        "excerpt": "Fern Demo Supply lists New blue H20 for USD 64.",
+        "image": null
+      },
+      "first": {
+        "source_url": "https://reed.example/h20",
+        "final_url": "https://reed.example/h20",
+        "captured_at": "2025-01-01T00:00:00Z",
+        "capture_status": "observed",
+        "excerpt": "Reed Demo Goods lists New blue H20 for USD 98.",
+        "image": null
+      },
+      "second": {
+        "source_url": "https://birch.example/h20",
+        "final_url": "https://birch.example/h20",
+        "captured_at": "2025-01-01T00:00:00Z",
+        "capture_status": "observed",
+        "excerpt": "Birch Demo Goods lists New blue H20 for USD 102.",
+        "image": null
+      },
+      "used": {
+        "source_url": "https://elm.example/h20",
+        "final_url": "https://elm.example/h20",
+        "captured_at": "2025-01-01T00:00:00Z",
+        "capture_status": "observed",
+        "excerpt": "Elm Demo Goods lists Refurbished blue H20 for USD 39.",
+        "image": null
+      },
+      "refund-one": {
+        "source_url": "https://reviews.example/larkspur/refund-one",
+        "final_url": "https://reviews.example/larkspur/refund-one",
+        "captured_at": "2025-01-01T00:00:00Z",
+        "capture_status": "observed",
+        "excerpt": "I returned my order three weeks ago and still have no refund.",
+        "image": null
+      },
+      "refund-two": {
+        "source_url": "https://reviews.example/larkspur/refund-two",
+        "final_url": "https://reviews.example/larkspur/refund-two",
+        "captured_at": "2025-01-01T00:00:00Z",
+        "capture_status": "observed",
+        "excerpt": "My return was accepted, but I am still waiting for my money.",
+        "image": null
+      }
+    }
+  },
+  "error": null
+}

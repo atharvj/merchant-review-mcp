@@ -1,0 +1,87 @@
+"""Run python -m review_api --fixtures to opt in to the local demonstration."""
+
+import argparse
+import base64
+
+from mcp.server.transport_security import TransportSecurityMiddleware, TransportSecuritySettings
+from mcp.types import CallToolResult, ImageContent, ToolAnnotations
+from pydantic import ValidationError
+from starlette.responses import JSONResponse, Response
+
+from .contract import ReviewRequest, Run
+from .service import Problem, ReviewService
+
+
+def settings(port):
+    hosts = [f"127.0.0.1:{port}", f"localhost:{port}"]
+    return TransportSecuritySettings(enable_dns_rebinding_protection=True, allowed_hosts=hosts,
+                                     allowed_origins=[f"http://{host}" for host in hosts])
+
+
+def install(mcp, service, security):
+    """Attach both protocols only to a server explicitly started in fixture mode."""
+    guard = TransportSecurityMiddleware(security)
+    read = ToolAnnotations(read_only_hint=True, open_world_hint=False)
+
+    @mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False, open_world_hint=False))
+    async def start_review(request: ReviewRequest) -> Run:
+        """Queue one named synthetic case. Live review is unavailable."""
+        return service.start(request)
+
+    @mcp.tool(annotations=read)
+    async def get_review(run_id: str) -> Run:
+        """Poll a local report using its run ID."""
+        return service.get(run_id)
+
+    @mcp.tool(annotations=read)
+    async def get_review_image(run_id: str, evidence_id: str) -> CallToolResult:
+        """Return one permitted synthetic report image by run and evidence ID."""
+        data = service.image(run_id, evidence_id)
+        return CallToolResult(content=[ImageContent(
+            type="image", mime_type="image/png", data=base64.b64encode(data).decode("ascii"),
+        )])
+
+    @mcp.custom_route("/v1/reviews", methods=["POST"])
+    @mcp.custom_route("/v1/reviews/{run_id}", methods=["GET"])
+    @mcp.custom_route("/v1/reviews/{run_id}/evidence/{evidence_id}", methods=["GET"])
+    async def reviews(request):
+        denied = await guard.validate_request(request, is_post=request.method == "POST")
+        if denied is not None:
+            return denied
+        headers = {"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"}
+        try:
+            if request.method == "POST":
+                body = bytearray()
+                async for chunk in request.stream():
+                    body.extend(chunk)
+                    if len(body) > 32768:
+                        raise Problem(413, "input_too_large")
+                run = service.start(ReviewRequest.model_validate_json(body))
+                headers["Location"] = f"/v1/reviews/{run.run_id}"
+                return JSONResponse(run.model_dump(mode="json"), status_code=202, headers=headers)
+            if "evidence_id" in request.path_params:
+                return Response(service.image(**request.path_params), media_type="image/png", headers=headers)
+            run = service.get(**request.path_params)
+            return JSONResponse(run.model_dump(mode="json"), headers=headers)
+        except ValidationError:
+            return JSONResponse({"error": "invalid_input"}, status_code=422, headers=headers)
+        except Problem as exc:
+            return JSONResponse({"error": exc.code}, status_code=exc.status, headers=headers)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--fixtures", action="store_true", required=True)
+    parser.add_argument("--port", type=int, default=8010)
+    args = parser.parse_args()
+    from server import mcp
+
+    security = settings(args.port)
+    install(mcp, ReviewService(), security)
+    mcp.run(transport="streamable-http", host="127.0.0.1", port=args.port,
+            streamable_http_path="/mcp", stateless_http=True, json_response=True,
+            transport_security=security)
+
+
+if __name__ == "__main__":
+    main()

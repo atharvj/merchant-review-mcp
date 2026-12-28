@@ -1,0 +1,11 @@
+{
+  "mode": "fixture",
+  "case_id": "payment",
+  "merchant_name": "Cobalt Demo Books",
+  "storefront_url": "https://cobalt.example",
+  "location": null,
+  "product_urls": [],
+  "review_urls": [
+    "https://reviews.example/cobalt"
+  ]
+}

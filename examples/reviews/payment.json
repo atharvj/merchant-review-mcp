@@ -1,0 +1,103 @@
+{
+  "schema_version": "1.0",
+  "run_id": "09f3a1b2-ba9b-5919-bdb7-940ab967ba82",
+  "request": {
+    "mode": "fixture",
+    "case_id": "payment",
+    "merchant_name": "Cobalt Demo Books",
+    "storefront_url": "https://cobalt.example",
+    "location": null,
+    "product_urls": [],
+    "review_urls": [
+      "https://reviews.example/cobalt"
+    ]
+  },
+  "created_at": "2025-01-01T00:00:00Z",
+  "updated_at": "2025-01-01T00:00:00Z",
+  "status": "complete",
+  "result": {
+    "seller": "Cobalt Demo Books",
+    "summary": {
+      "kind": "observed_fact",
+      "text": "The payment host changes. The seller and return terms agree.",
+      "evidence_ids": [
+        "terms",
+        "payment"
+      ]
+    },
+    "questions": [],
+    "conflicts": [],
+    "gaps": [],
+    "pricing": {
+      "coverage": "not_applicable",
+      "reason_codes": [
+        "no-product-in-scope"
+      ],
+      "observations": [],
+      "currency": null,
+      "offers": [],
+      "sample_median": null,
+      "difference_percent": null
+    },
+    "website": {
+      "coverage": "covered",
+      "reason_codes": [
+        "hosted-payment"
+      ],
+      "observations": [
+        {
+          "kind": "observed_fact",
+          "text": "Both pages name Cobalt Demo Books and allow 14-day returns.",
+          "evidence_ids": [
+            "terms",
+            "payment"
+          ]
+        }
+      ]
+    },
+    "reviews": {
+      "coverage": "covered",
+      "reason_codes": [
+        "refund-received"
+      ],
+      "observations": [
+        {
+          "kind": "observed_fact",
+          "text": "One customer reports receiving a prompt refund.",
+          "evidence_ids": [
+            "prompt"
+          ]
+        }
+      ],
+      "written_count": 1,
+      "complaint_count": 0
+    },
+    "evidence": {
+      "terms": {
+        "source_url": "https://cobalt.example/terms",
+        "final_url": "https://cobalt.example/terms",
+        "captured_at": "2025-01-01T00:00:00Z",
+        "capture_status": "observed",
+        "excerpt": "Sold by Cobalt Demo Books. Return within 14 days for a full refund.",
+        "image": null
+      },
+      "payment": {
+        "source_url": "https://cobalt.example/pay",
+        "final_url": "https://payments.example/cobalt",
+        "captured_at": "2025-01-01T00:00:00Z",
+        "capture_status": "observed",
+        "excerpt": "Sold by Cobalt Demo Books. Return within 14 days for a full refund.",
+        "image": null
+      },
+      "prompt": {
+        "source_url": "https://reviews.example/cobalt/one",
+        "final_url": "https://reviews.example/cobalt/one",
+        "captured_at": "2025-01-01T00:00:00Z",
+        "capture_status": "observed",
+        "excerpt": "My refund arrived the very next day.",
+        "image": null
+      }
+    }
+  },
+  "error": null
+}

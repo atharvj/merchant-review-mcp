@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "else": {
+    "properties": {
+      "case_id": {
+        "type": "null"
+      }
+    }
+  },
+  "if": {
+    "properties": {
+      "mode": {
+        "const": "fixture"
+      }
+    }
+  },
+  "properties": {
+    "mode": {
+      "enum": [
+        "fixture",
+        "live"
+      ],
+      "title": "Mode",
+      "type": "string"
+    },
+    "case_id": {
+      "anyOf": [
+        {
+          "enum": [
+            "returns",
+            "payment",
+            "service"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Case Id"
+    },
+    "merchant_name": {
+      "maxLength": 500,
+      "minLength": 1,
+      "title": "Merchant Name",
+      "type": "string"
+    },
+    "storefront_url": {
+      "maxLength": 2048,
+      "pattern": "^https://([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,63}(/[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*)*/?$",
+      "title": "Storefront Url",
+      "type": "string"
+    },
+    "location": {
+      "anyOf": [
+        {
+          "maxLength": 500,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Location"
+    },
+    "product_urls": {
+      "items": {
+        "maxLength": 2048,
+        "pattern": "^https://([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,63}(/[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*)*/?$",
+        "type": "string"
+      },
+      "maxItems": 5,
+      "title": "Product Urls",
+      "type": "array"
+    },
+    "review_urls": {
+      "items": {
+        "maxLength": 2048,
+        "pattern": "^https://([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,63}(/[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*)*/?$",
+        "type": "string"
+      },
+      "maxItems": 5,
+      "title": "Review Urls",
+      "type": "array"
+    }
+  },
+  "required": [
+    "mode",
+    "merchant_name",
+    "storefront_url"
+  ],
+  "then": {
+    "properties": {
+      "case_id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "case_id"
+    ]
+  },
+  "title": "ReviewRequest",
+  "type": "object"
+}

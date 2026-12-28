@@ -1,0 +1,95 @@
+{
+  "schema_version": "1.0",
+  "run_id": "39e2ce42-26ca-5346-a40c-5733daa9499f",
+  "request": {
+    "mode": "fixture",
+    "case_id": "service",
+    "merchant_name": "Juniper Demo Repairs",
+    "storefront_url": "https://juniper.example",
+    "location": null,
+    "product_urls": [],
+    "review_urls": [
+      "https://reviews.example/juniper"
+    ]
+  },
+  "created_at": "2025-01-01T00:00:00Z",
+  "updated_at": "2025-01-01T00:00:00Z",
+  "status": "partial",
+  "result": {
+    "seller": "Juniper Demo Repairs",
+    "summary": {
+      "kind": "observed_fact",
+      "text": "Juniper Demo Repairs allows free cancellation up to 24 hours before service.",
+      "evidence_ids": [
+        "policy"
+      ]
+    },
+    "questions": [
+      "Can we verify customer feedback?"
+    ],
+    "conflicts": [],
+    "gaps": [
+      {
+        "section": "reviews",
+        "reason": "Review access was blocked.",
+        "evidence_ids": [
+          "feedback"
+        ]
+      }
+    ],
+    "pricing": {
+      "coverage": "not_applicable",
+      "reason_codes": [
+        "custom-service"
+      ],
+      "observations": [],
+      "currency": null,
+      "offers": [],
+      "sample_median": null,
+      "difference_percent": null
+    },
+    "website": {
+      "coverage": "covered",
+      "reason_codes": [
+        "policy-found"
+      ],
+      "observations": [
+        {
+          "kind": "observed_fact",
+          "text": "Juniper Demo Repairs allows free cancellation up to 24 hours before service.",
+          "evidence_ids": [
+            "policy"
+          ]
+        }
+      ]
+    },
+    "reviews": {
+      "coverage": "unverified",
+      "reason_codes": [
+        "source-blocked"
+      ],
+      "observations": [],
+      "written_count": null,
+      "complaint_count": null
+    },
+    "evidence": {
+      "policy": {
+        "source_url": "https://juniper.example/policy",
+        "final_url": "https://juniper.example/policy",
+        "captured_at": "2025-01-01T00:00:00Z",
+        "capture_status": "observed",
+        "excerpt": "Juniper Demo Repairs offers custom quotes. Cancel free up to 24 hours ahead.",
+        "image": null
+      },
+      "feedback": {
+        "source_url": "https://reviews.example/juniper",
+        "final_url": null,
+        "captured_at": "2025-01-01T00:00:00Z",
+        "capture_status": "blocked",
+        "excerpt": null,
+        "image": null
+      }
+    }
+  },
+  "error": null
+}

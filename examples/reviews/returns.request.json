@@ -1,0 +1,13 @@
+{
+  "mode": "fixture",
+  "case_id": "returns",
+  "merchant_name": "Larkspur Demo Shop",
+  "storefront_url": "https://larkspur.example",
+  "location": "Example City",
+  "product_urls": [
+    "https://larkspur.example/h20"
+  ],
+  "review_urls": [
+    "https://reviews.example/larkspur"
+  ]
+}
