@@ -48,6 +48,8 @@ class Hop(Model):
 
 class Visit(Model):
     purpose: str
+    side: str = "storefront"
+    link_text: str | None = None
     linked_from: URL | None
     target: URL | None
     hops: list[Hop] = []
@@ -99,6 +101,7 @@ class Navigator:
         self.start = start
         self.pages = pages
         self.sent = []
+        self.blocked = set()
         if pages is not None:
             self.hosts = {urlsplit(url).hostname for url in pages}
             self.approved = set(pages)
@@ -110,6 +113,8 @@ class Navigator:
         if not url or not allowed_url(url, self.hosts):
             return "unapproved-host" if url else "unsafe-link"
         parts = urlsplit(url)
+        if parts.hostname in self.blocked:
+            return "host-stopped"
         if UNSAFE.search(parts.path):
             return "unsafe-action"
         if url in self.approved:
