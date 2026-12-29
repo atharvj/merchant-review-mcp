@@ -8,10 +8,16 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 REVIEW_LABEL = re.compile(
-    r"^(?:(?:customer|product|shopper|buyer)\s+)?(?:reviews|ratings\s*(?:and|&)\s*reviews|feedback)"
-    r"(?:\s*\([^)]*\)|\s+\d+)?\s*$", re.I,
+    r"^(?:what (?:our )?(?:customers|clients|patients|buyers) (?:say|are saying)|testimonials|"
+    r"what patients praise and complain about|(?:most recent |recent )?(?:google )?reviews|"
+    r"(?:(?:customer|product|shopper|buyer|seller|verified|client|patient) )?"
+    r"(?:reviews|ratings\s*(?:and|&)\s*reviews|feedback|testimonials))(?:\s*\([^)]*\)|\s+\d+)?\s*$", re.I,
 )
-REVIEW_ITEMS = '[itemprop="review"], [data-review], .review, .review-card, .review-item, article, blockquote'
+CARD = ('[itemprop="review"],[itemtype$="/Review"],[data-review],[data-review-id],'
+        '.review,.review-card,.review-item,.cp-rv-card,.bp-bz-review,.pf-quote,.testimonial')
+BODY = '[itemprop="reviewBody"],[data-review-body],.review-text,.review-body,.bp-bz-review-text'
+EXCLUDE = ('.merchant-response,.merchant-reply,.owner-response,[data-reply],.reply,.advertisement,'
+           '.faq,.related-products,.recommendations,.product-description,nav,[hidden],[aria-hidden=true]')
 
 
 class ReviewScreenshot(BaseModel):
@@ -36,52 +42,43 @@ class ReviewCapture(BaseModel):
     page_content_status: str | None = None
 
 
-async def review_bodies(section):
-    """Require a rendered written body, not just a heading, stars, or review counter."""
-    bodies = []
-    seen = set()
-    items = section.locator(REVIEW_ITEMS)
-    for index in range(min(await items.count(), 100)):
-        item = items.nth(index)
-        if not await item.is_visible():
-            continue
-        candidates = item.locator('[itemprop="reviewBody"], [data-review-body], p')
-        for offset in range(min(await candidates.count(), 5)):
-            body = candidates.nth(offset)
-            if not await body.is_visible():
-                continue
-            text = " ".join((await body.inner_text()).split())
-            box = await body.bounding_box()
-            if len(text) < 60 or len(text.split()) < 10 or not box or box["width"] < 80 or box["height"] < 20:
-                continue
-            key = (round(box["x"]), round(box["y"]), round(box["height"]))
-            if key not in seen:
-                seen.add(key)
-                bodies.append(body)
-            break
-    return bodies
-
-
 async def find_review_section(page):
-    # Roles and visible labels avoid mistaking a navigation link for a review section.
-    first_label = None
-    for labels in (page.get_by_role("heading", name=REVIEW_LABEL), page.get_by_role("region", name=REVIEW_LABEL)):
-        for index in range(min(await labels.count(), 10)):
-            label = labels.nth(index)
-            if not await label.is_visible():
-                continue
-            if first_label is None:
-                first_label = label
-            container = label
-            for _ in range(5):
-                if await container.evaluate("el => ['BODY', 'HTML'].includes(el.tagName)"):
-                    break
-                bodies = await review_bodies(container)
-                if bodies:
-                    return label, bodies
-                container = container.locator("xpath=..")
-    # Distinguish a heading-only/empty section from no review label at all.
-    return first_label, []
+    """Use explicit cards or quotes inside the nearest review region. Never climb into the page."""
+    labels = page.get_by_role("heading", name=REVIEW_LABEL).or_(page.get_by_role("region", name=REVIEW_LABEL))
+    label, headings = None, []
+    for item in (await labels.all())[:12]:
+        if await item.is_visible():
+            if label is None:
+                label = item
+            headings.append((await item.inner_text()).strip().lower())
+    nodes = page.locator(f"{BODY}, {CARD}, blockquote")
+    indices = await nodes.evaluate_all(r"""(nodes, cfg) => {
+      const {card, body, exclude, headings}=cfg;
+      const written = [], seen = new Set();
+      for (const [i,node] of nodes.slice(0,250).entries()) {
+        const item=node.closest(card), explicit=node.matches(body);
+        if(node.closest(exclude) || !node.checkVisibility({checkOpacity:true,checkVisibilityCSS:true})) continue;
+        if(!item && !explicit) {
+          const section=node.closest('section,[role=region],.testimonials,.reviews') || node.parentElement;
+          const head=[...section.querySelectorAll('h1,h2,h3,h4,[role=heading]')]
+            .filter(h=>h.compareDocumentPosition(node)&4).pop();
+          if(!head || !headings.includes(head.innerText.trim().toLowerCase())) continue;
+        }
+        const target=explicit ? node : node.querySelector(body) ||
+          node.querySelector('blockquote,p') || node;
+        if (target.closest(exclude) || seen.has(target) || !target.checkVisibility({checkOpacity:true,checkVisibilityCSS:true})) continue;
+        const text=target.innerText.trim();
+        if(!text || !/\p{L}{2}/u.test(text) || /^(?:no (?:written )?reviews?|write a review|read more|[\d./ ]+ (?:stars?|ratings?|reviews?))\b/i.test(text)) continue;
+        if(target===node && !explicit && node.children.length && !node.matches("blockquote")) continue;
+        if(target===node && node.querySelector('p') && node.matches("blockquote") && !explicit) continue;
+        if(!explicit && !item && text.split(/\s+/).length<3) continue;
+        seen.add(target);
+        written.push([i,target===node ? -1 : [...node.querySelectorAll("*")].indexOf(target)]);
+      }
+      return written;
+    }""", dict(card=CARD, body=BODY, exclude=EXCLUDE, headings=headings))
+    bodies = [nodes.nth(i) if j < 0 else nodes.nth(i).locator("*").nth(j) for i, j in indices[:100]]
+    return label if label is not None else (bodies[0] if bodies else None), bodies
 
 
 async def viewport_reviews(bodies, viewport):
@@ -93,7 +90,7 @@ async def viewport_reviews(bodies, viewport):
         if box:
             vertical = min(box["y"] + box["height"], viewport["height"]) - max(box["y"], 60)
             horizontal = min(box["x"] + box["width"], viewport["width"]) - max(box["x"], 0)
-            if vertical >= min(40, box["height"] / 2) and horizontal >= 80:
+            if vertical >= min(40, box["height"] / 2) and horizontal >= min(40, box['width']):
                 visible.append(index)
     return visible
 

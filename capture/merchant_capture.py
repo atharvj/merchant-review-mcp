@@ -10,7 +10,7 @@ from uuid import uuid4
 
 from pydantic import BaseModel
 
-from capture.review_capture import ReviewCapture, capture_reviews
+from capture.review_capture import ReviewCapture, capture_reviews, find_review_section
 
 PROJECT_DIR = Path(__file__).resolve().parents[1]
 SCREENSHOT_DIR = PROJECT_DIR / "screenshots"
@@ -93,7 +93,7 @@ async def inspect_page(page, http_status):
     body = page.locator("body")
     visible = await body.is_visible()
     text = await body.inner_text() if visible else ""
-    return classify_content(
+    status, error = classify_content(
         await page.title(), text,
         password_visible=await page.locator('input[type="password"]:visible').count() > 0,
         captcha_visible=await page.locator(
@@ -102,6 +102,9 @@ async def inspect_page(page, http_status):
         ).count() > 0,
         body_visible=visible, http_status=http_status,
     )
+    if status == "blank" and visible and (await find_review_section(page))[1]:
+        return "useful_content", None
+    return status, error
 
 
 async def capture_page(
