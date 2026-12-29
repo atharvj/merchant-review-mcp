@@ -19,7 +19,7 @@ curl -fsS http://127.0.0.1:8010/v1/prices -H 'Content-Type: application/json' \
   -d '{"mode":"replay","merchant_name":"Larkspur Demo Shop","storefront_url":"https://larkspur.example/","case_id":"h20"}'
 ```
 
-GET `/v1/prices/{run_id}` retrieves the report. GET `/v1/reviews/{run_id}/evidence/{evidence_id}` retrieves an image. The server runs one specialist at a time and keeps four price reports in memory. Control-C stops it. Each product’s `pricing` object follows the shared v1 schema. Use `metrics` and `candidates` for exact decimal strings and individual decisions.
+GET `/v1/prices/{run_id}` retrieves the report. GET `/v1/reviews/{run_id}/evidence/{evidence_id}` retrieves an image. The server limits each specialist independently and keeps four price reports in memory. Control-C stops it. Each product’s `pricing` object follows the shared v1 schema. Use `metrics` and `candidates` for exact decimal strings and individual decisions.
 
 ## Live access
 

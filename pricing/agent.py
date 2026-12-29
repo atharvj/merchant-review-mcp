@@ -237,7 +237,7 @@ class Investigator:
                 if compare(base, candidates, self.request.threshold_percent).metrics.sellers >= 2:
                     break
                 key = next(iter(identifiers), "")
-                if len(identifiers) > 1 and self.request.mode == "automatic" and os.getenv("WEBSITE_LOCAL_MODEL"):
+                if len(identifiers) > 1 and self.nav.pages is None and self.request.mode == "automatic" and os.getenv("WEBSITE_LOCAL_MODEL"):
                     selected, self.reasoning = await choose(
                         list(identifiers), {"available_fields": list(identifiers)},
                         "Choose a cross-seller product search identifier. Prefer GTIN then MPN over local SKU.",

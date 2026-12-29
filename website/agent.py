@@ -126,7 +126,7 @@ async def explore(request, navigator, context):
                     key = min(pending, key=lambda k: (ORDER.index(k[1]), k[0] != "storefront"))
                 else:
                     key = ("storefront", "storefront")
-                if not planned and request.mode == "live" and len(pending) > 1 and (
+                if not planned and navigator.pages is None and request.mode == "live" and len(pending) > 1 and (
                     ("storefront", "product") in attempted or ("storefront", "product") not in pending
                 ):
                     planned = True
@@ -185,7 +185,7 @@ async def explore(request, navigator, context):
     handoff = identify(findings, destination)
     questions = []
     ambiguous = next((f for f in findings if f.field == "uncertain_terms"), None)
-    if ambiguous and request.mode == "live" and os.getenv("WEBSITE_LOCAL_MODEL"):
+    if ambiguous and navigator.pages is None and request.mode == "live" and os.getenv("WEBSITE_LOCAL_MODEL"):
         question, method = await clarify(ambiguous)
         if question:
             questions.append(question)

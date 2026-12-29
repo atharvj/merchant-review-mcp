@@ -130,14 +130,15 @@ class Investigation:
         links = await self.visit(ctx, self.req.storefront_url, "storefront")
         for url in sorted(set(links), key=lambda u: (bool(self.nav.refusal(u, "reviews")), u))[:3]:
             await self.visit(ctx, url, "linked")
-        if self.req.mode == "automatic":
+        if self.req.mode == "automatic" and self.nav.pages is None:
             for index in configured_indexes():
                 for target in await self.visit(ctx, index, "directory-index"):
                     await asyncio.sleep(1.1)
                     await self.visit(ctx, target, "directory-link")
-        await self.search(ctx)
+        if self.nav.pages is None:
+            await self.search(ctx)
 
-    async def run(self, provider):
+    async def run(self, provider, *, context=None):
         try:
             async with asyncio.timeout(65):
                 if self.req.mode == "images":
@@ -154,6 +155,8 @@ class Investigation:
                         )
                         if row.status != "written":
                             self.gaps.append(row.status)
+                elif context is not None:
+                    await self.browse(context)
                 else:
                     os.environ.setdefault(
                         "PLAYWRIGHT_BROWSERS_PATH", str(PROJECT_DIR / ".playwright-browsers")

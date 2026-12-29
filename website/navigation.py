@@ -130,6 +130,11 @@ class Navigator:
             return None
         return "read-only-approval-required"
 
+    async def fetch(self, url):
+        if self.pages is not None:
+            return self.pages[url]
+        return await asyncio.wait_for(asyncio.to_thread(get_document, url), 9)
+
     async def visit(self, purpose, target, linked_from=None):
         url = public_url(target)
         visit = Visit(purpose=purpose, linked_from=linked_from, target=url)
@@ -143,10 +148,7 @@ class Navigator:
             seen.add(url)
             self.sent.append(url)
             try:
-                if self.pages is not None:
-                    reply = self.pages[url]
-                else:
-                    reply = await asyncio.wait_for(asyncio.to_thread(get_document, url), 9)
+                reply = await self.fetch(url)
             except PermissionError:
                 visit.outcome = "private-network"
                 return visit, None
