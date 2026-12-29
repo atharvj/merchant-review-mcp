@@ -2,20 +2,20 @@
 
 Start with the returns case. Show `result.seller`, `result.summary.text` and the first question. Compare the two policy excerpts using `conflicts[0].evidence_ids` and the `result.evidence` dictionary. Each ID belongs to its run. All examples and images are synthetic.
 
-[Request schema](https://raw.githubusercontent.com/atharvj/merchant-review-mcp/9aa8dfd1652e60a258f74228f97e94cb9b9ca7f3/examples/reviews/request.schema.json) · [Run schema](https://raw.githubusercontent.com/atharvj/merchant-review-mcp/9aa8dfd1652e60a258f74228f97e94cb9b9ca7f3/examples/reviews/run.schema.json) · [Store policy PNG](https://raw.githubusercontent.com/atharvj/merchant-review-mcp/9aa8dfd1652e60a258f74228f97e94cb9b9ca7f3/examples/reviews/images/store-policy.png) · [Seller policy PNG](https://raw.githubusercontent.com/atharvj/merchant-review-mcp/9aa8dfd1652e60a258f74228f97e94cb9b9ca7f3/examples/reviews/images/seller-policy.png)
+[Request schema](https://raw.githubusercontent.com/atharvj/merchant-review-mcp/1f711a5f834e6cb2e4e75281924b567732e4bb8f/examples/reviews/request.schema.json) · [Run schema](https://raw.githubusercontent.com/atharvj/merchant-review-mcp/1f711a5f834e6cb2e4e75281924b567732e4bb8f/examples/reviews/run.schema.json) · [Store policy PNG](https://raw.githubusercontent.com/atharvj/merchant-review-mcp/1f711a5f834e6cb2e4e75281924b567732e4bb8f/examples/reviews/images/store-policy.png) · [Seller policy PNG](https://raw.githubusercontent.com/atharvj/merchant-review-mcp/1f711a5f834e6cb2e4e75281924b567732e4bb8f/examples/reviews/images/seller-policy.png)
 
 | Case | Request | Response | What to show |
 | --- | --- | --- | --- |
-| Returns | [POST body](https://raw.githubusercontent.com/atharvj/merchant-review-mcp/9aa8dfd1652e60a258f74228f97e94cb9b9ca7f3/examples/reviews/returns.request.json) | [Complete](https://raw.githubusercontent.com/atharvj/merchant-review-mcp/9aa8dfd1652e60a258f74228f97e94cb9b9ca7f3/examples/reviews/returns.json) | USD 64 vs 100 median (−36%). Exclude the USD 39 refurbished offer. Show two unverified allegations and the possible policy conflict. |
-| Payment | [POST body](https://raw.githubusercontent.com/atharvj/merchant-review-mcp/9aa8dfd1652e60a258f74228f97e94cb9b9ca7f3/examples/reviews/payment.request.json) | [Complete](https://raw.githubusercontent.com/atharvj/merchant-review-mcp/9aa8dfd1652e60a258f74228f97e94cb9b9ca7f3/examples/reviews/payment.json) | New payment domain, same seller and terms. One prompt refund, zero complaints. |
-| Service | [POST body](https://raw.githubusercontent.com/atharvj/merchant-review-mcp/9aa8dfd1652e60a258f74228f97e94cb9b9ca7f3/examples/reviews/service.request.json) | [Partial](https://raw.githubusercontent.com/atharvj/merchant-review-mcp/9aa8dfd1652e60a258f74228f97e94cb9b9ca7f3/examples/reviews/service.json) | Pricing doesn't apply. Reviews are unverified. Keep the cancellation policy visible. |
+| Returns | [POST body](https://raw.githubusercontent.com/atharvj/merchant-review-mcp/1f711a5f834e6cb2e4e75281924b567732e4bb8f/examples/reviews/returns.request.json) | [Complete](https://raw.githubusercontent.com/atharvj/merchant-review-mcp/1f711a5f834e6cb2e4e75281924b567732e4bb8f/examples/reviews/returns.json) | USD 64 vs 100 median (−36%). Exclude the USD 39 refurbished offer. Show two unverified allegations and the possible policy conflict. |
+| Payment | [POST body](https://raw.githubusercontent.com/atharvj/merchant-review-mcp/1f711a5f834e6cb2e4e75281924b567732e4bb8f/examples/reviews/payment.request.json) | [Complete](https://raw.githubusercontent.com/atharvj/merchant-review-mcp/1f711a5f834e6cb2e4e75281924b567732e4bb8f/examples/reviews/payment.json) | New payment domain, same seller and terms. One prompt refund, zero complaints. |
+| Service | [POST body](https://raw.githubusercontent.com/atharvj/merchant-review-mcp/1f711a5f834e6cb2e4e75281924b567732e4bb8f/examples/reviews/service.request.json) | [Partial](https://raw.githubusercontent.com/atharvj/merchant-review-mcp/1f711a5f834e6cb2e4e75281924b567732e4bb8f/examples/reviews/service.json) | Pricing doesn't apply. Reviews are unverified. Keep the cancellation policy visible. |
 
 ## Try it locally
 
 In Terminal 1, run from a clean checkout. Leave this process running until you press Control-C. The report demo needs no keys or browser install.
 
 ```sh
-git clone --branch feature/review-report-v1 --single-branch https://github.com/atharvj/merchant-review-mcp.git
+git clone https://github.com/atharvj/merchant-review-mcp.git
 cd merchant-review-mcp
 python3.12 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt

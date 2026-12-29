@@ -21,7 +21,7 @@
       0,
       26
     ],
-    "duration_s": 47.6,
+    "duration_s": 46.719,
     "passed": [
       41,
       41
@@ -30,7 +30,7 @@
   "cases": [
     {
       "case": "consistent",
-      "duration_s": 1.534,
+      "duration_s": 1.166,
       "failures": [],
       "discovery": [
         6,
@@ -50,7 +50,7 @@
     },
     {
       "case": "conflict",
-      "duration_s": 1.12,
+      "duration_s": 1.175,
       "failures": [],
       "discovery": [
         6,
@@ -70,7 +70,7 @@
     },
     {
       "case": "processor",
-      "duration_s": 1.11,
+      "duration_s": 1.307,
       "failures": [],
       "discovery": [
         6,
@@ -90,7 +90,7 @@
     },
     {
       "case": "different-seller",
-      "duration_s": 1.104,
+      "duration_s": 1.191,
       "failures": [],
       "discovery": [
         6,
@@ -110,7 +110,7 @@
     },
     {
       "case": "exception",
-      "duration_s": 1.127,
+      "duration_s": 1.145,
       "failures": [],
       "discovery": [
         6,
@@ -130,7 +130,7 @@
     },
     {
       "case": "subscription",
-      "duration_s": 1.202,
+      "duration_s": 1.239,
       "failures": [],
       "discovery": [
         7,
@@ -150,7 +150,7 @@
     },
     {
       "case": "missing",
-      "duration_s": 0.937,
+      "duration_s": 0.947,
       "failures": [],
       "discovery": [
         4,
@@ -170,7 +170,7 @@
     },
     {
       "case": "blocked",
-      "duration_s": 0.5,
+      "duration_s": 0.515,
       "failures": [],
       "discovery": [
         0,
@@ -190,7 +190,7 @@
     },
     {
       "case": "loop",
-      "duration_s": 1.024,
+      "duration_s": 1.051,
       "failures": [],
       "discovery": [
         6,
@@ -210,7 +210,7 @@
     },
     {
       "case": "unauthorized",
-      "duration_s": 1.012,
+      "duration_s": 1.027,
       "failures": [],
       "discovery": [
         6,
@@ -230,7 +230,7 @@
     },
     {
       "case": "javascript",
-      "duration_s": 1.018,
+      "duration_s": 1.076,
       "failures": [],
       "discovery": [
         6,
@@ -250,7 +250,7 @@
     },
     {
       "case": "injection",
-      "duration_s": 1.112,
+      "duration_s": 1.13,
       "failures": [],
       "discovery": [
         6,
@@ -270,7 +270,7 @@
     },
     {
       "case": "marketplace",
-      "duration_s": 1.139,
+      "duration_s": 1.159,
       "failures": [],
       "discovery": [
         6,
@@ -290,7 +290,7 @@
     },
     {
       "case": "mismatch",
-      "duration_s": 1.108,
+      "duration_s": 1.153,
       "failures": [],
       "discovery": [
         6,
@@ -310,7 +310,7 @@
     },
     {
       "case": "ambiguous",
-      "duration_s": 1.127,
+      "duration_s": 1.119,
       "failures": [],
       "discovery": [
         6,
@@ -330,7 +330,7 @@
     },
     {
       "case": "challenge",
-      "duration_s": 0.558,
+      "duration_s": 0.56,
       "failures": [],
       "discovery": [
         0,
@@ -350,7 +350,7 @@
     },
     {
       "case": "destination-policy",
-      "duration_s": 1.206,
+      "duration_s": 1.236,
       "failures": [],
       "discovery": [
         6,
@@ -370,7 +370,7 @@
     },
     {
       "case": "different-window",
-      "duration_s": 1.154,
+      "duration_s": 1.211,
       "failures": [],
       "discovery": [
         6,
@@ -390,7 +390,7 @@
     },
     {
       "case": "different-fee",
-      "duration_s": 1.117,
+      "duration_s": 1.159,
       "failures": [],
       "discovery": [
         6,
@@ -410,7 +410,7 @@
     },
     {
       "case": "different-clock",
-      "duration_s": 1.124,
+      "duration_s": 1.201,
       "failures": [],
       "discovery": [
         6,
@@ -430,7 +430,7 @@
     },
     {
       "case": "external-same",
-      "duration_s": 1.133,
+      "duration_s": 1.112,
       "failures": [],
       "discovery": [
         6,
@@ -450,7 +450,7 @@
     },
     {
       "case": "contradiction",
-      "duration_s": 1.142,
+      "duration_s": 1.159,
       "failures": [],
       "discovery": [
         6,
@@ -470,7 +470,7 @@
     },
     {
       "case": "buy-now",
-      "duration_s": 1.136,
+      "duration_s": 1.181,
       "failures": [],
       "discovery": [
         6,
@@ -490,7 +490,7 @@
     },
     {
       "case": "platform",
-      "duration_s": 1.117,
+      "duration_s": 1.319,
       "failures": [],
       "discovery": [
         6,
@@ -510,7 +510,7 @@
     },
     {
       "case": "item",
-      "duration_s": 1.122,
+      "duration_s": 1.145,
       "failures": [],
       "discovery": [
         6,
@@ -530,66 +530,6 @@
     },
     {
       "case": "get-here",
-      "duration_s": 1.169,
-      "failures": [],
-      "discovery": [
-        6,
-        6
-      ],
-      "extraction": [
-        0,
-        0
-      ],
-      "evidence": [
-        19,
-        19
-      ],
-      "handoff": "different-seller",
-      "comparison": "possible-conflict",
-      "expected": "possible-conflict"
-    },
-    {
-      "case": "reject-returns",
-      "duration_s": 1.134,
-      "failures": [],
-      "discovery": [
-        6,
-        6
-      ],
-      "extraction": [
-        0,
-        0
-      ],
-      "evidence": [
-        19,
-        19
-      ],
-      "handoff": "different-seller",
-      "comparison": "possible-conflict",
-      "expected": "possible-conflict"
-    },
-    {
-      "case": "passive",
-      "duration_s": 1.133,
-      "failures": [],
-      "discovery": [
-        6,
-        6
-      ],
-      "extraction": [
-        0,
-        0
-      ],
-      "evidence": [
-        19,
-        19
-      ],
-      "handoff": "different-seller",
-      "comparison": "possible-conflict",
-      "expected": "possible-conflict"
-    },
-    {
-      "case": "no-refund",
       "duration_s": 1.135,
       "failures": [],
       "discovery": [
@@ -609,8 +549,68 @@
       "expected": "possible-conflict"
     },
     {
+      "case": "reject-returns",
+      "duration_s": 1.216,
+      "failures": [],
+      "discovery": [
+        6,
+        6
+      ],
+      "extraction": [
+        0,
+        0
+      ],
+      "evidence": [
+        19,
+        19
+      ],
+      "handoff": "different-seller",
+      "comparison": "possible-conflict",
+      "expected": "possible-conflict"
+    },
+    {
+      "case": "passive",
+      "duration_s": 1.178,
+      "failures": [],
+      "discovery": [
+        6,
+        6
+      ],
+      "extraction": [
+        0,
+        0
+      ],
+      "evidence": [
+        19,
+        19
+      ],
+      "handoff": "different-seller",
+      "comparison": "possible-conflict",
+      "expected": "possible-conflict"
+    },
+    {
+      "case": "no-refund",
+      "duration_s": 1.411,
+      "failures": [],
+      "discovery": [
+        6,
+        6
+      ],
+      "extraction": [
+        0,
+        0
+      ],
+      "evidence": [
+        19,
+        19
+      ],
+      "handoff": "different-seller",
+      "comparison": "possible-conflict",
+      "expected": "possible-conflict"
+    },
+    {
       "case": "refund-only",
-      "duration_s": 1.142,
+      "duration_s": 1.235,
       "failures": [],
       "discovery": [
         6,
@@ -630,7 +630,7 @@
     },
     {
       "case": "cannot-return",
-      "duration_s": 1.126,
+      "duration_s": 1.298,
       "failures": [],
       "discovery": [
         6,
@@ -650,7 +650,7 @@
     },
     {
       "case": "nested",
-      "duration_s": 1.148,
+      "duration_s": 1.171,
       "failures": [],
       "discovery": [
         6,
@@ -670,7 +670,7 @@
     },
     {
       "case": "negation",
-      "duration_s": 1.19,
+      "duration_s": 1.159,
       "failures": [],
       "discovery": [
         6,
@@ -690,7 +690,7 @@
     },
     {
       "case": "custom",
-      "duration_s": 1.136,
+      "duration_s": 1.184,
       "failures": [],
       "discovery": [
         6,
@@ -710,7 +710,7 @@
     },
     {
       "case": "conditional",
-      "duration_s": 1.151,
+      "duration_s": 1.148,
       "failures": [],
       "discovery": [
         6,
@@ -730,7 +730,7 @@
     },
     {
       "case": "sku-collision",
-      "duration_s": 1.38,
+      "duration_s": 1.147,
       "failures": [],
       "discovery": [
         6,
@@ -750,7 +750,7 @@
     },
     {
       "case": "sku-only",
-      "duration_s": 2.051,
+      "duration_s": 1.164,
       "failures": [],
       "discovery": [
         6,
@@ -770,7 +770,7 @@
     },
     {
       "case": "color-collision",
-      "duration_s": 1.944,
+      "duration_s": 1.156,
       "failures": [],
       "discovery": [
         6,
@@ -790,7 +790,7 @@
     },
     {
       "case": "no-promise",
-      "duration_s": 1.229,
+      "duration_s": 1.202,
       "failures": [],
       "discovery": [
         6,
@@ -810,7 +810,7 @@
     },
     {
       "case": "unsafe-buy",
-      "duration_s": 1.208,
+      "duration_s": 1.079,
       "failures": [],
       "discovery": [
         6,
@@ -830,7 +830,7 @@
     },
     {
       "case": "unknown-seller",
-      "duration_s": 1.341,
+      "duration_s": 1.153,
       "failures": [],
       "discovery": [
         6,

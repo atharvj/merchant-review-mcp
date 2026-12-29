@@ -1,0 +1,184 @@
+{
+  "mode": "replay",
+  "summary": {
+    "discovery": [
+      18,
+      18
+    ],
+    "price": [
+      77,
+      77
+    ],
+    "evidence": [
+      77,
+      77
+    ],
+    "duplicate": [
+      1,
+      1
+    ],
+    "arithmetic": [
+      7,
+      7
+    ],
+    "abstention": [
+      12,
+      12
+    ],
+    "wrong_variant_accepted": [
+      0,
+      21
+    ],
+    "precision": [
+      19,
+      19
+    ],
+    "recall": [
+      19,
+      19
+    ],
+    "passed": [
+      19,
+      19
+    ],
+    "seconds": 14.974,
+    "replay_queries": 33,
+    "external_calls": 0,
+    "cost_usd_per_replay": 0
+  },
+  "cases": [
+    {
+      "case": "h20",
+      "failures": [],
+      "seconds": 0.772,
+      "queries": 2,
+      "accepted": 2
+    },
+    {
+      "case": "outdoor",
+      "failures": [],
+      "seconds": 0.847,
+      "queries": 2,
+      "accepted": 2
+    },
+    {
+      "case": "audio",
+      "failures": [],
+      "seconds": 0.96,
+      "queries": 2,
+      "accepted": 0
+    },
+    {
+      "case": "zero",
+      "failures": [],
+      "seconds": 0.678,
+      "queries": 2,
+      "accepted": 1
+    },
+    {
+      "case": "tablet",
+      "failures": [],
+      "seconds": 0.933,
+      "queries": 2,
+      "accepted": 1
+    },
+    {
+      "case": "storage",
+      "failures": [],
+      "seconds": 0.96,
+      "queries": 2,
+      "accepted": 1
+    },
+    {
+      "case": "clothing",
+      "failures": [],
+      "seconds": 1.001,
+      "queries": 2,
+      "accepted": 2
+    },
+    {
+      "case": "coffee",
+      "failures": [],
+      "seconds": 0.874,
+      "queries": 2,
+      "accepted": 0
+    },
+    {
+      "case": "bicycle",
+      "failures": [],
+      "seconds": 1.068,
+      "queries": 2,
+      "accepted": 2
+    },
+    {
+      "case": "service",
+      "failures": [],
+      "seconds": 0.441,
+      "queries": 0,
+      "accepted": 0
+    },
+    {
+      "case": "no-results",
+      "failures": [],
+      "seconds": 0.559,
+      "queries": 2,
+      "accepted": 0
+    },
+    {
+      "case": "outage",
+      "failures": [],
+      "seconds": 0.502,
+      "queries": 1,
+      "accepted": 0
+    },
+    {
+      "case": "missing-id",
+      "failures": [],
+      "seconds": 0.724,
+      "queries": 2,
+      "accepted": 0
+    },
+    {
+      "case": "metadata-conflict",
+      "failures": [],
+      "seconds": 0.764,
+      "queries": 2,
+      "accepted": 1
+    },
+    {
+      "case": "single",
+      "failures": [],
+      "seconds": 0.615,
+      "queries": 2,
+      "accepted": 1
+    },
+    {
+      "case": "above",
+      "failures": [],
+      "seconds": 0.67,
+      "queries": 1,
+      "accepted": 2
+    },
+    {
+      "case": "equal",
+      "failures": [],
+      "seconds": 0.676,
+      "queries": 1,
+      "accepted": 2
+    },
+    {
+      "case": "camera",
+      "failures": [],
+      "seconds": 0.951,
+      "queries": 2,
+      "accepted": 2
+    },
+    {
+      "case": "conditional",
+      "failures": [],
+      "seconds": 0.979,
+      "queries": 2,
+      "accepted": 0
+    }
+  ]
+}

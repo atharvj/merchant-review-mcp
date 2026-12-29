@@ -1,0 +1,404 @@
+{
+  "schema_version": "1.0",
+  "run_id": "7fff77ef-393c-406d-9266-f78d6ac318c7",
+  "request": {
+    "mode": "replay",
+    "merchant_name": "Larkspur Demo Shop",
+    "storefront_url": "https://larkspur.example/",
+    "product_urls": [],
+    "competitor_urls": [],
+    "case_id": "h20",
+    "threshold_percent": "25"
+  },
+  "selection": "First visible product link. No catalog-wide inference.",
+  "reasoning": "deterministic",
+  "created_at": "2026-12-29T00:18:22.466537Z",
+  "products": [
+    {
+      "merchant": {
+        "url": "https://larkspur.example/products/h20",
+        "final_url": "https://larkspur.example/products/h20",
+        "source": "browser",
+        "origin": "storefront",
+        "product": {
+          "name": "Blue H20 speaker",
+          "brand": "Grove",
+          "manufacturer": "Grove Works",
+          "model": "H20",
+          "gtin": "",
+          "mpn": "",
+          "sku": "LS-876",
+          "condition": "New",
+          "size": "",
+          "capacity": "",
+          "color": "Blue",
+          "generation": "",
+          "pack": "1",
+          "region": "US",
+          "bundle": "",
+          "kind": "",
+          "variant": ""
+        },
+        "seller": "Larkspur Demo Shop",
+        "deal_link": null,
+        "metadata_fields": [],
+        "price": "64",
+        "currency": "USD",
+        "shipping": "5",
+        "available": true,
+        "restrictions": [],
+        "issues": [],
+        "evidence_id": "price-01"
+      },
+      "candidates": [
+        {
+          "listing": {
+            "url": "https://shop0.example/listing",
+            "final_url": "https://shop0.example/listing",
+            "source": "browser",
+            "origin": "offline-search",
+            "product": {
+              "name": "Blue H20 speaker",
+              "brand": "Grove",
+              "manufacturer": "Grove Works",
+              "model": "H20",
+              "gtin": "",
+              "mpn": "",
+              "sku": "LS-876",
+              "condition": "New",
+              "size": "",
+              "capacity": "",
+              "color": "Blue",
+              "generation": "",
+              "pack": "1",
+              "region": "US",
+              "bundle": "",
+              "kind": "",
+              "variant": ""
+            },
+            "seller": "Reed",
+            "deal_link": null,
+            "metadata_fields": [],
+            "price": "98",
+            "currency": "USD",
+            "shipping": "4",
+            "available": true,
+            "restrictions": [],
+            "issues": [],
+            "evidence_id": "price-02"
+          },
+          "status": "accepted",
+          "reason": "matching-brand-model",
+          "item_delta": "-34",
+          "percent_delta": "-34.69",
+          "delivered_delta": "-33"
+        },
+        {
+          "listing": {
+            "url": "https://shop1.example/listing",
+            "final_url": "https://shop1.example/listing",
+            "source": "browser",
+            "origin": "offline-search",
+            "product": {
+              "name": "Blue H20 speaker",
+              "brand": "Grove",
+              "manufacturer": "Grove Works",
+              "model": "H20",
+              "gtin": "",
+              "mpn": "",
+              "sku": "LS-876",
+              "condition": "Refurbished",
+              "size": "",
+              "capacity": "",
+              "color": "Blue",
+              "generation": "",
+              "pack": "1",
+              "region": "US",
+              "bundle": "",
+              "kind": "",
+              "variant": ""
+            },
+            "seller": "Elm",
+            "deal_link": null,
+            "metadata_fields": [],
+            "price": "39",
+            "currency": "USD",
+            "shipping": null,
+            "available": true,
+            "restrictions": [],
+            "issues": [],
+            "evidence_id": "price-03"
+          },
+          "status": "rejected",
+          "reason": "different-condition",
+          "item_delta": null,
+          "percent_delta": null,
+          "delivered_delta": null
+        },
+        {
+          "listing": {
+            "url": "https://shop2.example/listing",
+            "final_url": "https://shop2.example/listing",
+            "source": "browser",
+            "origin": "offline-search",
+            "product": {
+              "name": "Blue H20 speaker",
+              "brand": "Grove",
+              "manufacturer": "Grove Works",
+              "model": "H20",
+              "gtin": "",
+              "mpn": "",
+              "sku": "LS-876",
+              "condition": "New",
+              "size": "",
+              "capacity": "",
+              "color": "Blue",
+              "generation": "",
+              "pack": "1",
+              "region": "US",
+              "bundle": "",
+              "kind": "",
+              "variant": ""
+            },
+            "seller": "Birch",
+            "deal_link": null,
+            "metadata_fields": [],
+            "price": "102",
+            "currency": "USD",
+            "shipping": "0",
+            "available": true,
+            "restrictions": [],
+            "issues": [],
+            "evidence_id": "price-04"
+          },
+          "status": "accepted",
+          "reason": "matching-brand-model",
+          "item_delta": "-38",
+          "percent_delta": "-37.25",
+          "delivered_delta": "-33"
+        }
+      ],
+      "metrics": {
+        "sellers": 2,
+        "threshold_percent": "25",
+        "low": "98",
+        "high": "102",
+        "median": "100",
+        "mean": "100.0000",
+        "absolute_delta": "36",
+        "deviation_percent": "-36.00",
+        "review_price": true
+      },
+      "pricing": {
+        "coverage": "covered",
+        "reason_codes": [
+          "independent-sample"
+        ],
+        "observations": [
+          {
+            "kind": "observed_fact",
+            "text": "Listed item price: USD 64.",
+            "evidence_ids": [
+              "price-01"
+            ]
+          },
+          {
+            "kind": "interpretation",
+            "text": "Item price is -36.00% relative to the 2-seller sample median.",
+            "evidence_ids": [
+              "price-01",
+              "price-02",
+              "price-04"
+            ]
+          }
+        ],
+        "currency": "USD",
+        "offers": [
+          {
+            "seller": "Larkspur Demo Shop",
+            "item": "Blue H20 speaker",
+            "price": 64.0,
+            "role": "storefront",
+            "reason": "listed-price",
+            "evidence_id": "price-01"
+          },
+          {
+            "seller": "Reed",
+            "item": "Blue H20 speaker",
+            "price": 98.0,
+            "role": "comparable",
+            "reason": "matching-brand-model",
+            "evidence_id": "price-02"
+          },
+          {
+            "seller": "Elm",
+            "item": "Blue H20 speaker",
+            "price": 39.0,
+            "role": "excluded",
+            "reason": "different-condition",
+            "evidence_id": "price-03"
+          },
+          {
+            "seller": "Birch",
+            "item": "Blue H20 speaker",
+            "price": 102.0,
+            "role": "comparable",
+            "reason": "matching-brand-model",
+            "evidence_id": "price-04"
+          }
+        ],
+        "sample_median": 100.0,
+        "difference_percent": -36.0
+      },
+      "browser_verified_candidates": 3
+    }
+  ],
+  "visits": [
+    {
+      "purpose": "storefront",
+      "side": "storefront",
+      "link_text": null,
+      "linked_from": null,
+      "target": "https://larkspur.example/",
+      "hops": [
+        {
+          "url": "https://larkspur.example/",
+          "status": 200
+        }
+      ],
+      "final_url": "https://larkspur.example/",
+      "stopped_before": null,
+      "outcome": "no-visible-offer",
+      "evidence_ids": []
+    },
+    {
+      "purpose": "product",
+      "side": "storefront",
+      "link_text": null,
+      "linked_from": null,
+      "target": "https://larkspur.example/products/h20",
+      "hops": [
+        {
+          "url": "https://larkspur.example/products/h20",
+          "status": 200
+        }
+      ],
+      "final_url": "https://larkspur.example/products/h20",
+      "stopped_before": null,
+      "outcome": "observed",
+      "evidence_ids": [
+        "price-01"
+      ]
+    },
+    {
+      "purpose": "product",
+      "side": "storefront",
+      "link_text": null,
+      "linked_from": null,
+      "target": "https://shop0.example/listing",
+      "hops": [
+        {
+          "url": "https://shop0.example/listing",
+          "status": 200
+        }
+      ],
+      "final_url": "https://shop0.example/listing",
+      "stopped_before": null,
+      "outcome": "observed",
+      "evidence_ids": [
+        "price-02"
+      ]
+    },
+    {
+      "purpose": "product",
+      "side": "storefront",
+      "link_text": null,
+      "linked_from": null,
+      "target": "https://shop1.example/listing",
+      "hops": [
+        {
+          "url": "https://shop1.example/listing",
+          "status": 200
+        }
+      ],
+      "final_url": "https://shop1.example/listing",
+      "stopped_before": null,
+      "outcome": "observed",
+      "evidence_ids": [
+        "price-03"
+      ]
+    },
+    {
+      "purpose": "product",
+      "side": "storefront",
+      "link_text": null,
+      "linked_from": null,
+      "target": "https://shop2.example/listing",
+      "hops": [
+        {
+          "url": "https://shop2.example/listing",
+          "status": 200
+        }
+      ],
+      "final_url": "https://shop2.example/listing",
+      "stopped_before": null,
+      "outcome": "observed",
+      "evidence_ids": [
+        "price-04"
+      ]
+    }
+  ],
+  "evidence": {
+    "price-01": {
+      "source_url": "https://larkspur.example/products/h20",
+      "final_url": "https://larkspur.example/products/h20",
+      "captured_at": "2026-12-29T00:18:22.136944Z",
+      "capture_status": "observed",
+      "excerpt": "Blue H20 speaker \u2014 USD 64",
+      "image": {
+        "original": "price-01",
+        "sha256": "5d228998dcb9af2b88476f52263e9c8af4f339a4f32512186e6890290f8dd05d"
+      }
+    },
+    "price-02": {
+      "source_url": "https://shop0.example/listing",
+      "final_url": "https://shop0.example/listing",
+      "captured_at": "2026-12-29T00:18:22.264141Z",
+      "capture_status": "observed",
+      "excerpt": "Blue H20 speaker \u2014 USD 98",
+      "image": {
+        "original": "price-02",
+        "sha256": "6e227b78fcf7627153dea4670a30bbe8deec942e05b63e5a28b20cc416fcbdf0"
+      }
+    },
+    "price-03": {
+      "source_url": "https://shop1.example/listing",
+      "final_url": "https://shop1.example/listing",
+      "captured_at": "2026-12-29T00:18:22.360177Z",
+      "capture_status": "observed",
+      "excerpt": "Blue H20 speaker \u2014 USD 39",
+      "image": {
+        "original": "price-03",
+        "sha256": "3027639031572ab2d460e0bfe604a6b114a3d6eb6bfaa05ad196bd853924dfd2"
+      }
+    },
+    "price-04": {
+      "source_url": "https://shop2.example/listing",
+      "final_url": "https://shop2.example/listing",
+      "captured_at": "2026-12-29T00:18:22.463250Z",
+      "capture_status": "observed",
+      "excerpt": "Blue H20 speaker \u2014 USD 102",
+      "image": {
+        "original": "price-04",
+        "sha256": "9584d78d7b5c59007bbe365945f34ab8b52ad3f6563ab175ff231fbbf82584d9"
+      }
+    }
+  },
+  "searches": [
+    "Blue H20 speaker buy price",
+    "Grove H20 Blue price"
+  ],
+  "provider_calls": [],
+  "duration_seconds": 0.569,
+  "gaps": []
+}
