@@ -65,7 +65,7 @@ async def find_review_section(page):
           if(!head || !headings.includes(head.innerText.trim().toLowerCase())) continue;
         }
         const target=explicit ? node : node.querySelector(body) ||
-          node.querySelector('blockquote,p') || node;
+          node.querySelector('blockquote p') || node.querySelector('blockquote,p') || node;
         if (target.closest(exclude) || seen.has(target) || !target.checkVisibility({checkOpacity:true,checkVisibilityCSS:true})) continue;
         const text=target.innerText.trim();
         if(!text || !/\p{L}{2}/u.test(text) || /^(?:no (?:written )?reviews?|write a review|read more|[\d./ ]+ (?:stars?|ratings?|reviews?))\b/i.test(text)) continue;
@@ -104,7 +104,7 @@ async def capture_reviews(page, directory: Path, prefix: str, maximum: int, chec
             report.error = "Navigation succeeded, but no visible Reviews/Customer Reviews section was found."
             return report
         report.section_label = await label.evaluate("""el => (
-            el.getAttribute('aria-label') ||
+            !el.matches('h1,h2,h3,h4,h5,h6,[role=heading],[role=region],section') ? 'Written reviews' : el.getAttribute('aria-label') ||
             (el.getAttribute('aria-labelledby') || '').split(' ').map(id => document.getElementById(id)?.textContent || '').join(' ').trim() ||
             el.innerText.split('\\n')[0]
         ).trim().slice(0, 160)""")

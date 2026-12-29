@@ -96,13 +96,17 @@ class Sources:
                 # Only the response URL and bounded public JSON can reach the evidence renderer.
                 return json.loads(body, parse_float=Decimal), Payload(str(response.url), bytes(body))
 
-    async def search(self, query):
+    async def web_results(self, query):
+        """Shared, bounded search response. Callers must approve each URL before visiting."""
         data, _ = await self.query("api.tavily.com", "/search", {
             "query": query[:180], "max_results": 6, "search_depth": "basic", "include_answer": False,
         }, post=True)
         self.results_seen += len(data["results"][:6])
+        return data["results"][:6]
+
+    async def search(self, query):
         leads = []
-        for row in data["results"][:6]:
+        for row in await self.web_results(query):
             if not isinstance(row, dict) or not isinstance(row.get("title"), str):
                 continue
             url = public_url(row.get("url"))

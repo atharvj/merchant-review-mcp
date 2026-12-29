@@ -29,6 +29,7 @@ class ReviewService:
         self.tasks = set()
         self.website_runs = {}
         self.price_runs = {}
+        self.review_runs = {}
         self.website_busy = False
 
     def start(self, request: ReviewRequest) -> Run:
@@ -83,6 +84,15 @@ class ReviewService:
         from website.agent import investigate
         return await self._specialist(request, investigate, self.website_runs, 75)
 
+    async def analyze_reviews(self, request):
+        from reviews.agent import investigate
+        return await self._specialist(request, investigate, self.review_runs, 95)
+
+    def get_analysis(self, run_id):
+        if run_id not in self.review_runs:
+            raise Problem(404, "run_not_found")
+        return self.review_runs[run_id]
+
     async def prices(self, request):
         from pricing.agent import investigate
         return await self._specialist(request, investigate, self.price_runs, 95)
@@ -122,7 +132,9 @@ class ReviewService:
         return self.price_runs[run_id]
 
     def image(self, run_id: str, evidence_id: str) -> bytes:
-        if run_id in self.price_runs:
+        if run_id in self.review_runs:
+            result = self.review_runs[run_id]
+        elif run_id in self.price_runs:
             result = self.price_runs[run_id]
         elif run_id in self.website_runs:
             result = self.website_runs[run_id]
