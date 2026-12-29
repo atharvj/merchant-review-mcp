@@ -93,7 +93,7 @@ def quantities(attrs, meta, issues):
 def financing(text):
     # Explicit component prices take precedence over generic offers of credit.
     if re.search(r"per (?:payment|installment|instalment)|down[- ]payment|deposit required|"
-                 r"price (?:shown )?is (?:a )?deposit|due today|financing required", text, re.I):
+                 r"price (?:shown )?is (?:a )?deposit|due today|financing required|price shown (?:per|monthly)|payment only", text, re.I):
         return True
     if re.search(r"full (?:purchase )?price|one[- ]time price|pay in full|financing (?:also )?(?:available|optional)|"
                  r"optional financing", text, re.I):

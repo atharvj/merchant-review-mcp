@@ -97,7 +97,8 @@ def get_document(url):
 
 
 class Navigator:
-    def __init__(self, start, pages=None):
+    def __init__(self, start, pages=None, *, catalog=None):
+        self.catalog = catalog if pages is None else None
         self.start = start
         self.pages = pages
         self.sent = []
@@ -117,6 +118,8 @@ class Navigator:
             return "host-stopped"
         if UNSAFE.search(parts.path):
             return "unsafe-action"
+        if purpose == "product" and self.catalog and self.catalog(url):
+            return None
         if url in self.approved:
             return None
         # Only the approved storefront root and sandbox catalog are implicit.

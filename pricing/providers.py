@@ -1,10 +1,11 @@
-"""Free, keyless sources. Retrieval yields leads or labeled quotes, never browser proof."""
+"""Free public sources and optional authenticated search. Retrieval yields leads or labeled quotes, never browser proof."""
 
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from decimal import Decimal
 from hashlib import sha256
 import json
+import os
 import re
 from typing import Protocol
 from urllib.parse import urlsplit
@@ -28,7 +29,7 @@ def product_link(url, title):
         r"/(?:collections?|category|docs?|documentation|blog|guides?|support|search|news)/|\.(?:pdf|csv|zip|txt)$", path
     ):
         return False
-    return bool(re.search(r"/(?:products?|shop|store|item|p|dp|listing|buy)/[a-z0-9]", path)
+    return bool(re.search(r"/(?:products?|shop|books|store|item|p|dp|listing|buy)/[a-z0-9]", path)
                 or re.search(r"\b(?:buy|in stock|order online|add to cart)\b", title, re.I))
 
 
@@ -48,36 +49,62 @@ class Replay:
                 for url in (self.batches.pop(0) if self.batches else [])]
 
 
+@dataclass(frozen=True)
+class Payload:
+    url: str
+    content: bytes
+
+
 class Sources:
-    """Fixed provider endpoints only. No redirects, auth, proxy settings or retries."""
+    """Fixed provider endpoints only. No redirects, proxy settings or retries."""
 
     def __init__(self, context, evidence, images):
         self.calls = []
+        self.results_seen = 0
+        self.stores = None
         self.context, self.evidence, self.images = context, evidence, images
 
     async def query(self, host, path, params, *, post=False):
         if len(self.calls) >= 6:
             raise LookupError("search-budget")
         url = f"https://{host}{path}"
+        if (host, path, post) not in {
+            ("api.tavily.com", "/search", True), (GAMES, "/api/1.0/deals", False),
+            (GAMES, "/api/1.0/stores", False),
+            *((domain, "/public-api/v1/products", False) for domain in CATALOGS),
+        }:
+            raise ValueError("Unexpected provider endpoint")
         self.calls.append(url)
         async with httpx2.AsyncClient(trust_env=False, timeout=9, follow_redirects=False,
                                       headers={"User-Agent": "PriceReview/1.0"}) as client:
             if post:
-                response = await client.post(url, headers={"X-Tavily-Access-Mode": "keyless"}, json=params)
+                key = os.getenv("TAVILY_API_KEY", "").strip() if os.getenv("PRICING_SEARCH") == "tavily-free" else ""
+                headers = {"Authorization": f"Bearer {key}"} if key else {"X-Tavily-Access-Mode": "keyless"}
+                kwargs = dict(headers=headers, json=params)
             else:
-                response = await client.get(url, params=params)
-            if response.status_code != 200:
-                raise LookupError(f"provider-http-{response.status_code}")
-            if len(response.content) > 2_000_000 or "json" not in response.headers.get("content-type", ""):
-                raise LookupError("invalid-provider-response")
-            return json.loads(response.content, parse_float=Decimal), response
+                kwargs = dict(params=params)
+            async with client.stream("POST" if post else "GET", url, **kwargs) as response:
+                if response.status_code != 200:
+                    raise LookupError(f"provider-http-{response.status_code}")
+                if "json" not in response.headers.get("content-type", ""):
+                    raise LookupError("invalid-provider-response")
+                body = bytearray()
+                async for block in response.aiter_bytes(chunk_size=65536):
+                    if len(body) + len(block) > 2_000_000:
+                        raise LookupError("invalid-provider-response")
+                    body.extend(block)
+                # Only the response URL and bounded public JSON can reach the evidence renderer.
+                return json.loads(body, parse_float=Decimal), Payload(str(response.url), bytes(body))
 
     async def search(self, query):
         data, _ = await self.query("api.tavily.com", "/search", {
             "query": query[:180], "max_results": 6, "search_depth": "basic", "include_answer": False,
         }, post=True)
+        self.results_seen += len(data["results"][:6])
         leads = []
         for row in data["results"][:6]:
+            if not isinstance(row, dict) or not isinstance(row.get("title"), str):
+                continue
             url = public_url(row.get("url"))
             # Discard documents, help pages and categories before counting product leads.
             if url and product_link(url, row.get("title", "")):
@@ -118,6 +145,7 @@ class Sources:
             raise ValueError("Unsupported catalog")
         data, response = await self.query(host, "/public-api/v1/products", {"q": query, "per_page": 4})
         quotes = []
+        quoted_at = datetime.now(timezone.utc)
         for row in data["products"][:4]:
             handle = row["handle"]
             if not re.fullmatch("[a-z0-9-]{1,100}", handle):
@@ -126,6 +154,7 @@ class Sources:
             product = Identity(name=row["title"], brand=row["vendor"] or "", sku=row["sku"] or "")
             quotes.append(Listing(url=url, source="api", origin="retail-catalog", product=product,
                                   seller=OPERATOR, currency=row["price_currency"], price=row["price"],
+                                  quoted_at=quoted_at, response_sha256=sha256(response.content).hexdigest(),
                                   available=row["in_stock"]))
         if quotes:
             first = quotes[0]
@@ -137,14 +166,17 @@ class Sources:
         if not re.fullmatch(r"https://store\.steampowered\.com/app/\d+/(?:[A-Za-z0-9_-]+/?)?", product_url):
             raise ValueError("Expected a Steam app URL")
         app = urlsplit(product_url).path.split("/")[2]
-        stores, _ = await self.query(GAMES, "/api/1.0/stores", {})
-        names = {str(s["storeID"]): s["storeName"] for s in stores}
+        if self.stores is None:
+            stores, _ = await self.query(GAMES, "/api/1.0/stores", {})
+            self.stores = {str(s["storeID"]): s["storeName"] for s in stores}
+        names = self.stores
         rows, response = await self.query(GAMES, "/api/1.0/deals", {"steamAppID": app, "pageSize": 8})
         own = next((row for row in rows if row["storeID"] == "1" and str(row["steamAppID"]) == app), None)
-        if not own:
+        if not own or not own.get("gameID"):
             raise LookupError("merchant-quote-unavailable")
         key = await self.api_image(response, [own["title"], str(own["salePrice"])])
         quotes = []
+        quoted_at = datetime.now(timezone.utc)
         for row in rows:
             if row["gameID"] != own["gameID"] or str(row.get("steamAppID")) != app:
                 continue
@@ -154,8 +186,12 @@ class Sources:
             # Provider-required outbound link, never a fetch target.
             quotes.append(Listing(
                 url=None, source="api", origin="cheapshark", seller=names[row["storeID"]],
+                provider_id=str(row["gameID"]), quoted_at=quoted_at, response_sha256=sha256(response.content).hexdigest(),
                 deal_link="https://www.cheapshark.com/redirect?dealID=" + deal,
                 product=Identity(name=row["title"], kind="PC game", model="Steam App " + app),
                 price=row["salePrice"], currency="USD", evidence_id=key,
             ))
-        return next(x for x in quotes if x.seller == names["1"]), [x for x in quotes if x.seller != names["1"]]
+        primary = [x for x in quotes if x.seller == names["1"]]
+        if len(primary) != 1:
+            raise LookupError("merchant-quote-unavailable")
+        return primary[0], [x for x in quotes if x.seller != names["1"]]

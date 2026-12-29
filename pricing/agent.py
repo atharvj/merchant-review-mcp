@@ -20,7 +20,9 @@ from review_api.contract import Evidence, ID, Model, Text, Timestamp, URL
 from website.navigation import Navigator, Visit, public_url
 from website.planner import choose
 
-from .compare import Comparison, Listing, compare
+from product_identity import match
+from .compare import Comparison, Listing, compare, unusable
+from .registry import registry
 from .extract import inspect
 from .terms import amount
 from .fixtures import CASES, ROOT, catalog
@@ -62,6 +64,47 @@ def synthetic(case, threshold=Decimal("25")):
                         case_id=case, threshold_percent=threshold)
 
 
+class Funnel(Model):
+    products_selected: int
+    search_queries: int
+    catalog_queries: int = 0
+    raw_web_results: int
+    candidates: int
+    relevant: int
+    authorized: int
+    retrieved: int
+    extracted: int
+    identity_matches: int
+    independent_sellers: int
+    retailer_quotes: int
+    comparison_quotes: int
+
+
+def summarize(rows, visits, searches, raw_results, products_selected, calls):
+    # Browser stages count competitor attempts, not merchant visits or API records.
+    entries = [(row.merchant, c.listing) for row in rows for c in row.candidates]
+    checked = [v for v in visits if v.side == "competitor"]
+    extracted = [(base, item) for base, item in entries if item.source == "browser"
+                 and item.price and item.currency and item.evidence_id and not item.issues]
+
+    def relevant(base, item):
+        if item.source != "api":
+            return True  # prefiltered URL lead or an explicitly supplied product URL
+        return (item.product.name == base.product.name and item.product.model == base.product.model)
+
+    return Funnel(products_selected=products_selected, search_queries=len(searches), raw_web_results=raw_results,
+                  catalog_queries=sum(url.endswith(("/deals", "/products")) for url in calls),
+                  candidates=len(entries), relevant=sum(relevant(*e) for e in entries),
+                  authorized=sum(bool(v.hops) or v.outcome in ("private-network", "transport-error") for v in checked),
+                  retrieved=sum(bool(v.hops) and v.hops[-1].status == 200 and v.outcome != "unsupported-document"
+                                for v in checked), extracted=len(extracted),
+                  identity_matches=sum(base.source == "browser" and match(base.product, item.product).status == "accepted"
+                                       for base, item in extracted),
+                  independent_sellers=sum(row.metrics.sellers for row in rows),
+                  retailer_quotes=sum(item.origin == "retail-catalog" for _, item in entries),
+                  comparison_quotes=sum(item.origin == "cheapshark" for _, item in entries))
+
+
 class PriceReport(Model):
     schema_version: Literal["1.0"] = "1.0"
     run_id: UUID
@@ -76,6 +119,8 @@ class PriceReport(Model):
     provider_calls: list[str]
     duration_seconds: float
     gaps: list[str]
+    funnel: Funnel | None = None
+    pending_urls: list[URL] = []
 
     @model_validator(mode="after")
     def check_sources(self) -> Self:
@@ -101,7 +146,7 @@ class PriceReport(Model):
         return self
 
 
-ERRORS = (LookupError, ValueError, TypeError, httpx2.HTTPError, BrowserError)
+ERRORS = (LookupError, ValueError, TypeError, AttributeError, httpx2.HTTPError, BrowserError)
 
 
 def provider_issue(exc):
@@ -126,12 +171,19 @@ class Investigator:
         self.sources = Sources(context, self.evidence, self.images)
         self.reasoning = "deterministic"
         self.search_stopped = False
+        self.selected = 0
         pages = None
         if request.mode == "replay":
             pages, batches = catalog(request.case_id)
             provider = Replay(batches, request.case_id == "outage")
         self.provider: Search = provider or self.sources
-        self.nav = Navigator(request.storefront_url, pages)
+        catalog_rule = None
+        if pages is None:
+            try:
+                catalog_rule = registry()
+            except ValueError:
+                self.gaps.append("Invalid PRICING_CATALOGS. No pattern approvals applied.")
+        self.nav = Navigator(request.storefront_url, pages, catalog=catalog_rule)
         self.selection = "Supplied item URLs" if request.product_urls else "First visible product link"
         self.started = perf_counter()
 
@@ -141,6 +193,8 @@ class Investigator:
             fallback.issues.append("document-budget")
             return fallback, []
         visit, body = await self.nav.visit(purpose, url)
+        if origin != "storefront":
+            visit.side = "competitor"
         self.visits.append(visit)
         if body:
             try:
@@ -161,7 +215,8 @@ class Investigator:
         if lead.source == "api":
             return lead
         result, _ = await self.read(lead.url, lead.origin)
-        if lead.source == "lead" and result.source == "unavailable":
+        if (lead.source == "lead" and result.source == "unavailable"
+                and result.issues[0] in ("unapproved-host", "read-only-approval-required")):
             result.source = "lead"
         return result
 
@@ -201,13 +256,17 @@ class Investigator:
                 self.search_stopped = True
                 self.gaps.append(f"Search provider unavailable ({provider_issue(exc)}). No retry.")
                 break
-            for lead in leads:
+            # Check eligible candidates before letting unapproved results use the candidate budget.
+            for lead in sorted(leads, key=lambda x: bool(self.nav.refusal(x.url, "product"))):
                 if not lead.url or lead.url in seen or len(candidates) >= MAX_CANDIDATES:
+                    continue
+                if urlsplit(lead.url).hostname == urlsplit(base.url).hostname:
                     continue
                 seen.add(lead.url)
                 candidates.append(await self.check(lead))
 
     async def investigate_one(self, url, base=None):
+        self.selected += 1
         request = self.request
         host = urlsplit(url).hostname
         candidates = []
@@ -220,6 +279,14 @@ class Investigator:
                 query = url.split("/")[-1].replace("-", " ")
                 quotes = await self.sources.catalog(host, query)
                 base = next((q for q in quotes if q.url == url), None)
+                if base and self.nav.refusal(url, "product") is None:
+                    rendered, _ = await self.read(url, "storefront")
+                    if not unusable(rendered):
+                        if rendered.price != base.price or rendered.currency != base.currency:
+                            rendered.issues.append("catalog-price-disagreement")
+                        base = rendered
+                    else:
+                        self.gaps.append("Retailer HTML could not verify the catalog price.")
                 if base:
                     try:
                         other = next(h for h in CATALOGS if h != host)
@@ -235,7 +302,7 @@ class Investigator:
                 else:
                     await self.discover(base, candidates)
         if base.source == "api":
-            self.gaps.append("Merchant quoted by API. No browser-supported comparison.")
+            self.gaps.append(f"{base.product.name[:120]} quoted by API. No browser-supported comparison.")
         if not candidates and "custom-service" not in base.issues:
             self.gaps.append("No candidate listings verified or discovered.")
         self.products.append(compare(base, candidates, request.threshold_percent))
@@ -255,7 +322,9 @@ class Investigator:
                     home, links = await self.read(start, "storefront", "storefront")
                     links = [u for u in links if urlsplit(u).hostname == urlsplit(start).hostname and u != start]
                     if links and "custom-service" not in home.issues:
-                        await self.investigate_one(links[0])
+                        product = next((link for link in links if not self.nav.refusal(link, "product")), links[0])
+                        self.selection = "First approved product link" if product != links[0] else self.selection
+                        await self.investigate_one(product)
                     else:
                         self.selection = "Storefront only. No separate product selected."
                         await self.investigate_one(start, home)
@@ -263,6 +332,10 @@ class Investigator:
             self.gaps.append("Time budget reached. Remaining products skipped.")
         report = PriceReport(
             run_id=uuid4(), request=self.request, selection=self.selection.rstrip(".") + ". No catalog-wide inference.",
+            funnel=summarize(self.products, self.visits, self.searches, self.sources.results_seen, self.selected,
+                             self.sources.calls),
+            pending_urls=list(dict.fromkeys(v.stopped_before for v in self.visits
+                              if v.stopped_before and v.outcome in ("unapproved-host", "read-only-approval-required"))),
             reasoning=self.reasoning, created_at=datetime.now(timezone.utc), products=self.products,
             visits=self.visits, evidence=self.evidence, searches=self.searches,
             provider_calls=self.sources.calls, gaps=self.gaps, duration_seconds=round(perf_counter()-self.started, 3),

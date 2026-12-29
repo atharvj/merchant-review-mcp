@@ -68,7 +68,7 @@ def structured(raw, issues):
             if data.get("pack") and data["pack"] != label(product[key]):
                 issues.append("quantity-disagreement")
             data["pack"] = label(product[key])
-    codes = [label(product[k]) for k in ("gtin", "gtin8", "gtin12", "gtin13", "gtin14") if product.get(k)]
+    codes = [label(product[k]) for k in ("gtin", "gtin8", "gtin12", "gtin13", "gtin14", "isbn") if product.get(k)]
     if len({gtin(c) or c for c in codes}) > 1:
         issues.append("contradictory-barcodes")
     data["gtin"] = next(iter(codes), "")
@@ -109,13 +109,13 @@ def parse(data, url, origin):
         currency = ""
     attrs = {"name": title}
     for line in text.splitlines():
-        m = re.fullmatch(r"(brand|manufacturer|model(?: number)?|gtin|upc|ean|mpn|sku|condition|size|"
+        m = re.fullmatch(r"(brand|manufacturer|model(?: number)?|gtin|upc|ean|isbn(?:-13)?|mpn|sku|condition|size|"
                          r"storage|capacity|color|colour|generation|pack(?: quantity)?|region|bundle|"
                          r"variant|kind|seller|sold by)\s*[:#]?\s+(.{1,120})", line.strip(), re.I)
         if not m:
             continue
         key = m[1].lower()
-        key = {"upc": "gtin", "ean": "gtin", "colour": "color", "storage": "capacity",
+        key = {"isbn": "gtin", "isbn-13": "gtin", "upc": "gtin", "ean": "gtin", "colour": "color", "storage": "capacity",
                "model number": "model", "sold by": "seller", "pack quantity": "pack"}.get(key, key)
         if key in attrs and code(attrs[key]) != code(m[2]):
             issues.append("contradictory-" + key)
@@ -159,8 +159,8 @@ def parse(data, url, origin):
             cost, unit = amount(line.split(":", 1)[1])
             if unit == currency:
                 shipping = cost
-    terms = "\n".join(line for line in text.splitlines()
-                      if not re.search(r"\bnewsletter\b|\bemail updates\b", line, re.I))
+    terms = re.sub(r"\b(?:subscribe to (?:our |the )?)?(?:newsletter|email updates) subscription\b",
+                   "", text, flags=re.I)
     restrictions = [k for k, pattern in PROMOS.items() if re.search(pattern, terms, re.I)]
     if financing(terms):
         restrictions.append("installment")
@@ -212,7 +212,7 @@ async def inspect(context, visit, body, origin, images, evidence):
         links = []
         for title, href, hint in (await page.evaluate(VISIBLE))["links"]:
             safe = public_url(href)
-            if safe and (hint or topic(title, safe) == "product" or "/products/" in safe):
+            if safe and (hint or topic(title, safe) == "product" or "/products/" in safe or "/books/" in safe):
                 links.append(safe)
         if not data["price"] and re.search(r"custom quote|request a quote|quote only", data["text"], re.I):
             return Listing(url=visit.target, origin=origin, issues=["custom-service"]), []

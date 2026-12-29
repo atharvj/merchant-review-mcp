@@ -8,7 +8,7 @@ from urllib.parse import urlsplit
 from pydantic import Field
 
 from product_identity import Identity, match, normalize
-from review_api.contract import ID, URL, Model, Observation, Offer, Pricing
+from review_api.contract import Timestamp, ID, URL, Model, Observation, Offer, Pricing
 
 D = Decimal
 
@@ -20,6 +20,9 @@ class Listing(Model):
     origin: str = "storefront"
     product: Identity = Identity()
     seller: str = ""
+    provider_id: str | None = None
+    response_sha256: str | None = Field(None, pattern=r"^[0-9a-f]{64}$")
+    quoted_at: Timestamp | None = None
     deal_link: str | None = Field(None, pattern=r"^https://www\.cheapshark\.com/redirect\?dealID=[a-zA-Z0-9%+_=-]+$")
     metadata_fields: list[str] = []
     price: Decimal | None = Field(None, ge=0, le=1_000_000_000)
@@ -58,7 +61,17 @@ class Metrics(Model):
     review_price: bool | None = None
 
 
+class QuoteSample(Model):
+    source: Literal["third-party-api"] = "third-party-api"
+    provider: Literal["cheapshark"] = "cheapshark"
+    currency: Literal["USD"] = "USD"
+    sellers: list[str]
+    median: Decimal
+    deviation_percent: Decimal
+
+
 class Comparison(Model):
+    api_only: QuoteSample | None = None
     merchant: Listing
     candidates: list[Candidate]
     metrics: Metrics
@@ -122,6 +135,31 @@ def percent(value, baseline):
     return (100 * (value - baseline) / baseline).quantize(D("0.01"), rounding=ROUND_HALF_UP)
 
 
+def quote_sample(base, listings):
+    """Same API, Steam app, game, title and response. No browser metrics or analyst flag."""
+    def quoted(row):
+        return (row.source == "api" and row.origin == "cheapshark" and row.currency == "USD"
+                and row.price and row.price > 0 and row.deal_link and row.provider_id and row.quoted_at
+                and row.response_sha256 and not row.issues and not row.restrictions and row.available is not False
+                and row.product.model.startswith("Steam App ") and row.product.name and seller_id(row.seller))
+
+    if not quoted(base) or base.seller != "Steam":
+        return None
+    prices = {}
+    for row in listings:
+        if (not quoted(row) or row.provider_id != base.provider_id or row.product != base.product
+                or row.response_sha256 != base.response_sha256 or row.quoted_at != base.quoted_at
+                or seller_id(row.seller) == seller_id(base.seller)):
+            continue
+        prices.setdefault(seller_id(row.seller), []).append(row)
+    unique = [rows[0] for rows in prices.values() if len(rows) == 1]
+    if len(unique) < 2:
+        return None
+    midpoint = median([row.price for row in unique])
+    return QuoteSample(sellers=[row.seller for row in unique], median=midpoint,
+                       deviation_percent=percent(base.price, midpoint))
+
+
 def compare(base, listings, threshold):
     candidates, accepted, offers, seen = [], [], [], set()
     observations = []
@@ -171,6 +209,6 @@ def compare(base, listings, threshold):
     section = Pricing(coverage=coverage, reason_codes=[code], observations=observations,
                       currency=base.currency or None, offers=offers,
                       sample_median=metrics.median, difference_percent=metrics.deviation_percent)
-    return Comparison(merchant=base, candidates=candidates, metrics=metrics, pricing=section,
+    return Comparison(api_only=quote_sample(base, listings), merchant=base, candidates=candidates, metrics=metrics, pricing=section,
                       browser_verified_candidates=sum(i.source == "browser" and i.evidence_id is not None
                                                       and bool(i.price) and not i.issues for i in listings))

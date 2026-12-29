@@ -34,6 +34,10 @@ class Terms(unittest.TestCase):
         self.assertFalse(offer(text="Subscribe to our newsletter for updates.").restrictions)
         self.assertIn("subscription", offer(text="Subscribe & save").restrictions)
 
+    def test_product_subscription_survives_newsletter_text(self):
+        quote = offer(text="Subscription required. Subscribe to our newsletter for updates.")
+        self.assertIn("subscription", quote.restrictions)
+
     def test_money_and_disagreements(self):
         for token in ("EUR 1,239.90", "1.239,90 EUR", "€1\u202f239,90"):
             self.assertEqual(amount(token), (Decimal("1239.90"), "EUR"))

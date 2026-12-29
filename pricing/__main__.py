@@ -45,9 +45,14 @@ def main():
     print(request.mode, report.selection)
     for row in report.products:
         print(row.merchant.product.name, row.merchant.currency, row.merchant.price, row.merchant.source)
-        print(row.metrics)
+        print("Browser", row.metrics)
+        if row.api_only:
+            print("API quotes only", row.api_only)
         for c in row.candidates:
             print(c.listing.origin, c.listing.seller, c.listing.price, c.status, c.reason)
+    print(report.funnel)
+    for url in report.pending_urls:
+        print("Awaiting operator review", url)
     print(report.gaps, len(report.searches), "queries", len(report.provider_calls), "provider calls")
     print(save(report, images))
 
