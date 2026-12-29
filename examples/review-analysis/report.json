@@ -1,0 +1,360 @@
+{
+  "run_id": "7f061fd7-e9f3-406d-9ae6-131a023b0f7f",
+  "created_at": "2026-12-29T19:23:03.340650Z",
+  "request": {
+    "mode": "replay",
+    "merchant_name": "Larkspur Demo Shop",
+    "storefront_url": "https://larkspur.example/",
+    "location": "Oak Hill",
+    "address": null,
+    "category": null,
+    "product": null,
+    "seller_id": null,
+    "review_urls": [],
+    "screenshot_ids": [],
+    "case_id": "refund-disputes"
+  },
+  "attempts": [
+    {
+      "via": "storefront",
+      "url": "https://larkspur.example/",
+      "sample": "general",
+      "visit": {
+        "purpose": "storefront",
+        "side": "storefront",
+        "link_text": null,
+        "linked_from": null,
+        "target": "https://larkspur.example/",
+        "hops": [
+          {
+            "url": "https://larkspur.example/",
+            "status": 200
+          }
+        ],
+        "final_url": "https://larkspur.example/",
+        "stopped_before": null,
+        "outcome": "received",
+        "evidence_ids": []
+      },
+      "status": "written",
+      "identity": "matched",
+      "signals": [
+        "storefront-domain",
+        "name-in-heading",
+        "location"
+      ],
+      "kind": "merchant-hosted",
+      "located": 5,
+      "incomplete": 0,
+      "evidence_ids": [
+        "review-01"
+      ]
+    }
+  ],
+  "reviews": {
+    "coverage": "limited",
+    "reason_codes": [
+      "observed-sample"
+    ],
+    "observations": [
+      {
+        "kind": "customer_allegation",
+        "text": "Review excerpt: Never shipped. Still no refund.",
+        "evidence_ids": [
+          "review-01"
+        ]
+      },
+      {
+        "kind": "observed_fact",
+        "text": "Review excerpt: I received my refund within two days.",
+        "evidence_ids": [
+          "review-01"
+        ]
+      },
+      {
+        "kind": "customer_allegation",
+        "text": "Review excerpt: I never received my refund.",
+        "evidence_ids": [
+          "review-01"
+        ]
+      },
+      {
+        "kind": "customer_allegation",
+        "text": "Review excerpt: The product was terrible, but the seller refunded me immediately.",
+        "evidence_ids": [
+          "review-01"
+        ]
+      },
+      {
+        "kind": "observed_fact",
+        "text": "Review excerpt: I never had any problems getting a refund.",
+        "evidence_ids": [
+          "review-01"
+        ]
+      }
+    ],
+    "written_count": 5,
+    "complaint_count": 3
+  },
+  "records": [
+    {
+      "review_id": "caf940ae3347b551779ff050",
+      "source_id": "r1",
+      "evidence_id": "review-01",
+      "box": [
+        183,
+        251,
+        918,
+        30
+      ],
+      "body": "Never shipped. Still no refund.",
+      "kind": "merchant-hosted",
+      "origin": "browser-text",
+      "sample": "general",
+      "posted": "2025-04-01",
+      "date_label": "2025-04-01",
+      "rating": 1,
+      "response": null,
+      "status": "included",
+      "duplicate_of": null,
+      "resolution": "unresolved",
+      "method": "rules",
+      "findings": [
+        {
+          "category": "non-delivery",
+          "quote": "Never shipped.",
+          "evidence_id": "review-01",
+          "basis": "customer-allegation"
+        },
+        {
+          "category": "missing-refund",
+          "quote": "Still no refund.",
+          "evidence_id": "review-01",
+          "basis": "customer-allegation"
+        }
+      ]
+    },
+    {
+      "review_id": "5034eb6a411b3caa6dde840e",
+      "source_id": "r2",
+      "evidence_id": "review-01",
+      "box": [
+        183,
+        361,
+        918,
+        30
+      ],
+      "body": "I received my refund within two days.",
+      "kind": "merchant-hosted",
+      "origin": "browser-text",
+      "sample": "general",
+      "posted": "2025-04-02",
+      "date_label": "2025-04-02",
+      "rating": 5,
+      "response": null,
+      "status": "included",
+      "duplicate_of": null,
+      "resolution": "not-applicable",
+      "method": "rules",
+      "findings": [
+        {
+          "category": "resolution",
+          "quote": "I received my refund within two days.",
+          "evidence_id": "review-01",
+          "basis": "customer-account"
+        }
+      ]
+    },
+    {
+      "review_id": "679b009437300957f024b8fa",
+      "source_id": "r3",
+      "evidence_id": "review-01",
+      "box": [
+        183,
+        471,
+        918,
+        30
+      ],
+      "body": "I never received my refund.",
+      "kind": "merchant-hosted",
+      "origin": "browser-text",
+      "sample": "general",
+      "posted": "2025-04-03",
+      "date_label": "2025-04-03",
+      "rating": 2,
+      "response": null,
+      "status": "included",
+      "duplicate_of": null,
+      "resolution": "unresolved",
+      "method": "rules",
+      "findings": [
+        {
+          "category": "missing-refund",
+          "quote": "I never received my refund.",
+          "evidence_id": "review-01",
+          "basis": "customer-allegation"
+        }
+      ]
+    },
+    {
+      "review_id": "663946975cc9c60ea5a90ebd",
+      "source_id": "r4",
+      "evidence_id": "review-01",
+      "box": [
+        183,
+        581,
+        918,
+        30
+      ],
+      "body": "The product was terrible, but the seller refunded me immediately.",
+      "kind": "merchant-hosted",
+      "origin": "browser-text",
+      "sample": "general",
+      "posted": "2025-04-04",
+      "date_label": "2025-04-04",
+      "rating": 3,
+      "response": null,
+      "status": "included",
+      "duplicate_of": null,
+      "resolution": "resolved",
+      "method": "rules",
+      "findings": [
+        {
+          "category": "product-quality",
+          "quote": "The product was terrible",
+          "evidence_id": "review-01",
+          "basis": "customer-allegation"
+        },
+        {
+          "category": "resolution",
+          "quote": "the seller refunded me immediately.",
+          "evidence_id": "review-01",
+          "basis": "customer-account"
+        }
+      ]
+    },
+    {
+      "review_id": "90a416177341e6d3aa8242af",
+      "source_id": "r5",
+      "evidence_id": "review-01",
+      "box": [
+        183,
+        691,
+        918,
+        30
+      ],
+      "body": "I never had any problems getting a refund.",
+      "kind": "merchant-hosted",
+      "origin": "browser-text",
+      "sample": "general",
+      "posted": "2025-04-05",
+      "date_label": "2025-04-05",
+      "rating": 5,
+      "response": null,
+      "status": "included",
+      "duplicate_of": null,
+      "resolution": "not-applicable",
+      "method": "rules",
+      "findings": [
+        {
+          "category": "positive",
+          "quote": "I never had any problems getting a refund.",
+          "evidence_id": "review-01",
+          "basis": "customer-account"
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "raw": 5,
+    "unique": 5,
+    "excluded_duplicates": 0,
+    "uncertain_duplicates": 0,
+    "out_of_scope": 0,
+    "ratings": {
+      "1": 1,
+      "5": 2,
+      "2": 1,
+      "3": 1
+    },
+    "date_range": [
+      "2025-04-01",
+      "2025-04-05"
+    ],
+    "supporting_reviews": {
+      "missing-refund": [
+        "caf940ae3347b551779ff050",
+        "679b009437300957f024b8fa"
+      ],
+      "non-delivery": [
+        "caf940ae3347b551779ff050"
+      ],
+      "resolution": [
+        "5034eb6a411b3caa6dde840e",
+        "663946975cc9c60ea5a90ebd"
+      ],
+      "product-quality": [
+        "663946975cc9c60ea5a90ebd"
+      ],
+      "positive": [
+        "90a416177341e6d3aa8242af"
+      ]
+    },
+    "category_counts": {
+      "missing-refund": 2,
+      "non-delivery": 1,
+      "resolution": 2,
+      "product-quality": 1,
+      "positive": 1
+    },
+    "recurring": [
+      "missing-refund"
+    ],
+    "resolution_counts": {
+      "unresolved": 2,
+      "resolved": 1
+    },
+    "mixed": [
+      "663946975cc9c60ea5a90ebd"
+    ],
+    "targeted": 0,
+    "recent": {
+      "status": "insufficient-dated-sample",
+      "as_of": "2026-12-29",
+      "windows": []
+    },
+    "questions": [
+      "Can transaction records corroborate the reported missing refund issues?",
+      "Do support records show a later resolution?"
+    ]
+  },
+  "evidence": {
+    "review-01": {
+      "source_url": "https://larkspur.example/",
+      "final_url": "https://larkspur.example/",
+      "captured_at": "2026-12-29T19:23:03.293417Z",
+      "capture_status": "observed",
+      "excerpt": "Never shipped. Still no refund.",
+      "image": {
+        "original": "review-01",
+        "sha256": "91be17db9a9f48c6bc1d139e093f5cd2fc0184a7c66fcd4270a32ceded27036b"
+      },
+      "platform": "larkspur.example",
+      "origin": "browser",
+      "mime": "image/png",
+      "operator_date": null,
+      "scroll_y": 0
+    }
+  },
+  "gaps": [
+    "No corroborating independent directory sample."
+  ],
+  "limitations": [
+    "Small observed sample. Allegations are unverified. No population rate or trend inferred.",
+    "General counts exclude targeted follow-ups. Merchant-selected quotes may be biased.",
+    "Isolated page rendering omits scripts and remote assets. Missing or blocked pages are unknown.",
+    "Unclassified text can contain missed complaints. Check transcripts against the original image."
+  ],
+  "seconds": 0.497,
+  "requests": 1
+}

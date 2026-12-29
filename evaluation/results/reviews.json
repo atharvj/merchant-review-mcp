@@ -1,0 +1,312 @@
+{
+  "mode": "offline",
+  "summary": {
+    "identity": [
+      33,
+      33
+    ],
+    "discovery": [
+      33,
+      33
+    ],
+    "duplicates": [
+      33,
+      33
+    ],
+    "excluded": [
+      33,
+      33
+    ],
+    "categories": [
+      39,
+      39
+    ],
+    "resolution": [
+      39,
+      39
+    ],
+    "evidence": [
+      39,
+      39
+    ],
+    "supported": [
+      46,
+      46
+    ],
+    "kind": [
+      3,
+      3
+    ],
+    "abstention": [
+      11,
+      11
+    ],
+    "status": [
+      7,
+      7
+    ],
+    "reply": [
+      1,
+      1
+    ],
+    "multiple": [
+      1,
+      1
+    ],
+    "passed": [
+      33,
+      33
+    ],
+    "precision": [
+      39,
+      39
+    ],
+    "recall": [
+      39,
+      39
+    ],
+    "incorrect_acceptances": [
+      0,
+      39
+    ],
+    "unsupported": [
+      0,
+      46
+    ],
+    "seconds": 16.241,
+    "cost_usd": 0
+  },
+  "cases": [
+    {
+      "case": "refund-disputes",
+      "failures": [],
+      "seconds": 0.44,
+      "reviews": 5,
+      "screenshots": 1
+    },
+    {
+      "case": "short",
+      "failures": [],
+      "seconds": 0.421,
+      "reviews": 3,
+      "screenshots": 1
+    },
+    {
+      "case": "alternative",
+      "failures": [],
+      "seconds": 0.426,
+      "reviews": 1,
+      "screenshots": 1
+    },
+    {
+      "case": "no-heading",
+      "failures": [],
+      "seconds": 0.433,
+      "reviews": 1,
+      "screenshots": 1
+    },
+    {
+      "case": "ratings",
+      "failures": [],
+      "seconds": 0.375,
+      "reviews": 0,
+      "screenshots": 0
+    },
+    {
+      "case": "editorial",
+      "failures": [],
+      "seconds": 0.374,
+      "reviews": 0,
+      "screenshots": 0
+    },
+    {
+      "case": "missing",
+      "failures": [],
+      "seconds": 0.405,
+      "reviews": 0,
+      "screenshots": 0
+    },
+    {
+      "case": "blocked",
+      "failures": [],
+      "seconds": 0.318,
+      "reviews": 0,
+      "screenshots": 0
+    },
+    {
+      "case": "challenge",
+      "failures": [],
+      "seconds": 0.362,
+      "reviews": 0,
+      "screenshots": 0
+    },
+    {
+      "case": "wrong-name",
+      "failures": [],
+      "seconds": 0.356,
+      "reviews": 0,
+      "screenshots": 0
+    },
+    {
+      "case": "wrong-city",
+      "failures": [],
+      "seconds": 0.363,
+      "reviews": 0,
+      "screenshots": 0
+    },
+    {
+      "case": "conflicting-location",
+      "failures": [],
+      "seconds": 0.369,
+      "reviews": 0,
+      "screenshots": 0
+    },
+    {
+      "case": "scope",
+      "failures": [],
+      "seconds": 0.431,
+      "reviews": 1,
+      "screenshots": 1
+    },
+    {
+      "case": "mixed-sections",
+      "failures": [],
+      "seconds": 0.442,
+      "reviews": 1,
+      "screenshots": 1
+    },
+    {
+      "case": "resolved",
+      "failures": [],
+      "seconds": 0.416,
+      "reviews": 2,
+      "screenshots": 1
+    },
+    {
+      "case": "response",
+      "failures": [],
+      "seconds": 0.44,
+      "reviews": 1,
+      "screenshots": 1
+    },
+    {
+      "case": "charges",
+      "failures": [],
+      "seconds": 0.439,
+      "reviews": 2,
+      "screenshots": 1
+    },
+    {
+      "case": "delivery",
+      "failures": [],
+      "seconds": 0.473,
+      "reviews": 2,
+      "screenshots": 1
+    },
+    {
+      "case": "delay",
+      "failures": [],
+      "seconds": 0.436,
+      "reviews": 2,
+      "screenshots": 1
+    },
+    {
+      "case": "negation",
+      "failures": [],
+      "seconds": 0.43,
+      "reviews": 3,
+      "screenshots": 1
+    },
+    {
+      "case": "injection",
+      "failures": [],
+      "seconds": 0.424,
+      "reviews": 1,
+      "screenshots": 1
+    },
+    {
+      "case": "truncated",
+      "failures": [],
+      "seconds": 0.402,
+      "reviews": 0,
+      "screenshots": 0
+    },
+    {
+      "case": "overlap",
+      "failures": [],
+      "seconds": 0.509,
+      "reviews": 4,
+      "screenshots": 2
+    },
+    {
+      "case": "duplicates",
+      "failures": [],
+      "seconds": 0.435,
+      "reviews": 2,
+      "screenshots": 1
+    },
+    {
+      "case": "syndicated",
+      "failures": [],
+      "seconds": 0.558,
+      "reviews": 1,
+      "screenshots": 2
+    },
+    {
+      "case": "similar",
+      "failures": [],
+      "seconds": 0.546,
+      "reviews": 1,
+      "screenshots": 2
+    },
+    {
+      "case": "fallback",
+      "failures": [],
+      "seconds": 0.479,
+      "reviews": 1,
+      "screenshots": 1
+    },
+    {
+      "case": "marketplace",
+      "failures": [],
+      "seconds": 0.419,
+      "reviews": 1,
+      "screenshots": 1
+    },
+    {
+      "case": "identity-uncertain",
+      "failures": [],
+      "seconds": 0.355,
+      "reviews": 0,
+      "screenshots": 0
+    },
+    {
+      "case": "same-words",
+      "failures": [],
+      "seconds": 0.429,
+      "reviews": 2,
+      "screenshots": 1
+    },
+    {
+      "case": "clear-image",
+      "failures": [],
+      "seconds": 0.524,
+      "reviews": 1,
+      "screenshots": 1
+    },
+    {
+      "case": "approved-image",
+      "failures": [],
+      "seconds": 2.107,
+      "reviews": 1,
+      "screenshots": 1
+    },
+    {
+      "case": "unreadable-image",
+      "failures": [],
+      "seconds": 0.905,
+      "reviews": 0,
+      "screenshots": 1
+    }
+  ]
+}

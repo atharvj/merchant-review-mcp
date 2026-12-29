@@ -1,25 +1,27 @@
-# Offline browser evaluation
+# Offline evaluation
 
-Run on macOS with Python 3.12.2 and Playwright 1.64.1 Chromium at [32366f7](https://github.com/atharvj/merchant-review-mcp/commit/32366f79ccdb42b1b3493024cadbbac9faf5422d). These are labeled synthetic cases. They measure the implementation on the included examples only.
+[Implementation](https://github.com/atharvj/merchant-review-mcp/commit/b53f1d2f953b9272bcec956af43b6eab2db67e26) tested on macOS with Python 3.12.2, Playwright 1.64.1 Chromium, Tesseract 5.5.1 and Apple Vision. All scenarios use synthetic data. The scores apply only to the included examples.
 
-| Suite | Passed | Measured checks | Time |
+| Suite | Passed | Checks | Time |
 | --- | ---: | --- | ---: |
-| Regression | 112/112 | Unit and integration tests | 49.49 s |
-| [Website](website.json) | 41/41 | 233/233 expected topics, 13/13 selected fields, 718/718 evidence references | 48.60 s |
-| [Pricing](pricing.json) | 29/29 | 28/28 products found, 128/128 visible prices extracted and linked to evidence | 27.69 s |
+| Regression | 121/121 | Unit and integration tests | 49.02 s |
+| [Website](website.json) | 41/41 | 233/233 topics, 13/13 fields, 718/718 evidence references | 44.07 s |
+| [Pricing](pricing.json) | 29/29 | 28/28 products, 128/128 visible prices with evidence | 22.53 s |
+| [Reviews](reviews.json) | 33/33 | 39/39 category sets, 39/39 resolution decisions, 39/39 evidence checks | 16.24 s |
 
-Website comparison detected all 15 expected conflicts and flagged none of the other 26 cases. Evidence checks verify references, excerpts and PNG checksums. They do not grade visual quality.
+**Website** found 15/15 expected conflicts and flagged none of the other 26 cases.
 
-Pricing precision and recall were each 32/32 on accepted matches. All 35 variant and identity mismatches stayed out of the comparison. Both duplicate sellers were excluded. All 12 numeric comparisons and 17 abstentions matched [the labels](../../pricing/labels.json). The service case has no product. The 53 simulated search queries made zero provider calls and cost $0.
+**Pricing** matched 32/32 eligible offers with no false matches, excluded 35/35 variant and identity mismatches and both duplicate sellers. All 12 comparisons and 17 abstentions matched the [labels](../../pricing/labels.json). The 53 search queries were simulated.
 
-After [setup](../../README.md#run-locally), run from the repository root. No server or account is needed.
+**Reviews** ran 30 browser scenarios and three approved-image scenarios against [separate labels](../../reviews/labels.json). Discovery, identity and duplicate counts matched in all 33, including 11 cases with no eligible sample. Exact text precision and recall were both 39/39. There were no false acceptances and 0/46 unsupported citations. Evidence checks test references, boxes and checksums. They cannot establish visual quality, the truth of a complaint or accuracy on unseen websites.
+
+After [setup](../../README.md#run-locally), run from the repository root. The [image cases](../../reviews/README.md#permitted-sources) need local OCR. An uncertain pronoun in one image needed Vision on this Mac. Other OCR installations can give different results.
 
 ```sh
-.venv/bin/python -m unittest discover
+MCP_TEST_URL=in-process .venv/bin/python -m unittest discover
 .venv/bin/python -m website.evaluate
 .venv/bin/python -m pricing.evaluate
+.venv/bin/python -m reviews.evaluate
 ```
 
-The four regression cases cover negated stock, conflicting pack sizes, installment amounts and newsletter offers. Each runs the same browser path as the original speaker example.
-
-Fresh JSON goes to `evaluation/runs/`. Compare counts and failures, allowing for timing differences.
+Results go to `evaluation/runs/`. Timing varies. The suites require no separate server, paid service or language model calls and cost $0 in provider fees.
