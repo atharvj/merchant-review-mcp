@@ -1,0 +1,17 @@
+{
+ "consistent":["completed",["resolutions"],"0.00",2,"same-seller"],
+ "refunds":["completed",["terms","refunds","price-0"],"-36.00",3,"same-seller"],
+ "processor":["completed",["resolutions"],"0.00",2,"hosted-payment"],
+ "refurbished":["partial",["condition-0","resolutions"],null,2,"same-seller"],
+ "subscription":["partial",["billing"],null,2,"unresolved"],
+ "service":["partial",[],null,2,"unresolved"],
+ "blocked":["partial",[],"0.00",0,"same-seller"],
+ "outage":["partial",["resolutions"],null,2,"same-seller"],
+ "location":["partial",[],"0.00",0,"same-seller"],
+ "resolved":["completed",["resolutions"],"0.00",2,"same-seller"],
+ "insufficient":["partial",[],null,0,"unresolved"],
+ "injection":["completed",[],"0.00",1,"same-seller"],
+ "seller":["partial",["seller"],"0.00",1,"different-seller"],
+ "delivery":["completed",["delivery"],"0.00",2,"same-seller"],
+ "product":["completed",["product-0"],"0.00",1,"same-seller"]
+}
