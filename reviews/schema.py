@@ -82,6 +82,17 @@ class Finding(Model):
     basis: Literal["customer-allegation", "customer-account", "interpretation"]
 
 
+class Incident(Model):
+    category: ID
+    subject: Literal["seller", "delivery", "product", "billing", "refund"]
+    quote: Text
+    evidence_id: ID
+    transaction: str | None = None
+    status: Literal["resolved", "unresolved", "unknown"]
+    remedy: Text | None = None
+    support: Literal["rules", "model", "both"] = "rules"
+
+
 class Review(Model):
     review_id: str
     source_id: str | None = None
@@ -97,14 +108,24 @@ class Review(Model):
     response: str | None = None
     status: Literal["included", "duplicate", "possible-duplicate", "out-of-scope"] = "included"
     duplicate_of: str | None = None
-    resolution: Literal["resolved", "unresolved", "unknown", "not-applicable"] = "not-applicable"
+    resolution: Literal["resolved", "unresolved", "unknown", "mixed", "not-applicable"] = "not-applicable"
     method: str = "not-analyzed"
     findings: list[Finding] = []
+    incidents: list[Incident] = []
+    disagreements: list[str] = []
 
     @model_validator(mode="after")
     def grounded(self):
         if any(f.evidence_id != self.evidence_id or f.quote not in self.body for f in self.findings):
             raise ValueError("Unsupported review finding")
+        for incident in self.incidents:
+            if (
+                incident.evidence_id != self.evidence_id
+                or incident.quote not in self.body
+                or (incident.remedy and incident.remedy not in self.body)
+                or not any(incident.category == f.category for f in self.findings)
+            ):
+                raise ValueError("Unsupported incident")
         if self.status != "included" and self.findings:
             raise ValueError("Excluded review was analyzed")
         return self
@@ -121,6 +142,7 @@ class Summary(Model):
     supporting_reviews: dict[str, list[str]]
     category_counts: dict[str, int]
     recurring: list[str]
+    incident_counts: dict[str, int] = {}
     resolution_counts: dict[str, int]
     mixed: list[str]
     targeted: int

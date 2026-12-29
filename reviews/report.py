@@ -125,7 +125,9 @@ def aggregate(records, evidence, today=None):
         )
     if any(r.status == "possible-duplicate" for r in records):
         questions.append("Are the similar accounts separate transactions?")
-    if any(r.resolution in ("unknown", "unresolved") for r in complaints):
+    if any(r.disagreements for r in rows):
+        questions.append("Which disputed interpretations does the original review support?")
+    if any(r.resolution in ("unknown", "unresolved", "mixed") for r in complaints):
         questions.append("Do support records show a later resolution?")
     stats = Counter(r.status for r in records)
     summary = Summary(
@@ -139,6 +141,7 @@ def aggregate(records, evidence, today=None):
         supporting_reviews=dict(support),
         category_counts=counts,
         recurring=repeated,
+        incident_counts=dict(Counter(i.status for r in rows for i in r.incidents)),
         resolution_counts=dict(Counter(r.resolution for r in complaints)),
         mixed=[r.review_id for r in complaints if categories(r) & GOOD],
         targeted=len(included) - len(rows),

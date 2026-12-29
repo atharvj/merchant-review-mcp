@@ -8,8 +8,10 @@ import re
 import subprocess
 import sys
 from datetime import datetime, timezone
-from io import StringIO
+from io import BytesIO, StringIO
 from pathlib import Path
+
+from PIL import Image
 
 from capture.review_ingestion import load_approved_image
 from review_api.contract import ImageRef
@@ -21,7 +23,7 @@ from .schema import Proof, Review
 LINE = re.compile(r"(?:Customer review|Review):\s+(.{4,480}[.!?])", re.I)
 
 
-def tesseract(data):
+def lines_of(data, mode="6"):
     # A standalone vertical bar often replaces a pronoun. Reject low-confidence alternatives.
     proc = subprocess.run(
         [
@@ -31,9 +33,7 @@ def tesseract(data):
             "-l",
             "eng",
             "--psm",
-            "6",
-            "-c",
-            "tessedit_char_blacklist=|",
+            mode,
             "tsv",
         ],
         input=data,
@@ -45,11 +45,65 @@ def tesseract(data):
     for word in csv.DictReader(StringIO(proc.stdout.decode()), delimiter="\t", quoting=csv.QUOTE_NONE):
         if word["level"] == "5" and word["text"]:
             lines.setdefault((word["block_num"], word["par_num"], word["line_num"]), []).append(word)
-    for words in lines.values():
+    return list(lines.values())
+
+
+def reread(data, words):
+    # Isolate the body using OCR coordinates. Wider glyphs give Tesseract
+    # another view without editing or supplying any characters.
+    first = words[0]
+    left, top, height = (int(first[k]) for k in ("left", "top", "height"))
+    if height < 12 or abs(height - int(words[-1]["height"])) > height * 0.3:
+        return
+    right = max(int(w["left"]) + int(w["width"]) for w in words)
+    bottom = max(int(w["top"]) + int(w["height"]) for w in words)
+    img = Image.open(BytesIO(data)).convert("L")
+    crop = img.crop(
+        (
+            max(0, left - height // 3),
+            max(0, top - round(height * 0.43)),
+            min(img.width, right + round(height * 0.86)),
+            min(img.height, bottom + round(height * 0.14)),
+        )
+    )
+    votes = {}
+    for scale in (1.8, 2, 1.5, 1.25):
+        stream = BytesIO()
+        crop.resize((round(crop.width * scale), crop.height), Image.Resampling.LANCZOS).save(stream, "PNG")
+        lines = lines_of(stream.getvalue(), "7")
+        if len(lines) != 1 or len(lines[0]) != len(words):
+            continue
+        result = lines[0]
+        if min(float(w["conf"]) for w in result) < 75 or any(
+            a["text"] != b["text"] for a, b in zip(words[1:], result[1:])
+        ):
+            continue
+        token = result[0]["text"]
+        if token.isalpha() and len(token) == 1:
+            votes[token] = votes.get(token, 0) + 1
+            if votes[token] >= 2:
+                return result[0]
+
+
+def tesseract(data):
+    retries = 1
+    for words in lines_of(data):
+        if (
+            retries
+            and len(words) > 3
+            and words[0]["text"].lower() == "review:"
+            and words[1]["text"] in ("I", "|", "l")
+            and (words[1]["text"] == "|" or float(words[1]["conf"]) < 75)
+        ):
+            retries -= 1
+            token = reread(data, words[1:])
+            if not token:
+                continue
+            words[1].update(text=token["text"], conf=token["conf"])
         text = " ".join(w["text"] for w in words)
         # Require a clear boundary on both ends. Never guess who wrote an unlabeled paragraph.
         m = LINE.fullmatch(text)
-        if not m or min(float(w["conf"]) for w in words) < 75 or m[1].endswith("..."):
+        if not m or "|" in text or min(float(w["conf"]) for w in words) < 75 or m[1].endswith("..."):
             continue
         left = min(int(w["left"]) for w in words)
         top = min(int(w["top"]) for w in words)
