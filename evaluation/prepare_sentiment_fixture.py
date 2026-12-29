@@ -9,7 +9,7 @@ from pathlib import Path
 from urllib.request import urlopen
 from zipfile import ZipFile
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data" / "uci_sentiment"
 OUTPUT = ROOT / "evaluation"
 FIXTURES = ROOT / "fixtures" / "uci_reviews"
@@ -141,7 +141,7 @@ def prepare():
         "predictions": [{"review_id": r["review_id"], "sentiment": None,
                          "confidence": None, "evidence": ""} for r in sample["reviews"]],
     })
-    from sentiment_evaluation import PredictionRun
+    from evaluation.sentiment_evaluation import PredictionRun
     write_json(OUTPUT / "predictions.schema.json", PredictionRun.model_json_schema())
     for page in range(1, PAGE_COUNT + 1):
         (FIXTURES / f"{page}.html").write_text(render_page(sample, page), encoding="utf-8")

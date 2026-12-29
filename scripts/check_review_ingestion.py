@@ -12,8 +12,8 @@ from mcp import Client
 from mcp.types import ImageContent
 from PIL import Image
 
-from merchant_capture import SCREENSHOT_DIR
-from review_ingestion import IDENTIFIER, MAX_IMAGE_BYTES
+from capture.merchant_capture import SCREENSHOT_DIR
+from capture.review_ingestion import IDENTIFIER, MAX_IMAGE_BYTES
 from server import mcp
 
 

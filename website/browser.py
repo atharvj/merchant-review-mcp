@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from hashlib import sha256
 from urllib.parse import urlsplit
 
-from merchant_capture import inspect_page
+from capture.merchant_capture import inspect_page
 from review_api.contract import Evidence, ImageRef
 
 from .navigation import public_url

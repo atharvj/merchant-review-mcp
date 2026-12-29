@@ -16,7 +16,7 @@ from mcp.server.mcpserver import Image as MCPImage
 from mcp.types import CallToolResult, TextContent
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
-APPROVED_DIR = Path(__file__).resolve().parent / "approved_review_images"
+APPROVED_DIR = Path(__file__).resolve().parents[1] / "approved_review_images"
 IDENTIFIER = re.compile(r"[a-z0-9][a-z0-9_-]{0,63}", re.ASCII)
 MAX_METADATA_BYTES = 16 * 1024
 MAX_IMAGE_BYTES = 2 * 1024 * 1024

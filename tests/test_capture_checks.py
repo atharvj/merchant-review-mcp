@@ -8,7 +8,7 @@ from unittest.mock import AsyncMock, patch
 
 from playwright.async_api import BrowserContext, Page, Route, TimeoutError as BrowserTimeout
 
-from merchant_capture import capture_page
+from capture.merchant_capture import capture_page
 
 
 class CaptureChecks(unittest.IsolatedAsyncioTestCase):

@@ -12,8 +12,8 @@ from mcp import Client
 from mcp.types import ImageContent, TextContent
 from PIL import Image, ImageChops, ImageDraw
 
-from capture_output import MAX_PNG_BYTES, MAX_PREVIEW_HEIGHT, MAX_PREVIEW_WIDTH
-from merchant_capture import SCREENSHOT_DIR, CaptureResult
+from capture.capture_output import MAX_PNG_BYTES, MAX_PREVIEW_HEIGHT, MAX_PREVIEW_WIDTH
+from capture.merchant_capture import SCREENSHOT_DIR, CaptureResult
 from server import mcp
 
 
@@ -122,7 +122,7 @@ class CaptureImageTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("FileNotFoundError", response.meta["image_output"]["error"])
 
     async def test_oversize_preview_is_reported_without_unreadable_downscaling(self):
-        with patch("capture_output.MAX_PNG_BYTES", 16):
+        with patch("capture.capture_output.MAX_PNG_BYTES", 16):
             response = await self.call(True)
         self.assertFalse(response.meta["image_output"]["included"])
         self.assertIn("attachment limit", response.meta["image_output"]["error"])

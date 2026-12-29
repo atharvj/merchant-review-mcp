@@ -7,7 +7,7 @@ from unittest.mock import AsyncMock, patch
 
 from playwright.async_api import Route
 
-from merchant_capture import AUTHORIZED_NGROK_FIXTURE_URL, PROJECT_DIR, capture_page, fixture_request_headers
+from capture.merchant_capture import AUTHORIZED_NGROK_FIXTURE_URL, PROJECT_DIR, capture_page, fixture_request_headers
 
 
 class NgrokFixtureTests(unittest.IsolatedAsyncioTestCase):

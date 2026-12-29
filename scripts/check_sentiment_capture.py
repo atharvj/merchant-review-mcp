@@ -10,7 +10,7 @@ from mcp import Client
 from mcp.types import ImageContent
 from PIL import Image, ImageChops
 
-from prepare_sentiment_fixture import ROOT
+from evaluation.prepare_sentiment_fixture import ROOT
 
 FIXTURE_BASE = "https://stooge-slinging-divisible.ngrok-free.dev/demo/uci-reviews"
 

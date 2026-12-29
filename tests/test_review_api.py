@@ -20,7 +20,7 @@ from review_api.export import artifacts
 from review_api.samples import CASES
 from review_api.service import ReviewService
 
-ROOT = Path(__file__).parent / "examples" / "reviews"
+ROOT = Path(__file__).resolve().parents[1] / "examples" / "reviews"
 
 
 def read(name):

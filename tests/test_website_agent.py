@@ -31,7 +31,7 @@ class ExtractionTests(unittest.TestCase):
         self.assertNotEqual(topic("Order history", "/help"), "checkout")
 
     def test_saved_report_matches_every_original(self):
-        root = Path(__file__).resolve().parent / "examples" / "website"
+        root = Path(__file__).resolve().parents[1] / "examples" / "website"
         report = WebsiteReport.model_validate_json((root / "report.json").read_text())
         self.assertEqual(report.request.mode, "replay")
         for key, evidence in report.evidence.items():

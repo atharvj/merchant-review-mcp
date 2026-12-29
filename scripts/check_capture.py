@@ -1,4 +1,4 @@
-"""Real browser/MCP test: python test_capture.py [--headless] [--include-image]."""
+"""Real browser/MCP test: python -m scripts.check_capture [--headless] [--include-image]."""
 
 import argparse
 import asyncio
@@ -12,8 +12,8 @@ from pathlib import Path
 from mcp import Client
 from mcp.types import ImageContent
 
-from capture_output import MAX_PNG_BYTES, MAX_PREVIEW_HEIGHT, MAX_PREVIEW_WIDTH
-from merchant_capture import SCREENSHOT_DIR
+from capture.capture_output import MAX_PNG_BYTES, MAX_PREVIEW_HEIGHT, MAX_PREVIEW_WIDTH
+from capture.merchant_capture import SCREENSHOT_DIR
 from server import mcp
 
 

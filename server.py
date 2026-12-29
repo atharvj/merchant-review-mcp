@@ -12,9 +12,9 @@ from mcp.types import CallToolResult, ToolAnnotations
 from pydantic import BaseModel, Field
 from starlette.responses import FileResponse, PlainTextResponse
 
-from merchant_capture import CaptureResult, capture_page
-from capture_output import capture_output
-from review_ingestion import LoadedReviewScreenshot, load_approved_image
+from capture.merchant_capture import CaptureResult, capture_page
+from capture.capture_output import capture_output
+from capture.review_ingestion import LoadedReviewScreenshot, load_approved_image
 
 mcp = MCPServer("Merchant Risk Evaluation Demo", version="0.1.0")
 

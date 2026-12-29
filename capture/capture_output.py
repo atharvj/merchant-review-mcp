@@ -7,7 +7,7 @@ from pathlib import Path
 from mcp.server.mcpserver import Image as MCPImage
 from mcp.types import CallToolResult, TextContent
 
-from merchant_capture import SCREENSHOT_DIR, CaptureResult
+from capture.merchant_capture import SCREENSHOT_DIR, CaptureResult
 
 MAX_PREVIEW_WIDTH = 1280
 MAX_PREVIEW_HEIGHT = 1280

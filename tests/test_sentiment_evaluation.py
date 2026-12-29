@@ -17,9 +17,9 @@ from PIL import Image, ImageChops
 from playwright.async_api import Page, Route
 from pydantic import ValidationError
 
-import prepare_sentiment_fixture as prepare
-from merchant_capture import AUTHORIZED_UCI_FIXTURE_URLS, capture_page, fixture_request_headers
-from sentiment_evaluation import PredictionRun, metrics, read_json, score
+from evaluation import prepare_sentiment_fixture as prepare
+from capture.merchant_capture import AUTHORIZED_UCI_FIXTURE_URLS, capture_page, fixture_request_headers
+from evaluation.sentiment_evaluation import PredictionRun, metrics, read_json, score
 from server import mcp
 
 SAMPLE = read_json(prepare.OUTPUT / "sample.json")

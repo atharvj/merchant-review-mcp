@@ -1,18 +1,20 @@
 # Merchant Review MCP
 
-Investigate a merchant’s website and compare advertised prices across sellers. Each specialist returns a structured report with source excerpts, screenshots and gaps in the evidence. Run either from Python, HTTP or an MCP client.
+Check what a store promises, compare its prices with other sellers and keep the evidence behind each finding. A Python server makes these tools available to an AI client through the Model Context Protocol (MCP).
 
-- [Website](website/README.md) follows approved storefront and purchase links, identifies the seller and checks for conflicting policies.
-- [Pricing](pricing/README.md) finds candidate listings, checks product and seller identity, and compares equivalent offers in one currency.
-- [Report API](examples/reviews/README.md) provides three offline examples for client development. The combined report still uses fixtures. Automatic orchestration and expanded customer review analysis are planned.
+## Example
 
-In this [synthetic example](examples/pricing/report.json), the store lists a speaker for $64. Two sellers list it new for $98 and $102. A $39 refurbished unit is excluded, putting the store **36% below the $100 median**. A price difference alone says nothing about fraud.
+A store advertises a speaker for $64. Two sellers offer the same model new for $98 and $102. The $39 listing is refurbished, so it drops out. That puts the store **36% below the $100 median**. A price gap alone doesn't establish fraud.
 
-[Store screenshot](examples/pricing/price-01.png) · [Excluded offer](examples/pricing/price-03.png) · [Evaluation results](evaluation/results/README.md)
+| Store | Excluded offer |
+| --- | --- |
+| ![Synthetic speaker listing for $64](examples/pricing/price-01.png) | ![Synthetic refurbished listing for $39](examples/pricing/price-03.png) |
+
+[Full synthetic report](examples/pricing/report.json) · [Browser evaluation results](evaluation/results/README.md)
 
 ## Run locally
 
-From the repository root, install Python 3.12 dependencies and Chromium. Neither replay needs a key or an internet connection after setup.
+From the repository root, install Python 3.12 dependencies and Chromium. Both demos run offline after setup and save reports and PNGs under `screenshots/`.
 
 ```sh
 python3.12 -m venv .venv
@@ -22,10 +24,22 @@ PLAYWRIGHT_BROWSERS_PATH="$PWD/.playwright-browsers" .venv/bin/python -m playwri
 .venv/bin/python -m pricing --replay h20
 ```
 
-Each command prints the output folder under `screenshots/`. To serve both specialists locally, leave this running and connect an MCP client to `http://127.0.0.1:8010/mcp` over Streamable HTTP. Stop with Control-C.
+## MCP and HTTP
+
+Leave this process running and connect an MCP client to `http://127.0.0.1:8010/mcp` using Streamable HTTP. Stop it with Control-C.
 
 ```sh
 .venv/bin/python -m review_api --fixtures --website --pricing
 ```
 
-Live listing checks require permission and [explicit URL approval](pricing/README.md#live-access). The original screenshot server remains available separately with `MCP_BROWSER_HEADLESS=1 .venv/bin/python server.py` on port 8000. It supports permitted page captures and [approved local images](approved_review_images/README.md). Its demo risk ratings are fictional.
+| MCP tools | Purpose | HTTP |
+| --- | --- | --- |
+| [investigate_website](website/README.md) | Follow approved links and compare seller and return terms | POST /v1/website |
+| [investigate_prices](pricing/README.md) | Find matching offers and explain exclusions | POST /v1/prices |
+| [start_review, get_review](examples/reviews/README.md) | Start and retrieve one of three sample reports | POST /v1/reviews, GET /v1/reviews/{id} |
+| get_review_image | Retrieve a report screenshot | GET /v1/reviews/{id}/evidence/{key} |
+| [capture_merchant_page](capture/README.md) | Capture a permitted page or review section | MCP only |
+| [load_review_screenshot](approved_review_images/README.md) | Load a locally approved image | MCP only |
+| evaluate_merchant_risk | Return a fictional demo rating | MCP only |
+
+The specialists run independently. Combined reports still use fixtures. Live checks require approved sources and can miss content loaded by JavaScript. Reports keep search leads, API quotes and verified page evidence separate.

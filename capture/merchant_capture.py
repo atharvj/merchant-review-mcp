@@ -10,9 +10,9 @@ from uuid import uuid4
 
 from pydantic import BaseModel
 
-from review_capture import ReviewCapture, capture_reviews
+from capture.review_capture import ReviewCapture, capture_reviews
 
-PROJECT_DIR = Path(__file__).resolve().parent
+PROJECT_DIR = Path(__file__).resolve().parents[1]
 SCREENSHOT_DIR = PROJECT_DIR / "screenshots"
 # Owner-authorized synthetic fixture only; never apply this header to merchant sites.
 AUTHORIZED_NGROK_FIXTURE_URL = "https://stooge-slinging-divisible.ngrok-free.dev/demo/reviews"

@@ -13,7 +13,7 @@ from urllib.parse import urljoin, urlsplit
 
 from pydantic import TypeAdapter, ValidationError
 
-from merchant_capture import allowed_url
+from capture.merchant_capture import allowed_url
 from review_api.contract import Model, URL
 
 PUBLIC = "books.toscrape.com"

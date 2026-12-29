@@ -14,10 +14,10 @@ from mcp import Client
 from mcp.types import ImageContent
 from PIL import Image, ImageDraw
 
-import review_ingestion as ingestion
+from capture import review_ingestion as ingestion
 from server import mcp
 
-SYNTHETIC_PNG = Path(__file__).parent / "fixtures" / "ingestion" / "synthetic-reviews.png"
+SYNTHETIC_PNG = Path(__file__).resolve().parents[1] / "fixtures" / "ingestion" / "synthetic-reviews.png"
 
 
 class ReviewIngestionTests(unittest.IsolatedAsyncioTestCase):
@@ -113,7 +113,7 @@ class ReviewIngestionTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_paths_urls_traversal_and_invalid_ids_are_rejected_before_io(self):
         for value in ("../secret", "/etc/passwd", "https://example.com/a.png", "file:///tmp/a", "sample.png", "a/b", "a\\b", "..", "", "A", "a" * 65, "a%2fb", "a\nb"):
-            with self.subTest(identifier=value), patch("review_ingestion.os.open") as opener:
+            with self.subTest(identifier=value), patch("capture.review_ingestion.os.open") as opener:
                 response = ingestion.load_approved_image(self.metadata["merchant_name"], value)
                 self.assert_rejected(response, "invalid_identifier")
                 opener.assert_not_called()

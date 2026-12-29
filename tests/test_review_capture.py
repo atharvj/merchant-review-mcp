@@ -14,7 +14,7 @@ from mcp.types import ImageContent
 from PIL import Image, ImageChops
 from playwright.async_api import BrowserContext, Page, TimeoutError as BrowserTimeout
 
-from merchant_capture import PROJECT_DIR
+from capture.merchant_capture import PROJECT_DIR
 from server import mcp
 
 HTML = (PROJECT_DIR / "fixtures" / "reviews.html").read_text()
@@ -145,7 +145,7 @@ class ReviewCaptureTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(observations)
 
     async def test_blocker_after_scrolling_stops_further_review_images(self):
-        with patch("merchant_capture.inspect_page", AsyncMock(side_effect=(
+        with patch("capture.merchant_capture.inspect_page", AsyncMock(side_effect=(
             ("useful_content", None), ("useful_content", None),
             ("captcha", "A challenge appeared while scrolling; no bypass attempted."),
         ))):

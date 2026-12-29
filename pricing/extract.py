@@ -6,7 +6,7 @@ from datetime import date, datetime, timezone
 from decimal import Decimal, InvalidOperation
 from hashlib import sha256
 
-from merchant_capture import inspect_page
+from capture.merchant_capture import inspect_page
 from product_identity import Identity, code, normalize, gtin
 from review_api.contract import Evidence, ImageRef
 from website.browser import document, VISIBLE

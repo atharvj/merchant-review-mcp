@@ -15,7 +15,7 @@ import httpx2
 from playwright.async_api import Error as BrowserError, async_playwright
 from pydantic import Field, model_validator
 
-from merchant_capture import PROJECT_DIR
+from capture.merchant_capture import PROJECT_DIR
 from review_api.contract import Evidence, ID, Model, Text, Timestamp, URL
 from website.navigation import Navigator, Visit, public_url
 from website.planner import choose

@@ -9,7 +9,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictStr
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 EVALUATION_DIR = ROOT / "evaluation"
 
 
@@ -77,7 +77,7 @@ def score(run: PredictionRun, directory=EVALUATION_DIR):
     sample = read_json(Path(directory) / "sample.json")
     ground = read_json(Path(directory) / "ground_truth.json")
     # Verify committed inputs against the reproducible source, including labels.
-    from prepare_sentiment_fixture import build_sample, load_rows, verify_source
+    from evaluation.prepare_sentiment_fixture import build_sample, load_rows, verify_source
     verify_source()
     expected_sample, expected_ground = build_sample(load_rows())
     if sample != expected_sample or ground != expected_ground:

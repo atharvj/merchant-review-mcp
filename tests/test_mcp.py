@@ -1,4 +1,4 @@
-"""Run against a running server: .venv/bin/python test_mcp.py"""
+"""Run against a running server: .venv/bin/python -m unittest tests.test_mcp"""
 
 import json
 import os
@@ -6,7 +6,7 @@ import unittest
 
 from mcp import Client
 
-MCP_URL = os.environ.get("MCP_TEST_URL", "http://127.0.0.1:8000/mcp")
+MCP_URL = os.environ.get("MCP_TEST_URL", "in-process")
 
 
 class MerchantRiskMCPTest(unittest.IsolatedAsyncioTestCase):
@@ -28,7 +28,7 @@ class MerchantRiskMCPTest(unittest.IsolatedAsyncioTestCase):
             self.assertIs(capture.input_schema["properties"]["include_image"]["default"], False)
             self.assertEqual(capture.input_schema["properties"]["capture_mode"]["default"], "page")
             self.assertEqual(capture.input_schema["properties"]["max_review_screenshots"]["maximum"], 3)
-            from merchant_capture import CaptureResult
+            from capture.merchant_capture import CaptureResult
             self.assertEqual(capture.output_schema, CaptureResult.model_json_schema())
             self.assertFalse(capture.annotations.read_only_hint)
             self.assertTrue(capture.annotations.open_world_hint)
