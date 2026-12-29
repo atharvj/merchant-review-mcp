@@ -98,7 +98,7 @@ class Sources:
             await page.route("**/*", serve)
             await page.goto(url, timeout=5000)
             visible = await page.locator("body").inner_text(timeout=2000)
-            if not all(part in visible for part in excerpt):
+            if not all(part in visible for part in excerpt) or len(visible) > 3000:
                 return None
             png = await page.screenshot(type="png", timeout=4000)
             if len(png) > 2_000_000:
@@ -156,6 +156,6 @@ class Sources:
                 url=None, source="api", origin="cheapshark", seller=names[row["storeID"]],
                 deal_link="https://www.cheapshark.com/redirect?dealID=" + deal,
                 product=Identity(name=row["title"], kind="PC game", model="Steam App " + app),
-                price=row["salePrice"], currency="USD", evidence_id=key if row == own else None,
+                price=row["salePrice"], currency="USD", evidence_id=key,
             ))
         return next(x for x in quotes if x.seller == names["1"]), [x for x in quotes if x.seller != names["1"]]

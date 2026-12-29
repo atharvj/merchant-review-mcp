@@ -1,5 +1,9 @@
 {
   "h20": {"base": 64, "prices": [98,39,102], "labels": ["accept","different-condition","accept"], "median":100, "percent":-36},
+  "outdoor": {"base":64,"prices":[25,22,69,71],"labels":["different-size","different-brand","accept","accept"],"median":70,"percent":-8.57},
+  "audio": {"base":64,"prices":[20,24,13,48,11],"labels":["different-variant","different-pack","conditional","missing-bundle","installment"]},
+  "zero": {"base":64,"prices":[0,54],"labels":["missing-positive-price","accept"]},
+  "tablet": {"base":64,"prices":[40,45,53,34,55],"labels":["title-capacity-disagreement","title-model-disagreement","invalid-gtin","different-condition","accept"]},
   "storage": {"base":64, "prices":[50,62,49,71,25], "labels":["different-generation","different-capacity","different-condition","accept","carrier-contract"]},
   "clothing": {"base":64, "prices":[80,60,72.50,63.50,15], "labels":["different-size","different-color","accept","accept","different-region"], "median":68, "percent":-5.88},
   "coffee": {"base":64, "prices":[5,31,48,40], "labels":["different-pack","subscription","missing-bundle","membership"]},

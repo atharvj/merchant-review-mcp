@@ -10,7 +10,8 @@ ITEM = ROOT + "products/h20"
 BASE = dict(name="Blue H20 speaker", brand="Grove", manufacturer="Grove Works", model="H20",
             condition="New", color="Blue", pack="1", region="US", sku="LS-876", currency="USD")
 CASES = ("h20", "storage", "clothing", "coffee", "bicycle", "service", "no-results", "outage",
-         "missing-id", "metadata-conflict", "single", "above", "equal", "camera", "conditional")
+         "missing-id", "metadata-conflict", "single", "above", "equal", "camera", "conditional",
+         "outdoor", "audio", "zero", "tablet")
 
 
 def html(body):
@@ -53,6 +54,24 @@ def catalog(case):
     if case == "h20":
         rows = [("Reed", "98", {"shipping": "4"}), ("Elm", "39", {"condition": "Refurbished"}),
                 ("Birch", "102", {"shipping": "0"})]
+    elif case == "outdoor":
+        attrs.update(name="Grove Alpine rain shell", model="", size="L", color="Green")
+        rows = [("Fog", "25", {"size": "M"}), ("Stone", "22", {"brand": "Other"}),
+                ("Cloud", "69", {"sku": "DIFFERENT"}), ("Park", "71", {"sku": "X20"})]
+    elif case == "audio":
+        attrs.update(name="Stone studio monitors", variant="Balanced", generation="2")
+        rows = [("Wrong", "20", {"variant": "Unbalanced"}), ("Single", "24", {"pack": "2"}),
+                ("Bargain", "13", {"promo": "First order only"}), ("Set", "48", {"name": "Stone bundle"}),
+                ("Lease", "11", {"promo": "Monthly payments required"})]
+    elif case == "zero":
+        rows = [("Broken", "0", {}), ("One", "54", {})]
+    elif case == "tablet":
+        attrs.update(name="Pilot tablet", model="T3", capacity="64 GB", gtin="4006381333931")
+        rows = [("Pad", "40", {"name": "Pilot tablet 128 GB"}),
+                ("Counter", "45", {"name": "Pilot tablet Model T4"}),
+                ("Stock", "53", {"gtin": "4006381333930"}),
+                ("Renew", "34", {"condition": "Refurbished"}),
+                ("Badge", "55", {"name": "Pilot tablet 64GB"})]
     elif case == "storage":
         attrs.update(name="Slate phone", model="P6", capacity="256 GB", generation="6")
         rows = [("Old", "50", {"generation": "5"}), ("Small", "62", {"capacity": "128 GB"}),

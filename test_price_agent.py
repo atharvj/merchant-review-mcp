@@ -8,7 +8,7 @@ from unittest.mock import AsyncMock, patch
 
 from pydantic import ValidationError
 
-from pricing.agent import PriceRequest, PriceReport, investigate, synthetic
+from pricing.agent import PriceRequest, PriceReport, investigate, provider_issue, synthetic
 from pricing.compare import Listing
 from pricing.extract import parse
 from pricing.fixtures import ITEM, ROOT, catalog
@@ -35,6 +35,14 @@ class Extraction(unittest.TestCase):
         for change in ({"mode": "automatic"}, {"product_urls": [ITEM]}, {"merchant_name": "Other"}):
             with self.assertRaises(ValidationError):
                 PriceRequest.model_validate(synthetic("h20").model_dump() | change)
+
+    def test_numbered_model_from_title(self):
+        data = dict(title="Pilot tablet Model T4.2", text="In stock", price="USD 40", json=[])
+        self.assertEqual(parse(data, ITEM, "test").product.model, "T4.2")
+
+    def test_provider_error_redaction(self):
+        self.assertEqual(provider_issue(LookupError("provider-http-429")), "provider-http-429")
+        self.assertEqual(provider_issue(LookupError("provider-http-403 sensitive")), "provider-unavailable")
 
     def test_filter_information_pages(self):
         self.assertFalse(product_link(ROOT+"spec.pdf", "Buy"))
@@ -64,6 +72,11 @@ class BrowserTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(report.products[0].metrics.deviation_percent, Decimal("-36"))
                 self.assertEqual(len(images), 4)
                 self.assertEqual(report.products[0].browser_verified_candidates, 3)
+                for field, value in (("merchant", "price"), ("metrics", "median")):
+                    altered = report.model_dump()
+                    altered["products"][0][field][value] = Decimal("11")
+                    with self.assertRaises(ValidationError):
+                        PriceReport.model_validate(altered)
                 broken = report.model_dump()
                 broken["products"][0]["merchant"]["evidence_id"] = "missing"
                 with self.assertRaises(ValidationError):

@@ -56,7 +56,8 @@ async def main():
             stats["expected_positive"] += truth
             stats["predicted_positive"] += accepted
             stats["true_positive"] += truth and accepted
-            if reason == "accessory" or reason.startswith(("different-", "missing-")):
+            if reason in ("accessory", "missing-bundle", "title-capacity-disagreement",
+                          "title-model-disagreement") or reason.startswith("different-"):
                 record("wrong_variant_accepted", accepted, negative=True)
             if reason == "duplicate-seller":
                 record("duplicate", candidate is not None and candidate.reason == reason)
@@ -76,6 +77,7 @@ async def main():
             failures.append("coverage")
         if label.get("failure") and not any("provider unavailable" in gap for gap in report.gaps):
             failures.append("failure")
+        stats["calls"] += len(report.provider_calls)
         record("offline", not report.provider_calls and len(report.searches) <= 2)
         rows.append(dict(case=name, failures=failures, seconds=round(perf_counter()-start, 3),
                          queries=len(report.searches), accepted=metrics.sellers))
@@ -86,7 +88,8 @@ async def main():
                    recall=[stats["true_positive"], stats["expected_positive"]],
                    passed=[sum(not r["failures"] for r in rows), len(rows)],
                    seconds=round(sum(r["seconds"] for r in rows), 3),
-                   replay_queries=sum(r["queries"] for r in rows), external_calls=0, cost_usd_per_replay=0)
+                   replay_queries=sum(r["queries"] for r in rows), external_calls=stats["calls"],
+                   cost_usd_per_replay=None if stats["calls"] else 0)
     print(summary)
     folder = Path("evaluation/runs")
     folder.mkdir(exist_ok=True, parents=True)

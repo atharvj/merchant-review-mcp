@@ -12,7 +12,8 @@ def normalize(value):
 
 
 def code(value):
-    return re.sub(r"[-_\s]", "", normalize(value))
+    # Preserve significant punctuation and decimal points (size 1.5 vs 15).
+    return re.sub(r"\s+", "", unicodedata.normalize("NFKC", str(value)).casefold())
 
 
 def gtin(value):

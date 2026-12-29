@@ -21,6 +21,10 @@ class PriceRules(unittest.TestCase):
         self.assertEqual(match(Identity(sku="123"), Identity(sku="123")).status, "uncertain")
         self.assertEqual(match(a, a.model_copy(update={"sku": "other"})).status, "accepted")
 
+    def test_distinct_sizes_are_not_collapsed(self):
+        a = Identity(brand="Demo", model="R2", size="1.5")
+        self.assertEqual(match(a, a.model_copy(update={"size": "15"})).reason, "different-size")
+
     def test_decimal_deltas_and_coverage(self):
         a = listing("Base", "64.01", shipping=D("5"))
         b, c = listing("First", "98", shipping=D("0")), listing("Second", "102")

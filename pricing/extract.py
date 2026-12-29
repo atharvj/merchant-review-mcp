@@ -20,7 +20,8 @@ PROMOS = {
     "carrier-contract": r"carrier contract|with activation|service plan|with contract",
     "trade-in": r"trade[- ]?in",
     "installment": r"installments?|per month|/\s*mo\b|monthly payments?",
-    "conditional": r"with (?:code|coupon|rebate)|after rebate|minimum purchase|when you buy|starting at",
+    "conditional": r"with (?:code|coupon|rebate)|after rebate|minimum purchase|when you buy|starting at|"
+                   r"new customers only|with qualifying purchase|first order only",
     "authenticity-unverified": r"counterfeit|replica|knock[- ]?off|authenticity (?:unknown|unverified)",
 }
 MONEY = re.compile(r"(?:(?P<iso>[A-Z]{3})\s*)?(?P<symbol>[£€$¥])?\s*(?P<number>\d{1,9}(?:\.\d{1,4})?)"
@@ -128,6 +129,7 @@ def parse(data, url, origin):
     for key, pattern in {
         "condition": r"\b(new|used|refurbished|renewed|pre-owned|open box)\b",
         "capacity": r"\b(\d+\s*(?:GB|TB|MB))\b", "generation": r"\b(?:gen(?:eration)?\s*)(\d+)\b",
+        "size": r"\bsize\s*[:#-]?\s*(\d+(?:\.\d+)?|XX?L|[SML])\b",
         "pack": r"\b(\d+)[- ]?pack\b", "color": r"\b(red|blue|silver|black|green|white|pink|gold)\b",
         "kind": r"\b(case for|cover for|compatible with|accessory for|replacement for)\b",
         "bundle": r"\b(bundle|kit|with accessories)\b",
@@ -147,6 +149,13 @@ def parse(data, url, origin):
         elif key != "name":
             attrs[key] = meta[key]
             from_meta.append(key)
+    if "pack" in attrs:
+        attrs["pack"] = re.sub(r"[- ]?pack$", "", attrs["pack"], flags=re.I)
+    explicit = re.search(r"\bmodel(?: number)?\s*[:#]?\s+([a-z0-9_-]+(?:\.[a-z0-9_-]+)*)", title, re.I)
+    if explicit and any(c.isdigit() for c in explicit[1]):
+        if attrs.get("model") and code(explicit[1]) != code(attrs["model"]):
+            issues.append("title-model-disagreement")
+        attrs.setdefault("model", explicit[1])
     seller = attrs.pop("seller", "")
     if re.search(r"out of stock|sold out|unavailable|pre[- ]?order", text, re.I):
         available = False
@@ -215,7 +224,7 @@ async def inspect(context, visit, body, origin, images, evidence):
         item.final_url = visit.final_url
         if data["multiple"]:
             item.issues.append("multiple-visible-prices")
-        if not data["together"] or not item.price:
+        if not data["together"] or item.price is None:
             item.issues.append("insufficient-visible-evidence")
             return item, links
         png = await page.screenshot(type="png", full_page=False)

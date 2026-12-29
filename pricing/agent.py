@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 from decimal import Decimal
 from hashlib import sha256
 import os
+import re
 from time import perf_counter
 from typing import Literal, Self
 from urllib.parse import urlsplit
@@ -20,7 +21,7 @@ from website.navigation import Navigator, Visit, public_url
 from website.planner import choose
 
 from .compare import Comparison, Listing, compare
-from .extract import inspect
+from .extract import amount, inspect
 from .fixtures import CASES, ROOT, catalog
 from .providers import CATALOGS, Replay, Search, Sources
 
@@ -89,12 +90,31 @@ class PriceReport(Model):
                     if (not source or source.final_url != item.final_url or source.source_url != item.url
                             or not source.excerpt.startswith(item.product.name + " — ")):
                         raise ValueError("Listing evidence mismatch")
+                    price, unit = amount(source.excerpt.removeprefix(item.product.name + " — "))
+                    if price is None or price != item.price or (unit and unit != item.currency):
+                        raise ValueError("Listing amount does not match evidence")
+            if row != compare(row.merchant, [c.listing for c in row.candidates], self.request.threshold_percent):
+                raise ValueError("Inconsistent price comparison")
             if any(o.evidence_id not in self.evidence for o in row.pricing.offers):
                 raise ValueError("Invalid offer reference")
         return self
 
 
 ERRORS = (LookupError, ValueError, TypeError, httpx2.HTTPError, BrowserError)
+
+
+def provider_issue(exc):
+    # Do not expose provider error bodies, HTTP requests or credentials.
+    if isinstance(exc, LookupError) and exc.args and re.fullmatch(
+        r"provider-http-\d{3}|merchant-quote-unavailable|search-budget|invalid-provider-response",
+        str(exc.args[0]),
+    ):
+        return exc.args[0]
+    if isinstance(exc, httpx2.TimeoutException):
+        return "provider-timeout"
+    if isinstance(exc, httpx2.HTTPError):
+        return "provider-connection"
+    return "provider-unavailable"
 
 
 class Investigator:
@@ -104,6 +124,7 @@ class Investigator:
         self.visits, self.gaps, self.searches, self.products = [], [], [], []
         self.sources = Sources(context, self.evidence, self.images)
         self.reasoning = "deterministic"
+        self.search_stopped = False
         pages = None
         if request.mode == "replay":
             pages, batches = catalog(request.case_id)
@@ -144,6 +165,8 @@ class Investigator:
         return result
 
     async def discover(self, base, candidates):
+        if self.search_stopped:
+            return
         product = base.product
         if not product.name:
             self.gaps.append("No source title for product search.")
@@ -173,8 +196,9 @@ class Investigator:
             self.searches.append(terms)
             try:
                 leads = await self.provider.search(terms)
-            except ERRORS:
-                self.gaps.append("Search provider unavailable. No retry.")
+            except ERRORS as exc:
+                self.search_stopped = True
+                self.gaps.append(f"Search provider unavailable ({provider_issue(exc)}). No retry.")
                 break
             for lead in leads:
                 if not lead.url or lead.url in seen or len(candidates) >= MAX_CANDIDATES:
@@ -199,8 +223,8 @@ class Investigator:
                     try:
                         other = next(h for h in CATALOGS if h != host)
                         candidates = await self.sources.catalog(other, base.product.name)
-                    except ERRORS:
-                        self.gaps.append("Secondary catalog unavailable.")
+                    except ERRORS as exc:
+                        self.gaps.append(f"Secondary catalog unavailable ({provider_issue(exc)}).")
             if base is None:
                 base, _ = await self.read(url, "storefront")
             if "custom-service" not in base.issues:
@@ -222,8 +246,9 @@ class Investigator:
                     for url in dict.fromkeys(self.request.product_urls):
                         try:
                             await self.investigate_one(url)
-                        except ERRORS:
-                            self.gaps.append("Product provider unavailable or malformed response.")
+                        except ERRORS as exc:
+                            self.gaps.append(f"Product provider unavailable ({provider_issue(exc)}).")
+                            break
                 else:
                     start = self.request.storefront_url
                     home, links = await self.read(start, "storefront", "storefront")
@@ -236,7 +261,7 @@ class Investigator:
         except TimeoutError:
             self.gaps.append("Time budget reached. Remaining products skipped.")
         report = PriceReport(
-            run_id=uuid4(), request=self.request, selection=self.selection + " No catalog-wide inference.",
+            run_id=uuid4(), request=self.request, selection=self.selection.rstrip(".") + ". No catalog-wide inference.",
             reasoning=self.reasoning, created_at=datetime.now(timezone.utc), products=self.products,
             visits=self.visits, evidence=self.evidence, searches=self.searches,
             provider_calls=self.sources.calls, gaps=self.gaps, duration_seconds=round(perf_counter()-self.started, 3),
