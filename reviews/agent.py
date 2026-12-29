@@ -21,7 +21,7 @@ from website.navigation import Navigator, public_url
 from .browser import collect, host, normalized
 from .interpret import Local, interpret, rules
 from .ocr import ingest
-from .report import aggregate, deduplicate
+from .report import aggregate, deduplicate, third_party
 from .schema import Attempt, Report, Request
 
 
@@ -64,7 +64,7 @@ class Investigation:
                         row.status = status
                         return []
                     links = await page.evaluate("""() => [...document.links].filter(a=>a.checkVisibility() &&
-                       !a.closest('article[data-review],blockquote,.review')).slice(0,1500).map(a=>[a.href,a.innerText.slice(0,120)])""")
+                       !a.closest('article[data-review],blockquote,.review,[itemprop=reviewBody],[data-review-body],[data-review-id],.testimonial')).slice(0,1500).map(a=>[a.href,a.innerText.slice(0,120)])""")
                     name = normalized(self.req.merchant_name or "")
                     hits = {
                         u
@@ -98,7 +98,7 @@ class Investigation:
         if any(x in query.casefold() for x in ("@", "token", "secret", "password", "://")):
             self.gaps.append("Unsafe discovery terms withheld.")
             return
-        general = [r for r in self.records if r.status == "included"]
+        general = [r for r in self.records if r.status == "included" and not third_party(r.body)]
         independent = any(r.kind in ("independent-directory", "marketplace-seller") for r in general)
         prompts = [] if independent else [(query, "general")]
         if any(a.identity == "uncertain" for a in self.attempts):

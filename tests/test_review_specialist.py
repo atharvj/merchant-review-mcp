@@ -45,6 +45,15 @@ class Behavior(unittest.IsolatedAsyncioTestCase):
             changed = req.model_copy(update={key: "expected"})
             self.assertEqual(identify(changed, OTHER, data | {key: "different"})[0], "different")
 
+    def test_website_only_requires_official_domain(self):
+        req = Request(mode="automatic", storefront_url=ROOT)
+        data = dict(heading=SHOP, context=SHOP, sites=[])
+        self.assertNotEqual(identify(req, OTHER, data)[0], "matched")
+        data["sites"] = ["larkspur.example"]
+        self.assertEqual(identify(req, OTHER, data)[0], "matched")
+        req.merchant_name = SHOP
+        self.assertEqual(identify(req, ROOT, data | {"heading": "Customer reviews"})[0], "matched")
+
     def test_negation_and_resolution(self):
         self.assertNotIn("missing-refund", rules("I never had any problems getting a refund.")[0])
         self.assertNotIn("resolution", rules("I never received my refund.")[0])

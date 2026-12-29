@@ -33,6 +33,13 @@ CASES = {
         "The other seller sent the wrong item.",
         "Great service!",
     ],
+    "mixed-sections": [
+        "The quality was terrible.",
+        "The manufacturer never shipped.",
+        "The marketplace charged me twice.",
+        "A different seller refused my refund.",
+        "The seller refunded me immediately.",
+    ],
     "resolved": [
         "I thought I would never receive my refund, but support resolved it yesterday.",
         "My delivery arrived late, but they replaced it yesterday.",
@@ -99,6 +106,21 @@ def page(case, texts, external=False):
         cards.append(f"""<article data-review-id="{key}" data-scope="{scope}">
           <span class="rating">{rating} out of 5</span> · <time datetime="2025-04-0{i}">April {i}, 2025</time>
           <p itemprop="reviewBody">{escape(text)}</p>{reply}</article>""")
+    if case == "mixed-sections":
+        label = ""
+        cards = [
+            f'<section><h2>{title}</h2><article itemprop="review"><p itemprop="reviewBody">{escape(body)}</p></article></section>'
+            for title, body in zip(
+                (
+                    "Product reviews",
+                    "Customer reviews",
+                    "Customer reviews",
+                    "Customer reviews",
+                    "Seller feedback",
+                ),
+                texts,
+            )
+        ]
     if case == "editorial":
         cards.append(
             "<article><h3>Shipping guide</h3><p>Our store ships every weekday. We ship before noon on weekdays and provide tracking by email.</p></article>"

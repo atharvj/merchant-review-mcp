@@ -38,7 +38,14 @@ def identify(request, url, info):
         signals.append("name-in-heading")
     if official:
         signals.append("official-site-linked")
-    if not same and not (own and (not name or not heading and (" " + name + " ") in context)):
+    # Website-only requests need a matching domain link and a listing heading on third-party pages.
+    domain_link = not name and official and bool(heading)
+    generic_heading = heading in ("", "reviews", "customer reviews", "testimonials", "customer feedback")
+    if (
+        not same
+        and not domain_link
+        and not (own and (not name or generic_heading and (" " + name + " ") in context))
+    ):
         return ("different" if heading else "uncertain"), signals + ["name-unconfirmed"]
     for field in ("location", "address", "category", "seller_id", "product"):
         expected = getattr(request, field)
@@ -60,7 +67,7 @@ def identify(request, url, info):
 INFO = r"""() => {
  const get=s=>[...document.querySelectorAll(s)].find(e=>e.checkVisibility({checkOpacity:true,checkVisibilityCSS:true}));
  const text=s=>get(s)?.innerText.trim().slice(0,240)||"";
- const outside=e=>!e.closest('article,blockquote,.review,[data-review],[itemprop=review],.bp-bz-review');
+ const outside=e=>!e.closest('article,blockquote,.review,[data-review],[itemprop=review],.bp-bz-review,[itemprop=reviewBody],[data-review-body],[data-review-id],.review-body,.testimonial,.review-card,.review-text');
  const links=[...document.links].filter(e=>outside(e)&&e.checkVisibility({checkOpacity:true,checkVisibilityCSS:true}));
  const heading=text('h1') || text('[itemprop=name]');
  return {heading,context:[heading,...[...document.querySelectorAll('h2,address,[itemprop=address],.location,main p,header,footer')]
@@ -104,6 +111,7 @@ DETAIL = r"""(el,card)=>{
    rating:inside(rating)?rating.innerText||rating.getAttribute("aria-label")||'':'',
    date:inside(date)?date.getAttribute('datetime')||date.innerText:'',
    response:inside(reply)?reply.innerText.slice(0,500):null,
+   heading:parent.closest('section,[role=region]')?.querySelector(':scope > h2,:scope > h3,:scope > [role=heading]')?.innerText?.slice(0,100),
    scope:parent.closest('[data-scope]')?.dataset.scope,
    testimonial:!!parent.closest('.testimonial,[data-testimonial]')};
 }"""
@@ -127,13 +135,19 @@ def parse_date(raw):
 
 
 def source_kind(req, url, heading):
+    if re.search(r"marketplace(?:-wide)? (?:reviews|feedback)", heading, re.I):
+        return "marketplace"
+    if re.search(r"manufacturer (?:reviews|feedback)", heading, re.I):
+        return "manufacturer"
     if re.search("product reviews", heading, re.I) or re.search(
         r"/(?:products?|items?)/", urlsplit(url).path
     ):
         return "product"
     if re.search("seller (feedback|reviews)", heading, re.I):
         return "marketplace-seller"
-    if re.search("testimonials|what (our )?(customers|clients|patients) say", heading, re.I):
+    if re.search(
+        "testimonials|what (our )?(customers|clients|patients|buyers) (say|are saying)", heading, re.I
+    ):
         return "testimonial"
     if host(url) == host(req.storefront_url):
         return "merchant-hosted"
@@ -176,7 +190,7 @@ async def collect(ctx, req, attempt, body, records, evidence, images):
                 item = await bodies[index].evaluate(DETAIL, CARD)
                 if not item["full"] or not 1 <= len(item["text"]) <= 4000:
                     continue
-                scope = item.get("scope") or attempt.kind
+                scope = item.get("scope")
                 if scope not in (
                     "product",
                     "manufacturer",
@@ -184,12 +198,13 @@ async def collect(ctx, req, attempt, body, records, evidence, images):
                     "other-seller",
                     "merchant-reply",
                 ):
-                    scope = "testimonial" if item["testimonial"] else attempt.kind
+                    local_kind = source_kind(req, url, item.get("heading") or heading)
+                    scope = "testimonial" if item["testimonial"] else local_kind
                 rating = re.fullmatch(
                     r"(?:.*?rating: )?([1-5])(?:\s*(?:/|out of)\s*5| stars?)?", item["rating"].strip(), re.I
                 )
                 source_id = item["id"] if re.fullmatch(r"[a-zA-Z0-9_-]{1,90}", item["id"]) else None
-                identifier = digest(url + "|" + (source_id or f"{index}|{item['text']}"))
+                identifier = digest(url + "|" + (source_id or str(index)) + "|" + normalized(item["text"]))
                 rows.append(
                     (
                         index,

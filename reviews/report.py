@@ -1,5 +1,6 @@
 """Count distinct accounts within the observed sample only."""
 
+import re
 from collections import Counter, defaultdict
 from datetime import date
 from difflib import SequenceMatcher
@@ -11,10 +12,31 @@ from .interpret import GOOD
 from .schema import Summary
 
 
+def third_party(body):
+    # A seller page can contain accounts explicitly about a different party.
+    # Withhold mixed attribution for human review, including OCR transcripts.
+    match = re.search(
+        r"\b(?:the|a|another|my) (?:(?:other|different|previous) )?"
+        r"(manufacturer|marketplace|platform) "
+        r"(?:never |still |also )?(?:refused|sent|ignored|charged|billed|shipped|delivered|denied|failed)\b",
+        body,
+        re.I,
+    )
+    if re.search(r"\b(?:another|other|different|previous) seller\b", body, re.I):
+        return "other-seller"
+    if match:
+        return "manufacturer" if match[1].lower() == "manufacturer" else "marketplace"
+
+
 def deduplicate(records, evidence):
     seen = []
     for row in records:
         if row.status != "included":
+            continue
+        other = third_party(row.body)
+        if other:
+            row.kind = other
+            row.status = "out-of-scope"
             continue
         body = normalized(row.body)
         for prev, text in seen:
