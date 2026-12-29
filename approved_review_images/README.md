@@ -2,7 +2,7 @@
 
 Put a screenshot you have permission to share here as `my-review.png` (or `.jpg`/`.jpeg`), with a matching `my-review.json`. These files stay out of Git.
 
-Get the image hash with `shasum -a 256 approved_review_images/my-review.png`, then fill in:
+Get the image hash with `shasum -a 256 approved_review_images/my-review.png`, then fill in the following record.
 
 ```json
 {
@@ -18,7 +18,7 @@ Get the image hash with `shasum -a 256 approved_review_images/my-review.png`, th
 ```
 
 Call `load_review_screenshot` with that merchant name and `screenshot_id="my-review"`.
-Use lowercase letters, numbers, hyphens or underscores for IDs; no paths or links.
+Use lowercase letters, numbers, hyphens or underscores for IDs. Paths and links are rejected.
 Images must be PNG/JPEG, at most 2 MiB, 64–2048 pixels wide, 64–4096 high and at most 8 million pixels. Symlinks aren't accepted.
 
 For test images, use `synthetic_fixture` or `authorized_validation_sample` as the evidence kind. Remove the JSON record to stop serving an image.

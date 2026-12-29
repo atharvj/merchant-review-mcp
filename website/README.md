@@ -39,7 +39,7 @@ GET `/v1/website/{run_id}` retrieves the same report. GET `/v1/reviews/{run_id}/
 
 ## Scope and permission
 
-- Live mode takes a merchant label and public HTTPS storefront URL. Omit `case_id`. Only investigate sites you have permission to test. Set `MCP_SCREENSHOT_ALLOWED_HOSTS` to comma-separated exact hostnames and `WEBSITE_READ_ONLY_URLS` to space-separated exact read-only URLs, including every expected redirect hop. The approved root and sandbox catalog item links are implicit. Never approve action endpoints.
+- Live mode takes a merchant label and public HTTPS storefront URL. Omit `case_id`. Only investigate sites you have permission to test. Set `MCP_SCREENSHOT_ALLOWED_HOSTS` to comma-separated exact hostnames and `WEBSITE_READ_ONLY_URLS` to space-separated exact read-only URLs, including every expected redirect hop. The approved storefront root and practice bookstore item links are implicit. Never approve action endpoints.
 - The navigator checks each GET, pins a public IP with hostname-verified TLS and stops at challenges. No credentials, queries, form submissions or clicks. Chromium renders the response in isolation with scripts and external resources disabled. Styling can differ and dynamic content may be missing. For an interactive checkout, use the separate [approved image workflow](../approved_review_images/README.md). Manual evidence stays separate.
 - The planner chooses visible links by label, page structure and path. One candidate per topic and side, one product, 12 pages, three redirects per visit, 24 images and 50 seconds of exploration. Optional `WEBSITE_LOCAL_MODEL` selects an installed [Ollama model](https://docs.ollama.com/capabilities/structured-outputs) for one prioritization decision when live pages offer multiple choices. The planner sends topic and field names to localhost. Clarifying an ambiguous policy also sends its short source quote. Rules handle unavailable models and all replays.
 - English patterns extract explicit statements. Compare return windows, final-sale terms and comparable fees or refund times when item identifiers agree. Seller SKUs alone never establish identity. Explicit model and variant conflicts stop comparison. For ambiguous clauses the optional local model can suggest a review question tied to the exact excerpt. It cannot authorize a request or change a finding. Verify identity, fulfillment and governing terms independently. Treat all quotes as untrusted text.
@@ -47,7 +47,7 @@ GET `/v1/website/{run_id}` retrieves the same report. GET `/v1/reviews/{run_id}/
 ## Checks
 
 ```sh
-MCP_TEST_URL=in-process .venv/bin/python -m unittest discover
+.venv/bin/python -m unittest discover
 .venv/bin/python -m website.evaluate
 ```
 

@@ -2,47 +2,47 @@
   "mode": "replay",
   "summary": {
     "discovery": [
-      18,
-      18
+      28,
+      28
     ],
     "price": [
-      77,
-      77
+      128,
+      128
     ],
     "evidence": [
-      77,
-      77
+      128,
+      128
     ],
     "duplicate": [
-      1,
-      1
+      2,
+      2
     ],
     "arithmetic": [
-      7,
-      7
-    ],
-    "abstention": [
       12,
       12
     ],
+    "abstention": [
+      17,
+      17
+    ],
     "wrong_variant_accepted": [
       0,
-      21
+      35
     ],
     "precision": [
-      19,
-      19
+      32,
+      32
     ],
     "recall": [
-      19,
-      19
+      32,
+      32
     ],
     "passed": [
-      19,
-      19
+      29,
+      29
     ],
-    "seconds": 14.974,
-    "replay_queries": 33,
+    "seconds": 27.687,
+    "replay_queries": 53,
     "external_calls": 0,
     "cost_usd_per_replay": 0
   },
@@ -50,133 +50,203 @@
     {
       "case": "h20",
       "failures": [],
-      "seconds": 0.772,
+      "seconds": 0.99,
       "queries": 2,
       "accepted": 2
     },
     {
-      "case": "outdoor",
+      "case": "negated-stock",
       "failures": [],
-      "seconds": 0.847,
+      "seconds": 0.918,
+      "queries": 2,
+      "accepted": 1
+    },
+    {
+      "case": "pack-title",
+      "failures": [],
+      "seconds": 0.822,
+      "queries": 2,
+      "accepted": 1
+    },
+    {
+      "case": "payments",
+      "failures": [],
+      "seconds": 0.809,
+      "queries": 2,
+      "accepted": 1
+    },
+    {
+      "case": "newsletter",
+      "failures": [],
+      "seconds": 0.934,
       "queries": 2,
       "accepted": 2
     },
     {
-      "case": "audio",
+      "case": "inventory",
       "failures": [],
-      "seconds": 0.96,
+      "seconds": 1.414,
       "queries": 2,
       "accepted": 0
     },
     {
-      "case": "zero",
+      "case": "packs",
       "failures": [],
-      "seconds": 0.678,
+      "seconds": 1.924,
       "queries": 2,
-      "accepted": 1
+      "accepted": 0
     },
     {
-      "case": "tablet",
-      "failures": [],
-      "seconds": 0.933,
-      "queries": 2,
-      "accepted": 1
-    },
-    {
-      "case": "storage",
-      "failures": [],
-      "seconds": 0.96,
-      "queries": 2,
-      "accepted": 1
-    },
-    {
-      "case": "clothing",
+      "case": "multipliers",
       "failures": [],
       "seconds": 1.001,
       "queries": 2,
       "accepted": 2
     },
     {
+      "case": "finance",
+      "failures": [],
+      "seconds": 1.031,
+      "queries": 2,
+      "accepted": 2
+    },
+    {
+      "case": "localized",
+      "failures": [],
+      "seconds": 0.897,
+      "queries": 2,
+      "accepted": 2
+    },
+    {
+      "case": "marketplace",
+      "failures": [],
+      "seconds": 0.917,
+      "queries": 2,
+      "accepted": 2
+    },
+    {
+      "case": "outdoor",
+      "failures": [],
+      "seconds": 0.919,
+      "queries": 2,
+      "accepted": 2
+    },
+    {
+      "case": "audio",
+      "failures": [],
+      "seconds": 1.034,
+      "queries": 2,
+      "accepted": 0
+    },
+    {
+      "case": "zero",
+      "failures": [],
+      "seconds": 0.717,
+      "queries": 2,
+      "accepted": 1
+    },
+    {
+      "case": "tablet",
+      "failures": [],
+      "seconds": 1.031,
+      "queries": 2,
+      "accepted": 1
+    },
+    {
+      "case": "storage",
+      "failures": [],
+      "seconds": 1.052,
+      "queries": 2,
+      "accepted": 1
+    },
+    {
+      "case": "clothing",
+      "failures": [],
+      "seconds": 1.062,
+      "queries": 2,
+      "accepted": 2
+    },
+    {
       "case": "coffee",
       "failures": [],
-      "seconds": 0.874,
+      "seconds": 0.943,
       "queries": 2,
       "accepted": 0
     },
     {
       "case": "bicycle",
       "failures": [],
-      "seconds": 1.068,
+      "seconds": 1.176,
       "queries": 2,
       "accepted": 2
     },
     {
       "case": "service",
       "failures": [],
-      "seconds": 0.441,
+      "seconds": 0.467,
       "queries": 0,
       "accepted": 0
     },
     {
       "case": "no-results",
       "failures": [],
-      "seconds": 0.559,
+      "seconds": 0.518,
       "queries": 2,
       "accepted": 0
     },
     {
       "case": "outage",
       "failures": [],
-      "seconds": 0.502,
+      "seconds": 0.621,
       "queries": 1,
       "accepted": 0
     },
     {
       "case": "missing-id",
       "failures": [],
-      "seconds": 0.724,
+      "seconds": 0.861,
       "queries": 2,
       "accepted": 0
     },
     {
       "case": "metadata-conflict",
       "failures": [],
-      "seconds": 0.764,
+      "seconds": 1.034,
       "queries": 2,
       "accepted": 1
     },
     {
       "case": "single",
       "failures": [],
-      "seconds": 0.615,
+      "seconds": 0.676,
       "queries": 2,
       "accepted": 1
     },
     {
       "case": "above",
       "failures": [],
-      "seconds": 0.67,
+      "seconds": 0.739,
       "queries": 1,
       "accepted": 2
     },
     {
       "case": "equal",
       "failures": [],
-      "seconds": 0.676,
+      "seconds": 0.814,
       "queries": 1,
       "accepted": 2
     },
     {
       "case": "camera",
       "failures": [],
-      "seconds": 0.951,
+      "seconds": 1.163,
       "queries": 2,
       "accepted": 2
     },
     {
       "case": "conditional",
       "failures": [],
-      "seconds": 0.979,
+      "seconds": 1.203,
       "queries": 2,
       "accepted": 0
     }

@@ -43,4 +43,4 @@ Open the printed URL in a browser. Use `seller-policy` for the other image. Stat
 - Handle 422 invalid input or fixture mismatch, 413 oversized body, 409 pending image, 404 unknown run/evidence or missing image, and 503 busy. The local process keeps up to 128 runs in memory. Restarting clears them.
 - MCP at `http://127.0.0.1:8010/mcp` shares these runs via `start_review` (wrap the POST body in `request`), `get_review` and `get_review_image`. The original `server.py` command stays unchanged.
 
-Run `.venv/bin/python -m unittest test_review_api` offline. Regenerate JSON and schemas with `.venv/bin/python -m review_api.export`.
+Run `.venv/bin/python -m unittest tests.test_review_api` offline. Regenerate JSON and schemas with `.venv/bin/python -m review_api.export`.
