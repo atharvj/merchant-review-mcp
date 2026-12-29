@@ -13,28 +13,17 @@ from website.browser import document, VISIBLE
 from website.navigation import public_url
 from website.policy import topic
 from .compare import Listing
+from .terms import amount, inventory, quantities, financing, contradicts
 
 PROMOS = {
     "membership": r"members?[- ]only|members? price|membership required|club price",
-    "subscription": r"subscri(?:be|ption)|auto[- ]?renew",
+    "subscription": r"subscription(?:s)?\b|subscribe (?:and|&) save|subscribe to buy|auto[- ]?renew",
     "carrier-contract": r"carrier contract|with activation|service plan|with contract",
     "trade-in": r"trade[- ]?in",
-    "installment": r"installments?|per month|/\s*mo\b|monthly payments?",
     "conditional": r"with (?:code|coupon|rebate)|after rebate|minimum purchase|when you buy|starting at|"
-                   r"new customers only|with qualifying purchase|first order only",
+                   r"after coupon|save with|with discount code|new customers only|with qualifying purchase|first order only",
     "authenticity-unverified": r"counterfeit|replica|knock[- ]?off|authenticity (?:unknown|unverified)",
 }
-MONEY = re.compile(r"(?:(?P<iso>[A-Z]{3})\s*)?(?P<symbol>[£€$¥])?\s*(?P<number>\d{1,9}(?:\.\d{1,4})?)"
-                   r"(?:\s*(?P<suffix>[A-Z]{3}))?")
-
-
-def amount(text):
-    token = re.sub(r"^(?:sale |item |our |current )?price\s*:?\s*", "", text.strip(), flags=re.I)
-    m = MONEY.fullmatch(token)
-    if not m:
-        return None, ""
-    currency = m["iso"] or m["suffix"] or {"£": "GBP", "€": "EUR"}.get(m["symbol"], "")
-    return Decimal(m["number"]), currency
 
 
 def products(nodes):
@@ -74,6 +63,11 @@ def structured(raw, issues):
         offer = {}
     data = {field: label(product.get(field)) for field in
             ("name", "brand", "manufacturer", "color", "model", "mpn", "size", "sku")}
+    for key in ("numberOfItems", "packQuantity", "pack"):
+        if label(product.get(key)):
+            if data.get("pack") and data["pack"] != label(product[key]):
+                issues.append("quantity-disagreement")
+            data["pack"] = label(product[key])
     codes = [label(product[k]) for k in ("gtin", "gtin8", "gtin12", "gtin13", "gtin14") if product.get(k)]
     if len({gtin(c) or c for c in codes}) > 1:
         issues.append("contradictory-barcodes")
@@ -108,7 +102,7 @@ def parse(data, url, origin):
                 issues.append("price-disagreement")
         except InvalidOperation:
             issues.append("invalid-price")
-    if currency and meta.get("currency", currency) != currency:
+    if (currency and meta.get("currency", currency) != currency) or contradicts(data["price"], meta.get("currency")):
         issues.append("currency-disagreement")
     currency = currency or meta.get("currency", "")
     if not re.fullmatch("[A-Z]{3}", currency):
@@ -130,7 +124,7 @@ def parse(data, url, origin):
         "condition": r"\b(new|used|refurbished|renewed|pre-owned|open box)\b",
         "capacity": r"\b(\d+\s*(?:GB|TB|MB))\b", "generation": r"\b(?:gen(?:eration)?\s*)(\d+)\b",
         "size": r"\bsize\s*[:#-]?\s*(\d+(?:\.\d+)?|XX?L|[SML])\b",
-        "pack": r"\b(\d+)[- ]?pack\b", "color": r"\b(red|blue|silver|black|green|white|pink|gold)\b",
+        "color": r"\b(red|blue|silver|black|green|white|pink|gold)\b",
         "kind": r"\b(case for|cover for|compatible with|accessory for|replacement for)\b",
         "bundle": r"\b(bundle|kit|with accessories)\b",
     }.items():
@@ -141,7 +135,7 @@ def parse(data, url, origin):
             attrs.setdefault(key, m[1])
     from_meta = []
     for key in (*Identity.model_fields, "seller"):
-        if key not in meta:
+        if key == "pack" or key not in meta:
             continue
         if attrs.get(key):
             if code(meta[key]) != code(attrs[key]):
@@ -149,25 +143,14 @@ def parse(data, url, origin):
         elif key != "name":
             attrs[key] = meta[key]
             from_meta.append(key)
-    if "pack" in attrs:
-        attrs["pack"] = re.sub(r"[- ]?pack$", "", attrs["pack"], flags=re.I)
+    quantities(attrs, meta, issues)
     explicit = re.search(r"\bmodel(?: number)?\s*[:#]?\s+([a-z0-9_-]+(?:\.[a-z0-9_-]+)*)", title, re.I)
     if explicit and any(c.isdigit() for c in explicit[1]):
         if attrs.get("model") and code(explicit[1]) != code(attrs["model"]):
             issues.append("title-model-disagreement")
         attrs.setdefault("model", explicit[1])
     seller = attrs.pop("seller", "")
-    if re.search(r"out of stock|sold out|unavailable|pre[- ]?order", text, re.I):
-        available = False
-    elif re.search(r"\bin stock\b|available now", text, re.I):
-        available = True
-    else:
-        available = None
-    if meta.get("stock") and available is not None and (meta["stock"] == "instock") != available:
-        issues.append("stock-disagreement")
-    if available is None and meta.get("stock") in ("instock", "outofstock"):
-        available = meta["stock"] == "instock"
-        from_meta.append("availability")
+    available = inventory(text, meta.get("stock"), issues, from_meta)
     shipping = None
     for line in text.splitlines():
         if re.fullmatch(r"free shipping|shipping:\s*free", line, re.I):
@@ -176,15 +159,20 @@ def parse(data, url, origin):
             cost, unit = amount(line.split(":", 1)[1])
             if unit == currency:
                 shipping = cost
+    terms = "\n".join(line for line in text.splitlines()
+                      if not re.search(r"\bnewsletter\b|\bemail updates\b", line, re.I))
+    restrictions = [k for k, pattern in PROMOS.items() if re.search(pattern, terms, re.I)]
+    if financing(terms):
+        restrictions.append("installment")
     return Listing(url=url, origin=origin, product=Identity(**attrs), seller=seller, price=price,
                    currency=currency, available=available, shipping=shipping, issues=issues,
-                   metadata_fields=from_meta, restrictions=[k for k, pattern in PROMOS.items()
-                                                          if re.search(pattern, text, re.I)])
+                   metadata_fields=from_meta, restrictions=restrictions)
 
 
 # The title and the advertised amount must fit together in the captured viewport.
 OFFER = r"""() => {
- const visible = e => e.checkVisibility({checkOpacity:true,checkVisibilityCSS:true})
+ const ignored = 'nav,aside,footer,[role=banner],.recommendations,.related-products,[data-recommendations],.newsletter,.site-banner,del,s,strike';
+ const visible = e => !e.closest(ignored) && e.checkVisibility({checkOpacity:true,checkVisibilityCSS:true})
    && e.getBoundingClientRect().height > 0 && parseFloat(getComputedStyle(e).fontSize)>=11;
  const root=document.querySelector("main") || document.body;
  const first = s => [...root.querySelectorAll(s)].find(visible);
@@ -199,9 +187,17 @@ OFFER = r"""() => {
    const r=e.getBoundingClientRect(), at=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
    return r.left>=0 && r.right<=innerWidth && r.top>=0 && r.bottom<=innerHeight && at && e.contains(at);
  };
+ // Collect rendered text by block without changing the captured DOM.
+ const lines = new Map(), walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+ for(let n, i=0; (n=walker.nextNode()) && i++<10000;) {
+   const e=n.parentElement;
+   if (!n.textContent.trim() || !visible(e)) continue;
+   const block=e.closest('p,li,dd,dt,tr,div,section,article,h1,h2,h3,main') || e;
+   lines.set(block,(lines.get(block)||'')+' '+n.textContent.trim());
+ }
  return {title:h?.innerText.trim() || "", price:p?.innerText.trim() || "",
    together:!!(h && p && inFrame(h) && inFrame(p)), multiple:new Set(prices.map(e=>e.innerText)).size>1,
-   text:root.innerText.slice(0,16000), json:[...document.querySelectorAll('script[type="application/ld+json"]')]
+   text:[...lines.values()].map(s=>s.trim()).join('\n').slice(0,16000), json:[...document.querySelectorAll('script[type="application/ld+json"]')]
    .slice(0,8).map(e=>e.textContent.slice(0,64000))};
 }"""
 

@@ -67,8 +67,8 @@ class Comparison(Model):
 
 
 def seller_id(name):
-    parts = normalize(name).split()
-    while parts and parts[-1] in ("inc", "llc", "limited", "ltd", "pty", "corp", "company"):
+    parts = normalize(name.replace("&", " and ")).split()
+    while parts and parts[-1] in ("inc", "llc", "limited", "ltd", "pty", "corp", "company", "co", "incorporated", "corporation"):
         parts.pop()
     return "".join(parts)
 

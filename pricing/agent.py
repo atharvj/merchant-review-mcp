@@ -21,7 +21,8 @@ from website.navigation import Navigator, Visit, public_url
 from website.planner import choose
 
 from .compare import Comparison, Listing, compare
-from .extract import amount, inspect
+from .extract import inspect
+from .terms import amount
 from .fixtures import CASES, ROOT, catalog
 from .providers import CATALOGS, Replay, Search, Sources
 

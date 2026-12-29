@@ -11,7 +11,9 @@ BASE = dict(name="Blue H20 speaker", brand="Grove", manufacturer="Grove Works", 
             condition="New", color="Blue", pack="1", region="US", sku="LS-876", currency="USD")
 CASES = ("h20", "storage", "clothing", "coffee", "bicycle", "service", "no-results", "outage",
          "missing-id", "metadata-conflict", "single", "above", "equal", "camera", "conditional",
-         "outdoor", "audio", "zero", "tablet")
+         "outdoor", "audio", "zero", "tablet",
+         "negated-stock", "pack-title", "payments", "newsletter", "inventory", "packs", "finance",
+         "localized", "marketplace", "multipliers")
 
 
 def html(body):
@@ -25,21 +27,23 @@ def html(body):
 
 
 def page(seller, price, *, stock="In stock", promo="", mismatch=None, stale=False,
-         shipping=None, metadata=True, **attrs):
+         shipping=None, metadata=True, display=None, extra="", meta_pack=None, **attrs):
     props = dict(attrs)
     currency = props.pop("currency")
     title = props.pop("name")
     schema = {"@context": "https://schema.org", "@type": "Product", "name": title, **props,
               "offers": {"@type": "Offer", "price": mismatch if mismatch else price, "priceCurrency": currency,
                          "seller": {"name": seller}, "availability": "InStock" if stock == "In stock" else "OutOfStock"}}
+    if meta_pack:
+        schema["numberOfItems"] = meta_pack
     if stale:
         schema["offers"]["priceValidUntil"] = "2000-01-01"
     meta = f'<script type="application/ld+json">{json.dumps(schema)}</script>' if metadata else ""
     lines = "".join(f"<p>{k.title()}: {escape(v)}</p>" for k, v in props.items() if v)
     freight = "" if shipping is None else f"<p>Shipping: {currency} {shipping}</p>"
     return html(f"""{meta}<h1>{escape(title)}</h1><p>Sold by {escape(seller)}</p>
-        <div class="price">{currency} {price}</div><p>{stock}</p>{freight}
-        <section>{lines}</section><p>{escape(promo)}</p>""")
+        <div class="price">{display or f"{currency} {price}"}</div><p>{stock}</p>{freight}
+        <section>{lines}</section><p>{escape(promo)}</p>{extra}""")
 
 
 def catalog(case):
@@ -51,9 +55,43 @@ def catalog(case):
         return {ROOT: html("<h1>Repair studio</h1><p>Request a quote for custom work.</p>")}, []
     attrs, price = BASE.copy(), "64"
     rows = []
-    if case == "h20":
-        rows = [("Reed", "98", {"shipping": "4"}), ("Elm", "39", {"condition": "Refurbished"}),
+    if case in ("h20", "negated-stock", "pack-title", "payments", "newsletter"):
+        change = {
+            "negated-stock": dict(stock="Not in stock", metadata=False),
+            "pack-title": dict(name="Blue H20 speaker (Pack of 2)"),
+            "payments": dict(promo="Pay in 4 equal payments. Price shown per payment."),
+            "newsletter": dict(promo="Subscribe to our newsletter for updates."),
+        }.get(case, {})
+        rows = [("Reed", "98", {"shipping": "4", **change}), ("Elm", "39", {"condition": "Refurbished"}),
                 ("Birch", "102", {"shipping": "0"})]
+    elif case == "inventory":
+        rows = [(f"Goods {i}", "50", dict(stock=message, metadata=False)) for i, message in enumerate((
+            "Temporarily unavailable", "On backorder", "Pre-order now", "Discontinued",
+            "May be in stock", "Not currently in stock", "In stock soon"))]
+    elif case == "packs":
+        rows = [(f"Store {i}", "20", dict(name="Speaker " + term)) for i, term in enumerate((
+            "Set of two", "2-pack", "Twin pack", "3 count", "Case of 12", "Multipack"))]
+        rows.append(("Boxes", "48", {"meta_pack": 4}))
+    elif case == "multipliers":
+        attrs.update(name="Amber oil 2 x 500 mL", pack="2", model="L3")
+        rows = [("Smaller", "31", dict(name="Amber oil 2 × 250 mL")),
+                ("One", "50", dict(name="Amber oil 1 x 1 L", pack="1")),
+                ("West", "90", {}), ("Central", "110", {})]
+    elif case == "finance":
+        rows = [("Deposit", "9", dict(promo="Down payment. Balance due later.")),
+                ("Plan", "17", dict(promo="Pay in 4 installments")),
+                ("Alpha", "88", dict(promo="Full price shown. Optional financing in 4 installments.")),
+                ("Beta", "112", dict(promo="Financing available. Pay in full or in 3 payments."))]
+    elif case == "localized":
+        attrs.update(currency="EUR", display="EUR 1.280,00")
+        price = "1280"
+        rows = [("French", "1500", dict(display="1 500,00 EUR")),
+                ("Confused", "1000", dict(display="$1000")),
+                ("German", "1700", dict(display="€1.700,00"))]
+    elif case == "marketplace":
+        rows = [("Swift & Co", "98", dict(extra='<aside>Subscription required <span class="price">USD 2</span></aside>')),
+                ("Swift and Co LLC", "50", {}), ("Sale", "29", dict(promo="Save with coupon")),
+                ("Shop", "102", dict(extra='<div class="recommendations">Sold out. Members only</div>'))]
     elif case == "outdoor":
         attrs.update(name="Grove Alpine rain shell", model="", size="L", color="Green")
         rows = [("Fog", "25", {"size": "M"}), ("Stone", "22", {"brand": "Other"}),

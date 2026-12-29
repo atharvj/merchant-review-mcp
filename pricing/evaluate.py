@@ -10,6 +10,7 @@ from time import perf_counter
 
 from .agent import investigate, synthetic
 from .fixtures import CASES, ITEM
+from .terms import amount as parse_price
 
 
 async def main():
@@ -47,7 +48,7 @@ async def main():
             record("evidence", bool(
                 source and source.image and source.image.sha256 == sha256(images[source.image.original]).hexdigest()
                 and source.captured_at and source.final_url and source.source_url
-                and item.product.name in source.excerpt and str(amount) in source.excerpt
+                and item.product.name in source.excerpt and parse_price(source.excerpt.rsplit(" — ", 1)[-1])[0] == amount
             ))
         for i, reason in enumerate(label["labels"]):
             candidate = row.candidates[i] if i < len(row.candidates) else None
@@ -56,7 +57,7 @@ async def main():
             stats["expected_positive"] += truth
             stats["predicted_positive"] += accepted
             stats["true_positive"] += truth and accepted
-            if reason in ("accessory", "missing-bundle", "title-capacity-disagreement",
+            if reason in ("accessory", "quantity-disagreement", "ambiguous-quantity", "missing-bundle", "title-capacity-disagreement",
                           "title-model-disagreement") or reason.startswith("different-"):
                 record("wrong_variant_accepted", accepted, negative=True)
             if reason == "duplicate-seller":
