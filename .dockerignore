@@ -1,0 +1,15 @@
+**
+!requirements.txt
+!server.py
+!product_identity.py
+!capture/*.py
+!review_api/*.py
+!website/*.py
+!pricing/*.py
+!reviews/*.py
+!investigation/*.py
+!fixtures/reviews.html
+!fixtures/uci_reviews/*.html
+!scripts/__init__.py
+!scripts/smoke.py
+!examples/investigation/request.json
