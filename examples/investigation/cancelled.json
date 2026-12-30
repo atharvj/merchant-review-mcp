@@ -1,0 +1,36 @@
+{
+  "schema_version": "2.0",
+  "run_id": "eb4a7514-1213-4041-83c2-bd05ab978031",
+  "request": {
+    "mode": "replay",
+    "merchant_name": "Larkspur Demo Shop",
+    "storefront_url": "https://larkspur.example/",
+    "location": "Oak Hill",
+    "business_type": "unknown",
+    "case_id": "consistent",
+    "product_urls": [],
+    "competitor_urls": [],
+    "review_urls": [],
+    "screenshot_ids": [],
+    "seller_review_url": null
+  },
+  "created_at": "2026-12-30T04:13:43.544300Z",
+  "updated_at": "2026-12-30T04:13:43.802530Z",
+  "status": "cancelled",
+  "progress": {
+    "website": {
+      "state": "cancelled",
+      "detail": ""
+    },
+    "pricing": {
+      "state": "cancelled",
+      "detail": ""
+    },
+    "reviews": {
+      "state": "cancelled",
+      "detail": ""
+    }
+  },
+  "result": null,
+  "error": null
+}

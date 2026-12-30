@@ -1,0 +1,38 @@
+{
+  "schema_version": "2.0",
+  "items": [
+    {
+      "run_id": "eb4a7514-1213-4041-83c2-bd05ab978031",
+      "merchant_name": "Larkspur Demo Shop",
+      "status": "cancelled",
+      "created_at": "2026-12-30T04:13:43.544300Z",
+      "updated_at": "2026-12-30T04:13:43.802530Z",
+      "mode": "replay"
+    },
+    {
+      "run_id": "ab5da83f-59dd-4d7e-ae52-eb9554853073",
+      "merchant_name": "Larkspur Demo Shop",
+      "status": "failed",
+      "created_at": "2026-12-30T04:13:43.285081Z",
+      "updated_at": "2026-12-30T04:13:43.541605Z",
+      "mode": "replay"
+    },
+    {
+      "run_id": "3652af92-077f-48d0-a2bd-7524672cca44",
+      "merchant_name": "Larkspur Demo Shop",
+      "status": "partial",
+      "created_at": "2026-12-30T04:13:41.480223Z",
+      "updated_at": "2026-12-30T04:13:43.277778Z",
+      "mode": "replay"
+    },
+    {
+      "run_id": "21c7dee6-eaa3-4aa0-aadb-6f4d7b4a256d",
+      "merchant_name": "Larkspur Demo Shop",
+      "status": "completed",
+      "created_at": "2026-12-30T04:13:39.118486Z",
+      "updated_at": "2026-12-30T04:13:41.470655Z",
+      "mode": "replay"
+    }
+  ],
+  "next_offset": null
+}

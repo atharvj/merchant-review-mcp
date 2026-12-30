@@ -162,6 +162,42 @@
       "title": "Candidate",
       "type": "object"
     },
+    "Citation": {
+      "additionalProperties": false,
+      "properties": {
+        "evidence_id": {
+          "pattern": "^[a-z][a-z0-9-]{0,63}$",
+          "title": "Evidence Id",
+          "type": "string"
+        },
+        "review_id": {
+          "title": "Review Id",
+          "type": "string"
+        },
+        "quote": {
+          "maxLength": 4000,
+          "minLength": 1,
+          "title": "Quote",
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "support",
+            "counter"
+          ],
+          "title": "Role",
+          "type": "string"
+        }
+      },
+      "required": [
+        "evidence_id",
+        "review_id",
+        "quote",
+        "role"
+      ],
+      "title": "Citation",
+      "type": "object"
+    },
     "Entry": {
       "additionalProperties": false,
       "properties": {
@@ -617,6 +653,108 @@
         "status"
       ],
       "title": "Incident",
+      "type": "object"
+    },
+    "Inference": {
+      "additionalProperties": false,
+      "properties": {
+        "provider": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Provider"
+        },
+        "identifier": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Identifier"
+        },
+        "mode": {
+          "default": "deterministic",
+          "title": "Mode",
+          "type": "string"
+        },
+        "attempts": {
+          "default": 0,
+          "title": "Attempts",
+          "type": "integer"
+        },
+        "successful": {
+          "default": 0,
+          "title": "Successful",
+          "type": "integer"
+        },
+        "accepted": {
+          "default": 0,
+          "title": "Accepted",
+          "type": "integer"
+        },
+        "rejected": {
+          "default": 0,
+          "title": "Rejected",
+          "type": "integer"
+        },
+        "fallbacks": {
+          "default": 0,
+          "title": "Fallbacks",
+          "type": "integer"
+        },
+        "seconds": {
+          "default": 0,
+          "title": "Seconds",
+          "type": "number"
+        },
+        "input_tokens": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Input Tokens"
+        },
+        "output_tokens": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Output Tokens"
+        },
+        "cost_usd": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": 0,
+          "title": "Cost Usd"
+        }
+      },
+      "title": "Inference",
       "type": "object"
     },
     "Investigation": {
@@ -1562,6 +1700,14 @@
     "Relationship": {
       "additionalProperties": false,
       "properties": {
+        "citations": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Citation"
+          },
+          "title": "Citations",
+          "type": "array"
+        },
         "code": {
           "pattern": "^[a-z][a-z0-9-]{0,63}$",
           "title": "Code",
@@ -2350,6 +2496,19 @@
           "pattern": "^[a-z][a-z0-9-]{0,63}$",
           "title": "Question For",
           "type": "string"
+        },
+        "connect_to": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9-]{0,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Connect To"
         }
       },
       "required": [
@@ -2363,6 +2522,22 @@
     "Usage": {
       "additionalProperties": false,
       "properties": {
+        "models": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Inference"
+          },
+          "default": {},
+          "title": "Models",
+          "type": "object"
+        },
+        "specialist_seconds": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "default": {},
+          "title": "Specialist Seconds",
+          "type": "object"
+        },
         "documents": {
           "default": 0,
           "title": "Documents",

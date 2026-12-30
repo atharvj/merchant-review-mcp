@@ -108,7 +108,7 @@ def relationships(a):
             "terms",
             "Different return terms at checkout",
             "potential-contradiction",
-            site.comparison.reason,
+            "The storefront and checkout show different return terms for the same item.",
             "Customers may see different remedies before and after the handoff.",
             ids("website", site.comparison.evidence_ids),
             "Which terms were shown at purchase?",
@@ -306,8 +306,10 @@ async def synthesize(a):
     if selection:
         questions.insert(0, next(f.question for f in findings if f.code == selection.question_for))
     if selection and selection.connect_to:
-        titles = {f.code:f.title for f in findings}
-        questions.append(f"Unverified model question: Could “{titles[selection.lead]}” and “{titles[selection.connect_to]}” concern the same transactions? Check both sets of records.")
+        titles = {f.code: f.title for f in findings}
+        questions.append(
+            f"Unverified model question: Could “{titles[selection.lead]}” and “{titles[selection.connect_to]}” concern the same transactions? Check both sets of records."
+        )
     if w:
         questions.extend(w.questions)
     if r:
@@ -334,12 +336,19 @@ async def synthesize(a):
         n = r.reviews.written_count
         counts = r.summary.incident_counts
         executive.append(
-            f"Of {n} distinct written review{'s' if n != 1 else ''}, {r.summary.category_counts.get('positive', 0)} mention positive experiences and {r.summary.category_counts.get('resolution', 0)} describe a remedy."
+            f"Written reviews sampled: {n}. Positive feedback: {r.summary.category_counts.get('positive', 0)}. Reported remedies: {r.summary.category_counts.get('resolution', 0)}."
         )
         if counts:
-            executive.append(
-                f"Reported incidents include {counts.get('resolved', 0)} resolved, {counts.get('unresolved', 0)} unresolved and {counts.get('unknown', 0)} with unknown outcomes."
-            )
+            breakdown = [
+                f"{value} {label}"
+                for state, label in (
+                    ("resolved", "resolved"),
+                    ("unresolved", "unresolved"),
+                    ("unknown", "with unknown outcomes"),
+                )
+                if (value := counts.get(state))
+            ]
+            executive.append("Reported incidents: " + ", ".join(breakdown) + ".")
         executive.append("Customer accounts have not been independently verified.")
     if not executive:
         executive.append("No supported cross-source conclusion.")
