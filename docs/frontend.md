@@ -1,6 +1,8 @@
 # Frontend handoff · v2
 
-After [installation](../README.md#run-locally), run `.venv/bin/python -m review_api --fixtures --master` and leave it running. The trusted local base is `http://127.0.0.1:8010`. In a second terminal run `.venv/bin/python -m scripts.smoke`. It starts a synthetic investigation through MCP, polls, compares HTTP results and verifies the bytes of every image. Stop the server with Ctrl-C.
+Use the [README server](../README.md#run-locally) if it is already running. Otherwise, after installation, run `.venv/bin/python -m review_api --fixtures --master` from the repository root. Leave it running at `http://127.0.0.1:8010`.
+
+In a second terminal, open the same directory and run `.venv/bin/python -m scripts.smoke`. It starts a synthetic investigation through MCP, polls, compares HTTP results and verifies the bytes of every image. Stop the server with Ctrl-C.
 
 ## Wire contract
 

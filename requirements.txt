@@ -1,5 +1,10 @@
-# Official Python MCP SDK, pinned to the version tested with this project.
+# Direct dependencies for Python 3.12, including the demo and tests.
+httpx2==2.18.4
+jsonschema==4.26.0
 mcp==2.3.0
-playwright==1.64.1
 Pillow==13.0.0
+playwright==1.64.1
+# Pydantic's Decimal serialization schema must match the published v2 contract.
+pydantic==2.14.4
+starlette==1.11.2
 uvicorn==0.58.0

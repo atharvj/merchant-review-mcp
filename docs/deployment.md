@@ -2,7 +2,7 @@
 
 ## Local Docker
 
-From the repository root, run the following with Docker running. The image pins Python and direct dependencies. Playwright installs its matching Chromium headless shell and Linux libraries. System packages, including Tesseract English and Liberation fonts, follow the Debian security repositories. Record the built digest for an immutable deployment.
+Start Docker and run these commands from the repository root. Docker installs Python and the same `requirements.txt` used by the local demo and CI. Rebuild the image whenever that file changes. The image includes Chromium, its Linux libraries, Tesseract with English data and Liberation fonts. System package versions follow Debian updates.
 
 ```sh
 docker build -t review-m6:local .

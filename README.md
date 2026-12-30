@@ -29,7 +29,9 @@ PLAYWRIGHT_BROWSERS_PATH="$PWD/.playwright-browsers" .venv/bin/python -m playwri
 .venv/bin/python -m investigation --replay refunds
 ```
 
-The CLI writes JSON and original images to `screenshots/master/`. For the API, leave this running in one terminal.
+The demo prints `completed` and saves JSON and images under `screenshots/master/`. If you already have a virtual environment, rerun the install command for `requirements.txt` to match the published schemas.
+
+To run the tests, use `.venv/bin/python -m unittest discover`. No server is required. To try the API, leave this command running in one terminal.
 
 ```sh
 .venv/bin/python -m review_api --fixtures --master --website --pricing --reviews
