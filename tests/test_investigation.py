@@ -14,6 +14,7 @@ from investigation.agent import Agent
 from investigation.fixtures import DIRECTORY, change, scenario
 from investigation.schema import Request, Run, replay
 from review_api.__main__ import install, settings
+from review_api.samples import CASES
 from review_api.service import Problem, ReviewService
 
 
@@ -29,6 +30,16 @@ class Master(unittest.IsolatedAsyncioTestCase):
             transport=ASGITransport(app=self.server.streamable_http_app()), base_url="http://127.0.0.1:8010"
         )
         self.addAsyncCleanup(self.http.aclose)
+
+    async def test_legacy_mcp_envelope(self):
+        async with Client(self.server, read_timeout_seconds=60) as client:
+            payload = CASES["returns"].model_dump(mode="json")
+            response = await client.call_tool("start_review", {"request": payload})
+            run_id = response.structured_content["run_id"]
+            await asyncio.gather(*self.s.tasks)
+            result = await client.call_tool("get_review", {"run_id": run_id})
+            self.assertEqual(result.structured_content["schema_version"], "1.0")
+            self.assertEqual(result.structured_content, (await self.http.get("/v1/reviews/"+run_id)).json())
 
     async def test_lanes(self):
         # Hold a website slot and prove other specialists can run concurrently.

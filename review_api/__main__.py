@@ -33,7 +33,8 @@ def install(
     service.master_enabled = master
     service.live_enabled = master and live
     guard = TransportSecurityMiddleware(security)
-    result_type = Run | MasterRun if master else Run
+    # MCP wraps union results under an extra 'result' key. Preserve flat v1 run envelopes.
+    result_type = dict[str, object] if master else Run
     if master:
 
         @mcp.tool(
@@ -62,12 +63,14 @@ def install(
     )
     async def start_review(request: ReviewRequest) -> result_type:
         """Queue a v1 fixture or a live investigation if explicitly enabled."""
-        return service.start(request)
+        run = service.start(request)
+        return run.model_dump(mode="json") if master else run
 
     @mcp.tool(annotations=read)
     async def get_review(run_id: str) -> result_type:
         """Poll a local report using its run ID."""
-        return service.get(run_id)
+        run = service.get(run_id)
+        return run.model_dump(mode="json") if master else run
 
     @mcp.tool(annotations=read)
     async def get_review_image(run_id: str, evidence_id: str) -> CallToolResult:
