@@ -1,0 +1,3143 @@
+{
+  "$defs": {
+    "Attempt": {
+      "additionalProperties": false,
+      "properties": {
+        "via": {
+          "title": "Via",
+          "type": "string"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "maxLength": 2048,
+              "pattern": "^https://([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,63}(/[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*)*/?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Url"
+        },
+        "sample": {
+          "default": "general",
+          "enum": [
+            "general",
+            "targeted"
+          ],
+          "title": "Sample",
+          "type": "string"
+        },
+        "visit": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Visit"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "status": {
+          "default": "unavailable",
+          "title": "Status",
+          "type": "string"
+        },
+        "identity": {
+          "default": "unchecked",
+          "enum": [
+            "matched",
+            "uncertain",
+            "different",
+            "operator-declared",
+            "unchecked"
+          ],
+          "title": "Identity",
+          "type": "string"
+        },
+        "signals": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Signals",
+          "type": "array"
+        },
+        "kind": {
+          "default": "unknown",
+          "title": "Kind",
+          "type": "string"
+        },
+        "located": {
+          "default": 0,
+          "title": "Located",
+          "type": "integer"
+        },
+        "incomplete": {
+          "default": 0,
+          "title": "Incomplete",
+          "type": "integer"
+        },
+        "evidence_ids": {
+          "default": [],
+          "items": {
+            "pattern": "^[a-z][a-z0-9-]{0,63}$",
+            "type": "string"
+          },
+          "title": "Evidence Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "via"
+      ],
+      "title": "Attempt",
+      "type": "object"
+    },
+    "Candidate": {
+      "additionalProperties": false,
+      "properties": {
+        "listing": {
+          "$ref": "#/$defs/Listing"
+        },
+        "status": {
+          "enum": [
+            "accepted",
+            "rejected",
+            "uncertain"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "reason": {
+          "pattern": "^[a-z][a-z0-9-]{0,63}$",
+          "title": "Reason",
+          "type": "string"
+        },
+        "item_delta": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Item Delta"
+        },
+        "percent_delta": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Percent Delta"
+        },
+        "delivered_delta": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Delivered Delta"
+        }
+      },
+      "required": [
+        "listing",
+        "status",
+        "reason"
+      ],
+      "title": "Candidate",
+      "type": "object"
+    },
+    "Entry": {
+      "additionalProperties": false,
+      "properties": {
+        "specialist": {
+          "enum": [
+            "website",
+            "pricing",
+            "reviews",
+            "seller",
+            "images"
+          ],
+          "title": "Specialist",
+          "type": "string"
+        },
+        "local_id": {
+          "pattern": "^[a-z][a-z0-9-]{0,63}$",
+          "title": "Local Id",
+          "type": "string"
+        },
+        "source_url": {
+          "maxLength": 2048,
+          "pattern": "^https://([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,63}(/[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*)*/?$",
+          "title": "Source Url",
+          "type": "string"
+        },
+        "final_url": {
+          "anyOf": [
+            {
+              "maxLength": 2048,
+              "pattern": "^https://([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,63}(/[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*)*/?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Final Url"
+        },
+        "captured_at": {
+          "format": "date-time",
+          "title": "Captured At",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "browser",
+            "operator",
+            "api"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "mime": {
+          "enum": [
+            "image/png",
+            "image/jpeg"
+          ],
+          "title": "Mime",
+          "type": "string"
+        },
+        "duplicate_of": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9-]{0,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duplicate Of"
+        }
+      },
+      "required": [
+        "specialist",
+        "local_id",
+        "source_url",
+        "final_url",
+        "captured_at",
+        "sha256",
+        "kind",
+        "mime"
+      ],
+      "title": "Entry",
+      "type": "object"
+    },
+    "Evidence": {
+      "additionalProperties": false,
+      "properties": {
+        "source_url": {
+          "maxLength": 2048,
+          "pattern": "^https://([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,63}(/[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*)*/?$",
+          "title": "Source Url",
+          "type": "string"
+        },
+        "final_url": {
+          "anyOf": [
+            {
+              "maxLength": 2048,
+              "pattern": "^https://([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,63}(/[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*)*/?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Final Url"
+        },
+        "captured_at": {
+          "format": "date-time",
+          "title": "Captured At",
+          "type": "string"
+        },
+        "capture_status": {
+          "enum": [
+            "observed",
+            "blocked",
+            "unavailable"
+          ],
+          "title": "Capture Status",
+          "type": "string"
+        },
+        "excerpt": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Excerpt"
+        },
+        "image": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ImageRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "source_url",
+        "final_url",
+        "captured_at",
+        "capture_status",
+        "excerpt",
+        "image"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    },
+    "Funnel": {
+      "additionalProperties": false,
+      "properties": {
+        "products_selected": {
+          "title": "Products Selected",
+          "type": "integer"
+        },
+        "search_queries": {
+          "title": "Search Queries",
+          "type": "integer"
+        },
+        "catalog_queries": {
+          "default": 0,
+          "title": "Catalog Queries",
+          "type": "integer"
+        },
+        "raw_web_results": {
+          "title": "Raw Web Results",
+          "type": "integer"
+        },
+        "candidates": {
+          "title": "Candidates",
+          "type": "integer"
+        },
+        "relevant": {
+          "title": "Relevant",
+          "type": "integer"
+        },
+        "authorized": {
+          "title": "Authorized",
+          "type": "integer"
+        },
+        "retrieved": {
+          "title": "Retrieved",
+          "type": "integer"
+        },
+        "extracted": {
+          "title": "Extracted",
+          "type": "integer"
+        },
+        "identity_matches": {
+          "title": "Identity Matches",
+          "type": "integer"
+        },
+        "independent_sellers": {
+          "title": "Independent Sellers",
+          "type": "integer"
+        },
+        "retailer_quotes": {
+          "title": "Retailer Quotes",
+          "type": "integer"
+        },
+        "comparison_quotes": {
+          "title": "Comparison Quotes",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "products_selected",
+        "search_queries",
+        "raw_web_results",
+        "candidates",
+        "relevant",
+        "authorized",
+        "retrieved",
+        "extracted",
+        "identity_matches",
+        "independent_sellers",
+        "retailer_quotes",
+        "comparison_quotes"
+      ],
+      "title": "Funnel",
+      "type": "object"
+    },
+    "Hop": {
+      "additionalProperties": false,
+      "properties": {
+        "url": {
+          "maxLength": 2048,
+          "pattern": "^https://([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,63}(/[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*)*/?$",
+          "title": "Url",
+          "type": "string"
+        },
+        "status": {
+          "title": "Status",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "url",
+        "status"
+      ],
+      "title": "Hop",
+      "type": "object"
+    },
+    "Identity": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "brand": {
+          "default": "",
+          "title": "Brand",
+          "type": "string"
+        },
+        "manufacturer": {
+          "default": "",
+          "title": "Manufacturer",
+          "type": "string"
+        },
+        "model": {
+          "default": "",
+          "title": "Model",
+          "type": "string"
+        },
+        "gtin": {
+          "default": "",
+          "title": "Gtin",
+          "type": "string"
+        },
+        "mpn": {
+          "default": "",
+          "title": "Mpn",
+          "type": "string"
+        },
+        "sku": {
+          "default": "",
+          "title": "Sku",
+          "type": "string"
+        },
+        "condition": {
+          "default": "",
+          "title": "Condition",
+          "type": "string"
+        },
+        "size": {
+          "default": "",
+          "title": "Size",
+          "type": "string"
+        },
+        "capacity": {
+          "default": "",
+          "title": "Capacity",
+          "type": "string"
+        },
+        "color": {
+          "default": "",
+          "title": "Color",
+          "type": "string"
+        },
+        "generation": {
+          "default": "",
+          "title": "Generation",
+          "type": "string"
+        },
+        "pack": {
+          "default": "",
+          "title": "Pack",
+          "type": "string"
+        },
+        "region": {
+          "default": "",
+          "title": "Region",
+          "type": "string"
+        },
+        "bundle": {
+          "default": "",
+          "title": "Bundle",
+          "type": "string"
+        },
+        "kind": {
+          "default": "",
+          "title": "Kind",
+          "type": "string"
+        },
+        "variant": {
+          "default": "",
+          "title": "Variant",
+          "type": "string"
+        }
+      },
+      "title": "Identity",
+      "type": "object"
+    },
+    "ImageRef": {
+      "additionalProperties": false,
+      "properties": {
+        "original": {
+          "pattern": "^[a-z][a-z0-9-]{0,63}$",
+          "title": "Original",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "original",
+        "sha256"
+      ],
+      "title": "ImageRef",
+      "type": "object"
+    },
+    "Incident": {
+      "additionalProperties": false,
+      "properties": {
+        "category": {
+          "pattern": "^[a-z][a-z0-9-]{0,63}$",
+          "title": "Category",
+          "type": "string"
+        },
+        "subject": {
+          "enum": [
+            "seller",
+            "delivery",
+            "product",
+            "billing",
+            "refund"
+          ],
+          "title": "Subject",
+          "type": "string"
+        },
+        "quote": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Quote",
+          "type": "string"
+        },
+        "evidence_id": {
+          "pattern": "^[a-z][a-z0-9-]{0,63}$",
+          "title": "Evidence Id",
+          "type": "string"
+        },
+        "transaction": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Transaction"
+        },
+        "status": {
+          "enum": [
+            "resolved",
+            "unresolved",
+            "unknown"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "remedy": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Remedy"
+        },
+        "support": {
+          "default": "rules",
+          "enum": [
+            "rules",
+            "model",
+            "both"
+          ],
+          "title": "Support",
+          "type": "string"
+        }
+      },
+      "required": [
+        "category",
+        "subject",
+        "quote",
+        "evidence_id",
+        "status"
+      ],
+      "title": "Incident",
+      "type": "object"
+    },
+    "Investigation": {
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "enum": [
+            "live",
+            "replay"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "merchant_name": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Merchant Name",
+          "type": "string"
+        },
+        "storefront_url": {
+          "maxLength": 2048,
+          "pattern": "^https://([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,63}(/[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*)*/?$",
+          "title": "Storefront Url",
+          "type": "string"
+        },
+        "case_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Case Id"
+        }
+      },
+      "required": [
+        "mode",
+        "merchant_name",
+        "storefront_url"
+      ],
+      "title": "Investigation",
+      "type": "object"
+    },
+    "Listing": {
+      "additionalProperties": false,
+      "properties": {
+        "url": {
+          "anyOf": [
+            {
+              "maxLength": 2048,
+              "pattern": "^https://([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,63}(/[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*)*/?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Url"
+        },
+        "final_url": {
+          "anyOf": [
+            {
+              "maxLength": 2048,
+              "pattern": "^https://([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,63}(/[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*)*/?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Final Url"
+        },
+        "source": {
+          "default": "unavailable",
+          "enum": [
+            "browser",
+            "api",
+            "lead",
+            "unavailable"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "origin": {
+          "default": "storefront",
+          "title": "Origin",
+          "type": "string"
+        },
+        "product": {
+          "$ref": "#/$defs/Identity",
+          "default": {
+            "name": "",
+            "brand": "",
+            "manufacturer": "",
+            "model": "",
+            "gtin": "",
+            "mpn": "",
+            "sku": "",
+            "condition": "",
+            "size": "",
+            "capacity": "",
+            "color": "",
+            "generation": "",
+            "pack": "",
+            "region": "",
+            "bundle": "",
+            "kind": "",
+            "variant": ""
+          }
+        },
+        "seller": {
+          "default": "",
+          "title": "Seller",
+          "type": "string"
+        },
+        "provider_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Provider Id"
+        },
+        "response_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Response Sha256"
+        },
+        "quoted_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Quoted At"
+        },
+        "deal_link": {
+          "anyOf": [
+            {
+              "pattern": "^https://www\\.cheapshark\\.com/redirect\\?dealID=[a-zA-Z0-9%+_=-]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Deal Link"
+        },
+        "metadata_fields": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Metadata Fields",
+          "type": "array"
+        },
+        "price": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Price"
+        },
+        "currency": {
+          "default": "",
+          "pattern": "^([A-Z]{3})?$",
+          "title": "Currency",
+          "type": "string"
+        },
+        "shipping": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Shipping"
+        },
+        "available": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Available"
+        },
+        "restrictions": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Restrictions",
+          "type": "array"
+        },
+        "issues": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Issues",
+          "type": "array"
+        },
+        "evidence_id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9-]{0,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Evidence Id"
+        }
+      },
+      "required": [
+        "url"
+      ],
+      "title": "Listing",
+      "type": "object"
+    },
+    "Metrics": {
+      "additionalProperties": false,
+      "properties": {
+        "sellers": {
+          "title": "Sellers",
+          "type": "integer"
+        },
+        "threshold_percent": {
+          "title": "Threshold Percent",
+          "type": "string"
+        },
+        "low": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Low"
+        },
+        "high": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "High"
+        },
+        "median": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Median"
+        },
+        "mean": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mean"
+        },
+        "absolute_delta": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Absolute Delta"
+        },
+        "deviation_percent": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Deviation Percent"
+        },
+        "review_price": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Review Price"
+        }
+      },
+      "required": [
+        "sellers",
+        "threshold_percent"
+      ],
+      "title": "Metrics",
+      "type": "object"
+    },
+    "Observation": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "observed_fact",
+            "customer_allegation",
+            "interpretation"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "evidence_ids": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9-]{0,63}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Evidence Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "text",
+        "evidence_ids"
+      ],
+      "title": "Observation",
+      "type": "object"
+    },
+    "Offer": {
+      "additionalProperties": false,
+      "properties": {
+        "seller": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Seller",
+          "type": "string"
+        },
+        "item": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Item",
+          "type": "string"
+        },
+        "price": {
+          "exclusiveMinimum": 0,
+          "title": "Price",
+          "type": "number"
+        },
+        "role": {
+          "enum": [
+            "storefront",
+            "comparable",
+            "excluded"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "reason": {
+          "pattern": "^[a-z][a-z0-9-]{0,63}$",
+          "title": "Reason",
+          "type": "string"
+        },
+        "evidence_id": {
+          "pattern": "^[a-z][a-z0-9-]{0,63}$",
+          "title": "Evidence Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "seller",
+        "item",
+        "price",
+        "role",
+        "reason",
+        "evidence_id"
+      ],
+      "title": "Offer",
+      "type": "object"
+    },
+    "Plan": {
+      "additionalProperties": false,
+      "properties": {
+        "first": {
+          "enum": [
+            "pricing",
+            "reviews"
+          ],
+          "title": "First",
+          "type": "string"
+        },
+        "follow_up": {
+          "enum": [
+            "check-seller",
+            "check-images",
+            "verify-price",
+            "none"
+          ],
+          "title": "Follow Up",
+          "type": "string"
+        },
+        "focus": {
+          "enum": [
+            "identity",
+            "terms",
+            "price",
+            "fulfillment"
+          ],
+          "title": "Focus",
+          "type": "string"
+        }
+      },
+      "required": [
+        "first",
+        "follow_up",
+        "focus"
+      ],
+      "title": "Plan",
+      "type": "object"
+    },
+    "PriceReport": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "run_id": {
+          "format": "uuid",
+          "title": "Run Id",
+          "type": "string"
+        },
+        "request": {
+          "$ref": "#/$defs/PriceRequest"
+        },
+        "selection": {
+          "title": "Selection",
+          "type": "string"
+        },
+        "reasoning": {
+          "title": "Reasoning",
+          "type": "string"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "products": {
+          "items": {
+            "$ref": "#/$defs/pricing__compare__Comparison"
+          },
+          "title": "Products",
+          "type": "array"
+        },
+        "visits": {
+          "items": {
+            "$ref": "#/$defs/Visit"
+          },
+          "title": "Visits",
+          "type": "array"
+        },
+        "evidence": {
+          "patternProperties": {
+            "^[a-z][a-z0-9-]{0,63}$": {
+              "$ref": "#/$defs/Evidence"
+            }
+          },
+          "title": "Evidence",
+          "type": "object"
+        },
+        "searches": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Searches",
+          "type": "array"
+        },
+        "provider_calls": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Provider Calls",
+          "type": "array"
+        },
+        "duration_seconds": {
+          "title": "Duration Seconds",
+          "type": "number"
+        },
+        "gaps": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Gaps",
+          "type": "array"
+        },
+        "funnel": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Funnel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "pending_urls": {
+          "default": [],
+          "items": {
+            "maxLength": 2048,
+            "pattern": "^https://([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,63}(/[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*)*/?$",
+            "type": "string"
+          },
+          "title": "Pending Urls",
+          "type": "array"
+        }
+      },
+      "required": [
+        "run_id",
+        "request",
+        "selection",
+        "reasoning",
+        "created_at",
+        "products",
+        "visits",
+        "evidence",
+        "searches",
+        "provider_calls",
+        "duration_seconds",
+        "gaps"
+      ],
+      "title": "PriceReport",
+      "type": "object"
+    },
+    "PriceRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "enum": [
+            "automatic",
+            "manual",
+            "replay"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "merchant_name": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Merchant Name",
+          "type": "string"
+        },
+        "storefront_url": {
+          "maxLength": 2048,
+          "pattern": "^https://([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,63}(/[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*)*/?$",
+          "title": "Storefront Url",
+          "type": "string"
+        },
+        "product_urls": {
+          "items": {
+            "maxLength": 2048,
+            "pattern": "^https://([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,63}(/[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*)*/?$",
+            "type": "string"
+          },
+          "maxItems": 3,
+          "title": "Product Urls",
+          "type": "array"
+        },
+        "competitor_urls": {
+          "items": {
+            "maxLength": 2048,
+            "pattern": "^https://([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,63}(/[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*)*/?$",
+            "type": "string"
+          },
+          "maxItems": 8,
+          "title": "Competitor Urls",
+          "type": "array"
+        },
+        "case_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Case Id"
+        },
+        "threshold_percent": {
+          "default": "25",
+          "title": "Threshold Percent",
+          "type": "string"
+        }
+      },
+      "required": [
+        "mode",
+        "merchant_name",
+        "storefront_url"
+      ],
+      "title": "PriceRequest",
+      "type": "object"
+    },
+    "Pricing": {
+      "additionalProperties": false,
+      "properties": {
+        "coverage": {
+          "enum": [
+            "covered",
+            "limited",
+            "unverified",
+            "not_applicable"
+          ],
+          "title": "Coverage",
+          "type": "string"
+        },
+        "reason_codes": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9-]{0,63}$",
+            "type": "string"
+          },
+          "title": "Reason Codes",
+          "type": "array"
+        },
+        "observations": {
+          "items": {
+            "$ref": "#/$defs/Observation"
+          },
+          "title": "Observations",
+          "type": "array"
+        },
+        "currency": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Z]{3}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Currency"
+        },
+        "offers": {
+          "items": {
+            "$ref": "#/$defs/Offer"
+          },
+          "title": "Offers",
+          "type": "array"
+        },
+        "sample_median": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Sample Median"
+        },
+        "difference_percent": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Difference Percent"
+        }
+      },
+      "required": [
+        "coverage",
+        "reason_codes",
+        "observations",
+        "currency",
+        "offers",
+        "sample_median",
+        "difference_percent"
+      ],
+      "title": "Pricing",
+      "type": "object"
+    },
+    "Progress": {
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "default": "queued",
+          "enum": [
+            "queued",
+            "running",
+            "completed",
+            "partial",
+            "unavailable",
+            "not-applicable",
+            "failed",
+            "cancelled",
+            "timeout"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "detail": {
+          "default": "",
+          "title": "Detail",
+          "type": "string"
+        }
+      },
+      "title": "Progress",
+      "type": "object"
+    },
+    "Proof": {
+      "additionalProperties": false,
+      "properties": {
+        "source_url": {
+          "maxLength": 2048,
+          "pattern": "^https://([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,63}(/[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*)*/?$",
+          "title": "Source Url",
+          "type": "string"
+        },
+        "final_url": {
+          "anyOf": [
+            {
+              "maxLength": 2048,
+              "pattern": "^https://([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,63}(/[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*)*/?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Final Url"
+        },
+        "captured_at": {
+          "format": "date-time",
+          "title": "Captured At",
+          "type": "string"
+        },
+        "capture_status": {
+          "enum": [
+            "observed",
+            "blocked",
+            "unavailable"
+          ],
+          "title": "Capture Status",
+          "type": "string"
+        },
+        "excerpt": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Excerpt"
+        },
+        "image": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ImageRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "platform": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Platform",
+          "type": "string"
+        },
+        "origin": {
+          "enum": [
+            "browser",
+            "operator"
+          ],
+          "title": "Origin",
+          "type": "string"
+        },
+        "mime": {
+          "default": "image/png",
+          "enum": [
+            "image/png",
+            "image/jpeg"
+          ],
+          "title": "Mime",
+          "type": "string"
+        },
+        "operator_date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Operator Date"
+        },
+        "scroll_y": {
+          "default": 0,
+          "title": "Scroll Y",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "source_url",
+        "final_url",
+        "captured_at",
+        "capture_status",
+        "excerpt",
+        "image",
+        "platform",
+        "origin"
+      ],
+      "title": "Proof",
+      "type": "object"
+    },
+    "QuoteSample": {
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "const": "third-party-api",
+          "default": "third-party-api",
+          "title": "Source",
+          "type": "string"
+        },
+        "provider": {
+          "const": "cheapshark",
+          "default": "cheapshark",
+          "title": "Provider",
+          "type": "string"
+        },
+        "currency": {
+          "const": "USD",
+          "default": "USD",
+          "title": "Currency",
+          "type": "string"
+        },
+        "sellers": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Sellers",
+          "type": "array"
+        },
+        "median": {
+          "title": "Median",
+          "type": "string"
+        },
+        "deviation_percent": {
+          "title": "Deviation Percent",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sellers",
+        "median",
+        "deviation_percent"
+      ],
+      "title": "QuoteSample",
+      "type": "object"
+    },
+    "Relationship": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "pattern": "^[a-z][a-z0-9-]{0,63}$",
+          "title": "Code",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "explanation": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Explanation",
+          "type": "string"
+        },
+        "basis": {
+          "enum": [
+            "merchant-statements",
+            "customer-allegations",
+            "observed-prices",
+            "potential-contradiction",
+            "positive-evidence",
+            "open-question"
+          ],
+          "title": "Basis",
+          "type": "string"
+        },
+        "relevance": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Relevance",
+          "type": "string"
+        },
+        "evidence_ids": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9-]{0,63}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "counterevidence": {
+          "default": [],
+          "items": {
+            "pattern": "^[a-z][a-z0-9-]{0,63}$",
+            "type": "string"
+          },
+          "title": "Counterevidence",
+          "type": "array"
+        },
+        "limitation": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Limitation",
+          "type": "string"
+        },
+        "question": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Question",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "title",
+        "explanation",
+        "basis",
+        "relevance",
+        "evidence_ids",
+        "limitation",
+        "question"
+      ],
+      "title": "Relationship",
+      "type": "object"
+    },
+    "Report": {
+      "additionalProperties": false,
+      "properties": {
+        "run_id": {
+          "format": "uuid",
+          "title": "Run Id",
+          "type": "string"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "request": {
+          "$ref": "#/$defs/reviews__schema__Request"
+        },
+        "attempts": {
+          "items": {
+            "$ref": "#/$defs/Attempt"
+          },
+          "title": "Attempts",
+          "type": "array"
+        },
+        "reviews": {
+          "$ref": "#/$defs/Reviews"
+        },
+        "records": {
+          "items": {
+            "$ref": "#/$defs/Review"
+          },
+          "title": "Records",
+          "type": "array"
+        },
+        "summary": {
+          "$ref": "#/$defs/Summary"
+        },
+        "evidence": {
+          "patternProperties": {
+            "^[a-z][a-z0-9-]{0,63}$": {
+              "$ref": "#/$defs/Proof"
+            }
+          },
+          "title": "Evidence",
+          "type": "object"
+        },
+        "gaps": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Gaps",
+          "type": "array"
+        },
+        "limitations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Limitations",
+          "type": "array"
+        },
+        "seconds": {
+          "title": "Seconds",
+          "type": "number"
+        },
+        "requests": {
+          "title": "Requests",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "run_id",
+        "created_at",
+        "request",
+        "attempts",
+        "reviews",
+        "records",
+        "summary",
+        "evidence",
+        "gaps",
+        "limitations",
+        "seconds",
+        "requests"
+      ],
+      "title": "Report",
+      "type": "object"
+    },
+    "Result": {
+      "additionalProperties": false,
+      "properties": {
+        "environment": {
+          "enum": [
+            "synthetic",
+            "live"
+          ],
+          "title": "Environment",
+          "type": "string"
+        },
+        "seller": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Seller"
+        },
+        "checkout": {
+          "anyOf": [
+            {
+              "maxLength": 2048,
+              "pattern": "^https://([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,63}(/[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*)*/?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Checkout"
+        },
+        "identity_basis": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Identity Basis",
+          "type": "array"
+        },
+        "executive_summary": {
+          "title": "Executive Summary",
+          "type": "string"
+        },
+        "coverage": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Coverage",
+          "type": "object"
+        },
+        "limitations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Limitations",
+          "type": "array"
+        },
+        "questions": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Questions",
+          "type": "array"
+        },
+        "decisions": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Decisions",
+          "type": "array"
+        },
+        "plan": {
+          "$ref": "#/$defs/Plan"
+        },
+        "synthesis": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Synthesis"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "website": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WebsiteReport"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "pricing": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PriceReport"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "reviews": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Report"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "seller_reviews": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Report"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "approved_images": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Report"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "relationships": {
+          "items": {
+            "$ref": "#/$defs/Relationship"
+          },
+          "title": "Relationships",
+          "type": "array"
+        },
+        "evidence": {
+          "patternProperties": {
+            "^[a-z][a-z0-9-]{0,63}$": {
+              "$ref": "#/$defs/Entry"
+            }
+          },
+          "title": "Evidence",
+          "type": "object"
+        },
+        "usage": {
+          "$ref": "#/$defs/Usage"
+        }
+      },
+      "required": [
+        "environment",
+        "seller",
+        "checkout",
+        "identity_basis",
+        "executive_summary",
+        "coverage",
+        "limitations",
+        "questions",
+        "decisions",
+        "plan",
+        "relationships",
+        "evidence",
+        "usage"
+      ],
+      "title": "Result",
+      "type": "object"
+    },
+    "Review": {
+      "additionalProperties": false,
+      "properties": {
+        "review_id": {
+          "title": "Review Id",
+          "type": "string"
+        },
+        "source_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Id"
+        },
+        "evidence_id": {
+          "pattern": "^[a-z][a-z0-9-]{0,63}$",
+          "title": "Evidence Id",
+          "type": "string"
+        },
+        "box": {
+          "maxItems": 4,
+          "minItems": 4,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Box",
+          "type": "array"
+        },
+        "body": {
+          "maxLength": 4000,
+          "minLength": 1,
+          "title": "Body",
+          "type": "string"
+        },
+        "kind": {
+          "title": "Kind",
+          "type": "string"
+        },
+        "origin": {
+          "enum": [
+            "browser-text",
+            "local-ocr"
+          ],
+          "title": "Origin",
+          "type": "string"
+        },
+        "sample": {
+          "default": "general",
+          "enum": [
+            "general",
+            "targeted"
+          ],
+          "title": "Sample",
+          "type": "string"
+        },
+        "posted": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Posted"
+        },
+        "date_label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Date Label"
+        },
+        "rating": {
+          "anyOf": [
+            {
+              "maximum": 5,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rating"
+        },
+        "response": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Response"
+        },
+        "status": {
+          "default": "included",
+          "enum": [
+            "included",
+            "duplicate",
+            "possible-duplicate",
+            "out-of-scope"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "duplicate_of": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duplicate Of"
+        },
+        "resolution": {
+          "default": "not-applicable",
+          "enum": [
+            "resolved",
+            "unresolved",
+            "unknown",
+            "mixed",
+            "not-applicable"
+          ],
+          "title": "Resolution",
+          "type": "string"
+        },
+        "method": {
+          "default": "not-analyzed",
+          "title": "Method",
+          "type": "string"
+        },
+        "findings": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/reviews__schema__Finding"
+          },
+          "title": "Findings",
+          "type": "array"
+        },
+        "incidents": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Incident"
+          },
+          "title": "Incidents",
+          "type": "array"
+        },
+        "disagreements": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Disagreements",
+          "type": "array"
+        }
+      },
+      "required": [
+        "review_id",
+        "evidence_id",
+        "box",
+        "body",
+        "kind",
+        "origin"
+      ],
+      "title": "Review",
+      "type": "object"
+    },
+    "Reviews": {
+      "additionalProperties": false,
+      "properties": {
+        "coverage": {
+          "enum": [
+            "covered",
+            "limited",
+            "unverified",
+            "not_applicable"
+          ],
+          "title": "Coverage",
+          "type": "string"
+        },
+        "reason_codes": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9-]{0,63}$",
+            "type": "string"
+          },
+          "title": "Reason Codes",
+          "type": "array"
+        },
+        "observations": {
+          "items": {
+            "$ref": "#/$defs/Observation"
+          },
+          "title": "Observations",
+          "type": "array"
+        },
+        "written_count": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Written Count"
+        },
+        "complaint_count": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Complaint Count"
+        }
+      },
+      "required": [
+        "coverage",
+        "reason_codes",
+        "observations",
+        "written_count",
+        "complaint_count"
+      ],
+      "title": "Reviews",
+      "type": "object"
+    },
+    "Section": {
+      "additionalProperties": false,
+      "properties": {
+        "coverage": {
+          "enum": [
+            "covered",
+            "limited",
+            "unverified",
+            "not_applicable"
+          ],
+          "title": "Coverage",
+          "type": "string"
+        },
+        "reason_codes": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9-]{0,63}$",
+            "type": "string"
+          },
+          "title": "Reason Codes",
+          "type": "array"
+        },
+        "observations": {
+          "items": {
+            "$ref": "#/$defs/Observation"
+          },
+          "title": "Observations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "coverage",
+        "reason_codes",
+        "observations"
+      ],
+      "title": "Section",
+      "type": "object"
+    },
+    "Summary": {
+      "additionalProperties": false,
+      "properties": {
+        "raw": {
+          "title": "Raw",
+          "type": "integer"
+        },
+        "unique": {
+          "title": "Unique",
+          "type": "integer"
+        },
+        "excluded_duplicates": {
+          "title": "Excluded Duplicates",
+          "type": "integer"
+        },
+        "uncertain_duplicates": {
+          "title": "Uncertain Duplicates",
+          "type": "integer"
+        },
+        "out_of_scope": {
+          "title": "Out Of Scope",
+          "type": "integer"
+        },
+        "ratings": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Ratings",
+          "type": "object"
+        },
+        "date_range": {
+          "items": {
+            "format": "date",
+            "type": "string"
+          },
+          "title": "Date Range",
+          "type": "array"
+        },
+        "supporting_reviews": {
+          "additionalProperties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "title": "Supporting Reviews",
+          "type": "object"
+        },
+        "category_counts": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Category Counts",
+          "type": "object"
+        },
+        "recurring": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Recurring",
+          "type": "array"
+        },
+        "incident_counts": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "default": {},
+          "title": "Incident Counts",
+          "type": "object"
+        },
+        "resolution_counts": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Resolution Counts",
+          "type": "object"
+        },
+        "mixed": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Mixed",
+          "type": "array"
+        },
+        "targeted": {
+          "title": "Targeted",
+          "type": "integer"
+        },
+        "recent": {
+          "additionalProperties": true,
+          "title": "Recent",
+          "type": "object"
+        },
+        "questions": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Questions",
+          "type": "array"
+        }
+      },
+      "required": [
+        "raw",
+        "unique",
+        "excluded_duplicates",
+        "uncertain_duplicates",
+        "out_of_scope",
+        "ratings",
+        "date_range",
+        "supporting_reviews",
+        "category_counts",
+        "recurring",
+        "resolution_counts",
+        "mixed",
+        "targeted",
+        "recent",
+        "questions"
+      ],
+      "title": "Summary",
+      "type": "object"
+    },
+    "Synthesis": {
+      "additionalProperties": false,
+      "properties": {
+        "lead": {
+          "pattern": "^[a-z][a-z0-9-]{0,63}$",
+          "title": "Lead",
+          "type": "string"
+        },
+        "evidence_ids": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9-]{0,63}$",
+            "type": "string"
+          },
+          "maxItems": 12,
+          "minItems": 1,
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "question_for": {
+          "pattern": "^[a-z][a-z0-9-]{0,63}$",
+          "title": "Question For",
+          "type": "string"
+        }
+      },
+      "required": [
+        "lead",
+        "evidence_ids",
+        "question_for"
+      ],
+      "title": "Synthesis",
+      "type": "object"
+    },
+    "Usage": {
+      "additionalProperties": false,
+      "properties": {
+        "documents": {
+          "default": 0,
+          "title": "Documents",
+          "type": "integer"
+        },
+        "reused": {
+          "default": 0,
+          "title": "Reused",
+          "type": "integer"
+        },
+        "search_calls": {
+          "default": 0,
+          "title": "Search Calls",
+          "type": "integer"
+        },
+        "model_attempts": {
+          "default": 0,
+          "title": "Model Attempts",
+          "type": "integer"
+        },
+        "model_accepted": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Model Accepted",
+          "type": "array"
+        },
+        "mode": {
+          "default": "deterministic",
+          "enum": [
+            "deterministic",
+            "local-assisted",
+            "fallback"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "seconds": {
+          "default": 0,
+          "title": "Seconds",
+          "type": "number"
+        }
+      },
+      "title": "Usage",
+      "type": "object"
+    },
+    "Visit": {
+      "additionalProperties": false,
+      "properties": {
+        "purpose": {
+          "title": "Purpose",
+          "type": "string"
+        },
+        "side": {
+          "default": "storefront",
+          "title": "Side",
+          "type": "string"
+        },
+        "link_text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Link Text"
+        },
+        "linked_from": {
+          "anyOf": [
+            {
+              "maxLength": 2048,
+              "pattern": "^https://([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,63}(/[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*)*/?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Linked From"
+        },
+        "target": {
+          "anyOf": [
+            {
+              "maxLength": 2048,
+              "pattern": "^https://([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,63}(/[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*)*/?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Target"
+        },
+        "hops": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Hop"
+          },
+          "title": "Hops",
+          "type": "array"
+        },
+        "final_url": {
+          "anyOf": [
+            {
+              "maxLength": 2048,
+              "pattern": "^https://([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,63}(/[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*)*/?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Final Url"
+        },
+        "stopped_before": {
+          "anyOf": [
+            {
+              "maxLength": 2048,
+              "pattern": "^https://([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,63}(/[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*)*/?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Stopped Before"
+        },
+        "outcome": {
+          "default": "unresolved",
+          "title": "Outcome",
+          "type": "string"
+        },
+        "evidence_ids": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "purpose",
+        "linked_from",
+        "target"
+      ],
+      "title": "Visit",
+      "type": "object"
+    },
+    "WebsiteReport": {
+      "additionalProperties": false,
+      "properties": {
+        "run_id": {
+          "format": "uuid",
+          "title": "Run Id",
+          "type": "string"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "request": {
+          "$ref": "#/$defs/Investigation"
+        },
+        "reasoning": {
+          "title": "Reasoning",
+          "type": "string"
+        },
+        "website": {
+          "$ref": "#/$defs/Section"
+        },
+        "visits": {
+          "items": {
+            "$ref": "#/$defs/Visit"
+          },
+          "title": "Visits",
+          "type": "array"
+        },
+        "findings": {
+          "items": {
+            "$ref": "#/$defs/website__policy__Finding"
+          },
+          "title": "Findings",
+          "type": "array"
+        },
+        "destination_domain": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Destination Domain"
+        },
+        "handoff": {
+          "enum": [
+            "unresolved",
+            "hosted-payment",
+            "marketplace",
+            "different-seller",
+            "same-seller",
+            "unknown"
+          ],
+          "title": "Handoff",
+          "type": "string"
+        },
+        "comparison": {
+          "$ref": "#/$defs/website__policy__Comparison"
+        },
+        "gaps": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Gaps",
+          "type": "array"
+        },
+        "questions": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Questions",
+          "type": "array"
+        },
+        "evidence": {
+          "patternProperties": {
+            "^[a-z][a-z0-9-]{0,63}$": {
+              "$ref": "#/$defs/Evidence"
+            }
+          },
+          "title": "Evidence",
+          "type": "object"
+        }
+      },
+      "required": [
+        "run_id",
+        "created_at",
+        "request",
+        "reasoning",
+        "website",
+        "visits",
+        "findings",
+        "destination_domain",
+        "handoff",
+        "comparison",
+        "gaps",
+        "questions",
+        "evidence"
+      ],
+      "title": "WebsiteReport",
+      "type": "object"
+    },
+    "investigation__schema__Request": {
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "default": "live",
+          "enum": [
+            "live",
+            "replay"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "merchant_name": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Merchant Name",
+          "type": "string"
+        },
+        "storefront_url": {
+          "maxLength": 2048,
+          "pattern": "^https://([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,63}(/[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*)*/?$",
+          "title": "Storefront Url",
+          "type": "string"
+        },
+        "location": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Location"
+        },
+        "business_type": {
+          "default": "unknown",
+          "enum": [
+            "unknown",
+            "service",
+            "retail",
+            "subscription"
+          ],
+          "title": "Business Type",
+          "type": "string"
+        },
+        "case_id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9-]{0,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Case Id"
+        },
+        "product_urls": {
+          "items": {
+            "maxLength": 2048,
+            "pattern": "^https://([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,63}(/[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*)*/?$",
+            "type": "string"
+          },
+          "maxItems": 3,
+          "title": "Product Urls",
+          "type": "array"
+        },
+        "competitor_urls": {
+          "items": {
+            "maxLength": 2048,
+            "pattern": "^https://([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,63}(/[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*)*/?$",
+            "type": "string"
+          },
+          "maxItems": 8,
+          "title": "Competitor Urls",
+          "type": "array"
+        },
+        "review_urls": {
+          "items": {
+            "maxLength": 2048,
+            "pattern": "^https://([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,63}(/[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*)*/?$",
+            "type": "string"
+          },
+          "maxItems": 5,
+          "title": "Review Urls",
+          "type": "array"
+        },
+        "screenshot_ids": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9-]{0,63}$",
+            "type": "string"
+          },
+          "maxItems": 4,
+          "title": "Screenshot Ids",
+          "type": "array"
+        },
+        "seller_review_url": {
+          "anyOf": [
+            {
+              "maxLength": 2048,
+              "pattern": "^https://([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,63}(/[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*)*/?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Seller Review Url"
+        }
+      },
+      "required": [
+        "merchant_name",
+        "storefront_url"
+      ],
+      "title": "Request",
+      "type": "object"
+    },
+    "pricing__compare__Comparison": {
+      "additionalProperties": false,
+      "properties": {
+        "api_only": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QuoteSample"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "merchant": {
+          "$ref": "#/$defs/Listing"
+        },
+        "candidates": {
+          "items": {
+            "$ref": "#/$defs/Candidate"
+          },
+          "title": "Candidates",
+          "type": "array"
+        },
+        "metrics": {
+          "$ref": "#/$defs/Metrics"
+        },
+        "pricing": {
+          "$ref": "#/$defs/Pricing"
+        },
+        "browser_verified_candidates": {
+          "title": "Browser Verified Candidates",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "merchant",
+        "candidates",
+        "metrics",
+        "pricing",
+        "browser_verified_candidates"
+      ],
+      "title": "Comparison",
+      "type": "object"
+    },
+    "reviews__schema__Finding": {
+      "additionalProperties": false,
+      "properties": {
+        "category": {
+          "pattern": "^[a-z][a-z0-9-]{0,63}$",
+          "title": "Category",
+          "type": "string"
+        },
+        "quote": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Quote",
+          "type": "string"
+        },
+        "evidence_id": {
+          "pattern": "^[a-z][a-z0-9-]{0,63}$",
+          "title": "Evidence Id",
+          "type": "string"
+        },
+        "basis": {
+          "enum": [
+            "customer-allegation",
+            "customer-account",
+            "interpretation"
+          ],
+          "title": "Basis",
+          "type": "string"
+        }
+      },
+      "required": [
+        "category",
+        "quote",
+        "evidence_id",
+        "basis"
+      ],
+      "title": "Finding",
+      "type": "object"
+    },
+    "reviews__schema__Request": {
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "enum": [
+            "automatic",
+            "manual",
+            "images",
+            "replay"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "merchant_name": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Merchant Name"
+        },
+        "storefront_url": {
+          "anyOf": [
+            {
+              "maxLength": 2048,
+              "pattern": "^https://([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,63}(/[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*)*/?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Storefront Url"
+        },
+        "location": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Location"
+        },
+        "address": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Address"
+        },
+        "category": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Category"
+        },
+        "product": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Product"
+        },
+        "seller_id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9-]{0,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Seller Id"
+        },
+        "review_urls": {
+          "items": {
+            "maxLength": 2048,
+            "pattern": "^https://([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,63}(/[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*)*/?$",
+            "type": "string"
+          },
+          "maxItems": 5,
+          "title": "Review Urls",
+          "type": "array"
+        },
+        "screenshot_ids": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9-]{0,63}$",
+            "type": "string"
+          },
+          "maxItems": 4,
+          "title": "Screenshot Ids",
+          "type": "array"
+        },
+        "case_id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9-]{0,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Case Id"
+        }
+      },
+      "required": [
+        "mode"
+      ],
+      "title": "Request",
+      "type": "object"
+    },
+    "website__policy__Comparison": {
+      "additionalProperties": false,
+      "properties": {
+        "outcome": {
+          "enum": [
+            "possible-conflict",
+            "consistent",
+            "exception",
+            "unresolved"
+          ],
+          "title": "Outcome",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "evidence_ids": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9-]{0,63}$",
+            "type": "string"
+          },
+          "title": "Evidence Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "outcome",
+        "reason",
+        "evidence_ids"
+      ],
+      "title": "Comparison",
+      "type": "object"
+    },
+    "website__policy__Finding": {
+      "additionalProperties": false,
+      "properties": {
+        "side": {
+          "enum": [
+            "storefront",
+            "destination"
+          ],
+          "title": "Side",
+          "type": "string"
+        },
+        "scope": {
+          "title": "Scope",
+          "type": "string"
+        },
+        "field": {
+          "title": "Field",
+          "type": "string"
+        },
+        "value": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Value",
+          "type": "string"
+        },
+        "excerpt": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Excerpt",
+          "type": "string"
+        },
+        "evidence_id": {
+          "pattern": "^[a-z][a-z0-9-]{0,63}$",
+          "title": "Evidence Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "side",
+        "scope",
+        "field",
+        "value",
+        "excerpt",
+        "evidence_id"
+      ],
+      "title": "Finding",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "2.0",
+      "default": "2.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "run_id": {
+      "format": "uuid",
+      "title": "Run Id",
+      "type": "string"
+    },
+    "request": {
+      "$ref": "#/$defs/investigation__schema__Request"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "updated_at": {
+      "format": "date-time",
+      "title": "Updated At",
+      "type": "string"
+    },
+    "status": {
+      "default": "queued",
+      "enum": [
+        "queued",
+        "running",
+        "completed",
+        "partial",
+        "failed",
+        "cancelled"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "progress": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Progress"
+      },
+      "title": "Progress",
+      "type": "object"
+    },
+    "result": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Result"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "error": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Error"
+    }
+  },
+  "required": [
+    "run_id",
+    "request",
+    "created_at",
+    "updated_at",
+    "progress"
+  ],
+  "title": "Run",
+  "type": "object"
+}

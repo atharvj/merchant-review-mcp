@@ -1,0 +1,123 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "mode": {
+      "default": "live",
+      "enum": [
+        "live",
+        "replay"
+      ],
+      "title": "Mode",
+      "type": "string"
+    },
+    "merchant_name": {
+      "maxLength": 500,
+      "minLength": 1,
+      "title": "Merchant Name",
+      "type": "string"
+    },
+    "storefront_url": {
+      "maxLength": 2048,
+      "pattern": "^https://([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,63}(/[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*)*/?$",
+      "title": "Storefront Url",
+      "type": "string"
+    },
+    "location": {
+      "anyOf": [
+        {
+          "maxLength": 500,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Location"
+    },
+    "business_type": {
+      "default": "unknown",
+      "enum": [
+        "unknown",
+        "service",
+        "retail",
+        "subscription"
+      ],
+      "title": "Business Type",
+      "type": "string"
+    },
+    "case_id": {
+      "anyOf": [
+        {
+          "pattern": "^[a-z][a-z0-9-]{0,63}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Case Id"
+    },
+    "product_urls": {
+      "items": {
+        "maxLength": 2048,
+        "pattern": "^https://([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,63}(/[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*)*/?$",
+        "type": "string"
+      },
+      "maxItems": 3,
+      "title": "Product Urls",
+      "type": "array"
+    },
+    "competitor_urls": {
+      "items": {
+        "maxLength": 2048,
+        "pattern": "^https://([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,63}(/[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*)*/?$",
+        "type": "string"
+      },
+      "maxItems": 8,
+      "title": "Competitor Urls",
+      "type": "array"
+    },
+    "review_urls": {
+      "items": {
+        "maxLength": 2048,
+        "pattern": "^https://([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,63}(/[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*)*/?$",
+        "type": "string"
+      },
+      "maxItems": 5,
+      "title": "Review Urls",
+      "type": "array"
+    },
+    "screenshot_ids": {
+      "items": {
+        "pattern": "^[a-z][a-z0-9-]{0,63}$",
+        "type": "string"
+      },
+      "maxItems": 4,
+      "title": "Screenshot Ids",
+      "type": "array"
+    },
+    "seller_review_url": {
+      "anyOf": [
+        {
+          "maxLength": 2048,
+          "pattern": "^https://([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,63}(/[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*)*/?$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Seller Review Url"
+    }
+  },
+  "required": [
+    "merchant_name",
+    "storefront_url"
+  ],
+  "title": "Request",
+  "type": "object"
+}

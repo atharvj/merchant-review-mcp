@@ -1,0 +1,29 @@
+{
+  "input": "synthetic",
+  "text_only_probe": "They debited my card twice for one purchase.",
+  "rules": [],
+  "accepted": [
+    "duplicate-charge"
+  ],
+  "disagreements": [],
+  "master_status": "completed",
+  "plan": {
+    "first": "reviews",
+    "follow_up": "none",
+    "focus": "price"
+  },
+  "selected_lead": "price-0",
+  "usage": {
+    "documents": 13,
+    "reused": 2,
+    "search_calls": 0,
+    "model_attempts": 2,
+    "model_accepted": [
+      "plan",
+      "synthesis"
+    ],
+    "mode": "local-assisted",
+    "seconds": 9.857
+  },
+  "cost_usd": 0
+}

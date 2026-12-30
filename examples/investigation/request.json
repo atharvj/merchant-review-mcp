@@ -1,0 +1,13 @@
+{
+  "mode": "replay",
+  "merchant_name": "Larkspur Demo Shop",
+  "storefront_url": "https://larkspur.example/",
+  "location": "Oak Hill",
+  "business_type": "unknown",
+  "case_id": "refunds",
+  "product_urls": [],
+  "competitor_urls": [],
+  "review_urls": [],
+  "screenshot_ids": [],
+  "seller_review_url": null
+}
