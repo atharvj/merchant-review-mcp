@@ -43,6 +43,13 @@ class Incidents(unittest.IsolatedAsyncioTestCase):
                     if i in (7, 8):
                         self.assertEqual(r.resolution, "mixed")
 
+    def test_refund_subject_precedes_order_context(self):
+        from reviews.interpret import rules
+
+        labels, status = rules("The refund never arrived for my order.")
+        self.assertEqual(set(labels), {"missing-refund"})
+        self.assertEqual(status, "unresolved")
+
     async def test_semantic_extension(self):
         from unittest.mock import AsyncMock
 

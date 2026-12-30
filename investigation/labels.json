@@ -13,5 +13,6 @@
  "injection":["completed",[],"0.00",1,"same-seller"],
  "seller":["partial",["seller"],"0.00",1,"different-seller"],
  "delivery":["completed",["delivery"],"0.00",2,"same-seller"],
+ "divergent":["completed",["mixed-refunds"],"0.00",2,"same-seller"],
  "product":["completed",["product-0"],"0.00",1,"same-seller"]
 }

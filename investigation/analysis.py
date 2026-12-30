@@ -115,6 +115,29 @@ def relationships(a):
         and site.comparison.outcome == "unresolved"
     ):
         policy = []
+    divergent = [
+        (missing, credited)
+        for missing in refund
+        for credited in positive
+        if missing.kind == credited.kind == "independent-directory"
+        and missing.posted
+        and credited.posted
+        and abs((missing.posted - credited.posted).days) <= 90
+        and reviews.evidence[missing.evidence_id].platform
+        != reviews.evidence[credited.evidence_id].platform
+    ]
+    if divergent:
+        add(
+            "mixed-refunds",
+            "Different refund experiences across directories",
+            "customer-allegations",
+            "One source reports an outstanding refund. Another reports a credit in the same period.",
+            "Determine which transactions and policies each account concerns.",
+            refs([pair[0] for pair in divergent]),
+            "Can both accounts be reconciled with the refund ledger?",
+            refs([pair[1] for pair in divergent]),
+            "These accounts may describe different orders and do not contradict each other by themselves.",
+        )
     if len(refund) >= 2 and policy:
         add(
             "refunds",
@@ -127,7 +150,7 @@ def relationships(a):
             refs(positive),
             "Account dates do not establish eligibility, policy version or a missed deadline.",
         )
-    elif positive and site and site.comparison.outcome == "consistent" and policy:
+    elif positive and not divergent and site and site.comparison.outcome == "consistent" and policy:
         add(
             "resolutions",
             "Customers report receiving refunds",
@@ -189,7 +212,9 @@ def relationships(a):
         differences = [
             c.listing
             for c in item.candidates
-            if c.reason == "different-condition" and c.listing.evidence_id
+            if c.reason == "different-condition"
+            and c.listing.evidence_id
+            and c.listing.product.condition.lower() == "new"
         ]
         if differences and base.product.condition.lower() == "refurbished":
             add(

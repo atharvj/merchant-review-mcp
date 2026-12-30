@@ -25,6 +25,7 @@ CASES = (
     "seller",
     "delivery",
     "product",
+    "divergent",
 )
 DIRECTORY = "https://listings.example/shop"
 OTHER = "https://listings.example/fern"
@@ -104,11 +105,16 @@ def scenario(case):
         "delivery": ["My order arrived late.", "The package never arrived."],
         "product": ["The blue H20 speaker was not as advertised."],
         "seller": ["The refund never arrived."],
+        "divergent": ["The refund never arrived."],
     }.get(case, ["Excellent service!", "I received my refund within two days."])
     review = feedback("wrong-city" if case == "location" else "normal", texts)
     if case == "refunds":
         review = change(review, 'data-review-id="r3"', 'data-review-id="r1"')
     docs[DIRECTORY] = Reply(403) if case == "blocked" else review
+    if case == "divergent":
+        other = "https://independent.example/shop"
+        docs[ROOT] = change(docs[ROOT], "</main>", f'<a href="{other}">Independent reviews</a></main>')
+        docs[other] = feedback("normal", ["I received my refund within two days."])
     if case == "seller":
         docs[OTHER] = change(
             change(feedback("normal", ["Helpful staff."]), SHOP, "Fern Demo Supply"),

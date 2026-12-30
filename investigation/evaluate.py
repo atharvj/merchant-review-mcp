@@ -74,9 +74,19 @@ async def main():
             m = r.pricing.products[0].metrics if r.pricing and r.pricing.products else None
             check(
                 "numerical",
-                (m.deviation_percent if m else None) == (Decimal(delta) if delta != None else None)
+                (m.deviation_percent if m else None) == (Decimal(delta) if delta is not None else None)
                 and (delta is None or (m.sellers == 2 and m.median == 100)),
             )
+            if name == "divergent":
+                finding = next((f for f in r.relationships if f.code == "mixed-refunds"), None)
+                check(
+                    "mitigation",
+                    bool(
+                        finding
+                        and finding.counterevidence
+                        and set(finding.counterevidence).isdisjoint(finding.evidence_ids)
+                    ),
+                )
             if name == "refunds":
                 check("counts", r.reviews.summary.incident_counts == {"unresolved": 2})
             if name == "resolved":

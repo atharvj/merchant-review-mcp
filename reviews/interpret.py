@@ -110,7 +110,7 @@ def analyze(body, evidence):
             if key == "non-delivery" and (
                 refund_ref
                 or re.search(r"\b(refund|credit|payment|reply)\b", line[: hit.start()])
-                and not re.search(r"(order|package|item|parcel) ", line)
+                and not re.search(r"(order|package|item|parcel) ", line[: hit.start()])
             ):
                 continue
             if key == "missing-refund" and re.search(

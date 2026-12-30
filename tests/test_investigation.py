@@ -39,7 +39,9 @@ class Master(unittest.IsolatedAsyncioTestCase):
             await asyncio.gather(*self.s.tasks)
             result = await client.call_tool("get_review", {"run_id": run_id})
             self.assertEqual(result.structured_content["schema_version"], "1.0")
-            self.assertEqual(result.structured_content, (await self.http.get("/v1/reviews/"+run_id)).json())
+            self.assertEqual(
+                result.structured_content, (await self.http.get("/v1/reviews/" + run_id)).json()
+            )
 
     async def test_lanes(self):
         # Hold a website slot and prove other specialists can run concurrently.
