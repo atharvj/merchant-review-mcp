@@ -1,4 +1,5 @@
 {
+ "neutral":["completed",[],"0.00",3,"same-seller"],
  "consistent":["completed",["resolutions"],"0.00",2,"same-seller"],
  "refunds":["completed",["terms","refunds","price-0"],"-36.00",3,"same-seller"],
  "processor":["completed",["resolutions"],"0.00",2,"hosted-payment"],

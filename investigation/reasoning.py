@@ -2,10 +2,10 @@
 
 import asyncio
 import json
-import os
 from typing import Protocol
 
 from review_api.local import generate
+from review_api.telemetry import attempt, decision, inferred, lane
 
 from .schema import Plan, Synthesis
 
@@ -15,16 +15,15 @@ class Advisor(Protocol):
 
 
 class Ollama:
+    def __init__(self, tag):
+        self.tag = tag
+
     async def decide(self, stage, schema, options):
         instructions = {
             "plan": "Choose which applicable specialist to prioritize and the most useful next check based on the observed policy fields. Only use offered choices.",
-            "synthesis": "Select the most consequential relationship for an analyst. Copy its exact code into lead and all its evidence IDs into evidence_ids. Select a supplied code for the best follow-up question.",
+            "synthesis": "Select the most consequential relationship for an analyst. Copy its exact code into lead and all its evidence IDs into evidence_ids. Select a supplied code for the best follow-up question. Optionally connect_to a DIFFERENT finding code for an uncertain analyst question about how the two might interact. Use null when unrelated.",
         }
-        return json.loads(
-            await generate(
-                schema, instructions[stage], json.dumps(options), name=os.environ["INVESTIGATION_MODEL"]
-            )
-        )
+        return json.loads(await generate(schema, instructions[stage], json.dumps(options), name=self.tag))
 
 
 async def advise(agent, stage, choices, data):
@@ -35,13 +34,31 @@ async def advise(agent, stage, choices, data):
     schema = cls.model_json_schema()
     for k, values in choices.items():
         schema["properties"][k]["enum"] = values
+    if stage == "synthesis":
+        schema["properties"]["connect_to"] = {"enum": [None, *data]}
     try:
-        async with asyncio.timeout(25):
-            result = cls.model_validate(await agent.model.decide(stage, schema, data))
+        with (
+            lane(
+                agent.usage, "master", agent.model, agent.tag if isinstance(agent.model, Ollama) else None
+            ),
+            attempt(),
+        ):
+            async with asyncio.timeout(25):
+                raw = await agent.model.decide(stage, schema, data)
+            if not isinstance(agent.model, Ollama):
+                inferred()
+            result = cls.model_validate(raw)
+            if (
+                stage == "synthesis"
+                and result.connect_to is not None
+                and (result.connect_to not in data or result.connect_to == result.lead)
+            ):
+                raise ValueError
             if any(getattr(result, k) not in values for k, values in choices.items()):
                 raise ValueError
             if stage == "synthesis" and set(result.evidence_ids) != set(data[result.lead]["evidence_ids"]):
                 raise ValueError
+            decision(True)
     except Exception:
         agent.decisions.append(stage + " model unavailable or proposal rejected. Used deterministic logic.")
         if not agent.usage.model_accepted:

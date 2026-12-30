@@ -50,6 +50,25 @@ class Incidents(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(set(labels), {"missing-refund"})
         self.assertEqual(status, "unresolved")
 
+    def test_context(self):
+        from reviews.fixtures import NEUTRAL
+        from reviews.interpret import analyze
+
+        for text in [
+            *NEUTRAL,
+            "I feared a duplicate charge.",
+            "My bank refused a refund.",
+            "I chose the wrong color.",
+            "My refund was not late.",
+            "My refund took six weeks.",
+            "If they charged twice I would cancel.",
+            "There was never any refund delay.",
+        ]:
+            with self.subTest(text=text):
+                self.assertFalse(analyze(text, "sample")[1])
+        _, issues = analyze("My refund was late. My second order never arrived.", "sample")
+        self.assertEqual([i.status for i in issues], ["unknown", "unresolved"])
+
     async def test_semantic_extension(self):
         from unittest.mock import AsyncMock
 

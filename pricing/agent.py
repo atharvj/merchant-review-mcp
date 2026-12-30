@@ -1,32 +1,34 @@
 """Bounded product selection, adaptive discovery and independent offer checks."""
 
 import asyncio
+import os
+import re
 from datetime import datetime, timezone
 from decimal import Decimal
 from hashlib import sha256
-import os
-import re
 from time import perf_counter
 from typing import Literal, Self
 from urllib.parse import urlsplit
 from uuid import UUID, uuid4
 
 import httpx2
-from playwright.async_api import Error as BrowserError, async_playwright
+from playwright.async_api import Error as BrowserError
+from playwright.async_api import async_playwright
 from pydantic import Field, model_validator
 
 from capture.merchant_capture import PROJECT_DIR
-from review_api.contract import Evidence, ID, Model, Text, Timestamp, URL
+from product_identity import match
+from review_api.contract import ID, URL, Evidence, Model, Text, Timestamp
+from review_api.telemetry import configured
 from website.navigation import Navigator, Visit, public_url
 from website.planner import choose
 
-from product_identity import match
 from .compare import Comparison, Listing, compare, unusable
-from .registry import registry
 from .extract import inspect
-from .terms import amount
 from .fixtures import CASES, ROOT, catalog
 from .providers import CATALOGS, Replay, Search, Sources
+from .registry import registry
+from .terms import amount
 
 MAX_DOCS = 16
 MAX_CANDIDATES = 8
@@ -237,7 +239,7 @@ class Investigator:
                 if compare(base, candidates, self.request.threshold_percent).metrics.sellers >= 2:
                     break
                 key = next(iter(identifiers), "")
-                if len(identifiers) > 1 and self.nav.pages is None and self.request.mode == "automatic" and os.getenv("WEBSITE_LOCAL_MODEL"):
+                if len(identifiers) > 1 and self.nav.pages is None and self.request.mode == "automatic" and configured():
                     selected, self.reasoning = await choose(
                         list(identifiers), {"available_fields": list(identifiers)},
                         "Choose a cross-seller product search identifier. Prefer GTIN then MPN over local SKU.",

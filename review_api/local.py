@@ -4,6 +4,8 @@ import os
 
 import httpx2
 
+from .telemetry import inferred
+
 
 async def generate(schema, instruction, data, *, name=None):
     name = name or os.environ["WEBSITE_LOCAL_MODEL"]
@@ -38,4 +40,7 @@ async def generate(schema, instruction, data, *, name=None):
                 ],
             },
         )
-        return result.raise_for_status().json()["message"]["content"]
+        data = result.raise_for_status().json()
+        content = data["message"]["content"]
+        inferred(data)
+        return content

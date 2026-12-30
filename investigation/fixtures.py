@@ -4,13 +4,14 @@ from dataclasses import replace
 
 from pricing.fixtures import BASE, page
 from pricing.providers import Replay
-from reviews.fixtures import SHOP
+from reviews.fixtures import NEUTRAL, SHOP
 from reviews.fixtures import page as feedback
 from website.fixtures import HANDOFF, PRODUCT, ROOT, SELLER, pages
 from website.navigation import Reply
 
 CASES = (
     "consistent",
+    "neutral",
     "refunds",
     "processor",
     "refurbished",
@@ -87,6 +88,7 @@ def scenario(case):
         f'<div class="location">Oak Hill</div><a href="{DIRECTORY}">Customer feedback</a></main>',
     )
     texts = {
+        "neutral": NEUTRAL,
         "refunds": [
             "The refund never arrived.",
             "I never received my refund.",

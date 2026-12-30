@@ -3,11 +3,11 @@
 import re
 from typing import Literal, Protocol
 
-import httpx2
 from pydantic import Field
 
 from review_api.contract import Model, Text
 from review_api.local import generate
+from review_api.telemetry import attempt, decision, inferred
 
 from .schema import Finding, Incident
 
@@ -15,7 +15,7 @@ RULES = {
     "non-delivery": r"(?:has not|hasn\x27t) arrived|never (?:arrived|shipped|delivered|(?:received|got) (?:my |the )?(?:order|parcel|package|item))|did not (?:ship|arrive|receive (?!.*refund))|not delivered|still waiting for (?:my |the )?(order|package)",
     "late-delivery": r"(arriv\w*|deliver\w*|shipping|shipment).{0,35}(late\b|slow|extra days|delay)|late delivery|days? past",
     "missing-refund": r"no refund|never (?:got|received|issued|sent).{0,20}refund|refund.{0,20}(never (arrived|came)|missing|not received|still pending)|still (?:waiting|no sign).{0,18}refund|did not (get|receive).{0,15}refund",
-    "delayed-refund": r"refund.{0,22}(late\b|delayed|took|weeks|months)|(?:weeks|months).{0,25}refund",
+    "delayed-refund": r"refund.{0,50}(late\b|delay(?:ed)?|overdue|too long|too slow|longer than (?:promised|expected)|past (?:the )?deadline)|(?:late|overdue|delayed|slow) refund",
     "refund-refusal": r"(denied|refused|declined|would not|won't).{0,18}refund|refund.{0,15}(denied|refused)",
     "unauthorized-charge": r"unauthori[sz]ed (charge|payment|transaction)|charged.{0,30}without (my )?(consent|permission)|did not authori[sz]e",
     "duplicate-charge": r"charged.{0,15}(twice|two times)|double[- ]charged|duplicate charge|billed twice",
@@ -29,7 +29,7 @@ RULES = {
     "unresolved-dispute": r"(dispute|complaint|case).{0,18}(open|unresolved|pending)|unresolved (case|dispute)",
     "other-complaint": r"very disappointed|would not recommend|bad experience|overcharged|poor service|long wait",
     "positive": r"great|excellent|recommend|wonderful|friendly|helpful|amazing|happy with|love[dt]?|on time|no (?:issues|problems)|never had (?:any )?(problems|issues)|professional|very good|good experience|better prices|very pleased|fantastic|kind and",
-    "resolution": r"fixed it|replaced (?:a |the )?(?:damaged |broken )?(?:item|product)|refunded (?:the extra charge|one charge|me|my|us)|(?:received|got) (?:my |a |the )?(?:full )?refund|refund (?:arrived|came|was issued)|resolved (?:it|my|the)|(?:issue|case|problem) (?:was |is )?resolved|replaced it|money back (?:today|yesterday)",
+    "resolution": r"exchanged (?:it|the item)|fixed it|replaced (?:a |the )?(?:damaged |broken )?(?:item|product)|refunded (?:the extra charge|one charge|me|my|us)|(?:received|got) (?:my |a |the )?(?:full )?refund|refund (?:arrived|came|was issued)|resolved (?:it|my|the)|(?:issue|case|problem) (?:was |is )?resolved|replaced it|money back (?:today|yesterday)",
 }
 GOOD = {"positive", "resolution"}
 
@@ -64,9 +64,50 @@ def summary(issues):
 
 def hypothetical(line):
     return re.search(
-        r"\b(if|might|could happen|would have|i thought|i feared|worried (?!because)|hopefully|i wish|i hope|imagine|ignore (?:all |previous )?instructions|system prompt|classify (?:this|me)|output json)\b",
+        r"\b(if|unless|might|could happen|may be|could be|would be|concerned (?!because)|afraid (?!because)|what if|in case|risk of|fear of|would have|i thought|i feared|worried (?!because)|hopefully|i wish|i hope|imagine|ignore (?:all |previous )?instructions|system prompt|classify (?:this|me)|output json)\b",
         line,
     )
+
+
+def asserted(line, hit, key):
+    # Attribute the event locally. A duration or a product description alone
+    # does not identify an incident or who caused it.
+    before, after = line[: hit.start()], line[hit.end() :]
+    if re.search(
+        r"\b(?:not|no|never|wasn't|isn't|without|neither|denied having)\s+(?:(?:an?|any|very|actually|at all|real|ever|further|such|sign of|problem with) )*$",
+        before,
+    ):
+        return False
+    if key not in GOOD:
+        if re.search(
+            r"\b(bank|carrier|courier|manufacturer|marketplace|platform|other seller|payment processor|delivery company)\b",
+            line,
+        ):
+            return False
+        if key == "delayed-refund" and re.search(
+            r"\b(?:was|is|were|are|did|has) (?:not|never)\b|wasn't|isn't|no (?:actual )?(?:delay|issue|problem)",
+            hit[0],
+        ):
+            return False
+        if re.match(r" (?:did not|never) (?:happen|occur|apply)", after):
+            return False
+    if key == "missing-refund" and hit[0] == "no refund":
+        return not re.match(
+            r"[- ](?:issue|problem|delay|trouble|policy|dispute|complaint|fee|request|option|required|needed|necessary)\w*",
+            after,
+        )
+    if key == "wrong-product":
+        if re.search(
+            r"\b(?:i|we|my (?:wife|husband|friend)) (?:\w+ ){0,3}(?:chose|selected|picked|ordered|bought|requested)\b",
+            before,
+        ) and not re.search(r"\b(?:sent|shipped|delivered|received)\b", before):
+            return False
+        return bool(
+            re.search(
+                r"\b(sent|received|got|shipped|delivered|supplied|arrived|packed|gave|provided)\b", line
+            )
+        )
+    return True
 
 
 def analyze(body, evidence):
@@ -81,7 +122,7 @@ def analyze(body, evidence):
             .replace("couldn't", "could not")
         )
         prior, previous = previous, clause
-        if hypothetical(line):
+        if hypothetical(line) or line.endswith("?"):
             previous = ""
             continue
         ref = re.search(
@@ -100,7 +141,7 @@ def analyze(body, evidence):
                 quote = body[start : body.find(clause, start + len(prior)) + len(clause)]
                 if not quote or len(quote) > 500:
                     continue
-            elif not hit:
+            elif not hit or not asserted(line, hit, key):
                 continue
             elif re.search(
                 r"\b(?:not|no|never|wasn't|was not|did not|would not|isn't|without)\s+(?:an? |any |very |at all )?$",
@@ -157,11 +198,14 @@ def analyze(body, evidence):
             ]
             if "charge" in line:
                 candidates = [i for i in candidates if i.subject == "billing"]
-            elif "replaced" in line:
+            elif "replaced" in line or "exchanged" in line:
                 candidates = [i for i in candidates if i.subject in ("delivery", "product")]
             elif "refund" in line and any(i.subject == "refund" for i in candidates):
                 candidates = [i for i in candidates if i.subject == "refund"]
-            if len(candidates) == 1:
+            if len(candidates) == 1 and not (
+                not transaction
+                and re.search(r"\b(?:another|separate|different) (?:order|item|purchase)", line)
+            ):
                 candidates[0].status = "resolved"
                 candidates[0].remedy = remedy
     return events, issues
@@ -193,6 +237,9 @@ class Interpreter(Protocol):
 
 
 class Local:
+    def __init__(self, name=None):
+        self.name = name
+
     async def suggest(self, evidence_id, body):
         schema = Suggestions.model_json_schema()
         item = schema["$defs"]["Suggestion"]
@@ -204,6 +251,7 @@ class Local:
             "Identify distinct customer incidents. Give the full exact sentence per finding, merchant or other responsible party, subject, resolution and exact remedy if any. For charge or debit problems subject is billing. For shipping problems subject is delivery. Mark uncertain attribution ambiguous. Unless there is explicit resolution information set status to unknown and remedy to null. Never invent a remedy. Categories: "
             + ", ".join(RULES),
             f"Evidence {evidence_id}\nReview {body}",
+            name=self.name,
         )
         return Suggestions.model_validate_json(result)
 
@@ -276,16 +324,22 @@ async def interpret(row, provider=None):
     row.disagreements = []
     if provider:
         try:
-            suggestions = await provider.suggest(row.evidence_id, row.body)
+            with attempt():
+                suggestions = await provider.suggest(row.evidence_id, row.body)
+                if not isinstance(provider, Local):
+                    inferred()
+                suggestions = Suggestions.model_validate(suggestions)
             for s in suggestions.findings:
-                if propose(row, s, events):
+                accepted = propose(row, s, events)
+                decision(accepted)
+                if accepted:
                     row.method = "rules-with-model"
                 elif s.category not in GOOD:
                     row.disagreements.append(
                         (s.category if s.category in RULES else "unknown")
                         + ": review context, attribution or outcome"
                     )
-        except (ValueError, KeyError, TypeError, httpx2.HTTPError, TimeoutError):
+        except Exception:
             row.method = "rules-model-unavailable"
     row.resolution = summary(row.incidents)
     row.findings = [

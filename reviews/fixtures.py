@@ -7,7 +7,20 @@ from website.navigation import Reply
 from .schema import ROOT, SHOP
 
 OTHER = "https://listings.example/business/shop"
+NEUTRAL = [
+    "My refund took just two days.",
+    "There was no refund delay.",
+    "I ordered the wrong size and the store exchanged it immediately.",
+]
 CASES = {
+    "neutral": NEUTRAL,
+    "context": [
+        "My refund took five weeks.",
+        "I was concerned the order might never arrive.",
+        "My bank charged me twice.",
+        "My refund was overdue.",
+        "They shipped the wrong size but exchanged it immediately.",
+    ],
     "refund-disputes": [
         "Never shipped. Still no refund.",
         "I received my refund within two days.",
@@ -53,7 +66,7 @@ CASES = {
         "The description was misleading and I got the wrong product. Support ignored me.",
         "It was a counterfeit bag. They refused my refund.",
     ],
-    "delay": ["My refund took five weeks.", "I was very disappointed."],
+    "delay": ["My refund took five weeks longer than promised.", "I was very disappointed."],
     "negation": [
         "I was not charged twice.",
         "If my order never arrived, I would ask for help.",

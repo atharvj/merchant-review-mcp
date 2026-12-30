@@ -10,7 +10,9 @@ from uuid import uuid4
 
 from pricing.agent import Investigator, PriceRequest
 from pricing.providers import CATALOGS
+from review_api.telemetry import lane as model_lane
 from reviews.agent import Investigation as Reviews
+from reviews.interpret import Local
 from reviews.schema import Request as ReviewRequest
 from website.agent import Investigation, explore
 
@@ -45,7 +47,7 @@ class NoSearch:
 
 
 class Agent:
-    def __init__(self, request, *, limits=None, model=None, timeout=210, documents=None):
+    def __init__(self, request, *, limits=None, model=None, timeout=210, documents=None, interpreter=None):
         self.request = request
         self.run = create(request)
         self.limits = limits or Limits()
@@ -57,7 +59,9 @@ class Agent:
         self.hashes = {}
         self.decisions = []
         self.usage = Usage()
-        self.model = model or (Ollama() if os.getenv("INVESTIGATION_MODEL") else None)
+        self.tag = os.getenv("INVESTIGATION_MODEL") or None
+        self.model = model or (Ollama(self.tag) if self.tag else None)
+        self.interpreter = interpreter or (Local(self.tag) if self.tag else None)
         self.plan = Plan(first="reviews", follow_up="none", focus="identity")
         self.replay = request.mode == "replay"
         self.search = not self.replay and os.getenv("INVESTIGATION_SEARCH") == "1"
@@ -144,14 +148,19 @@ class Agent:
             )
         )
         review.nav = self.nav
-        return await review.run(None, context=ctx)
+        return await review.run(self.interpreter, context=ctx)
 
     async def step(self, name, ctx):
         lane = name if name in ("website", "pricing") else "reviews"
+        start = perf_counter()
         self.progress(name, "running")
         try:
             async with asyncio.timeout(65 if name == "website" else 85), self.limits.slots[lane]:
-                report, images = await self.execute(name, ctx)
+                provider = self.interpreter if lane == "reviews" else self.tag
+                with model_lane(
+                    self.usage, name, provider, self.tag if isinstance(provider, (Local, str)) else None
+                ):
+                    report, images = await self.execute(name, ctx)
                 self.retain(name, report, images)
                 if name == "pricing":
                     self.usage.search_calls += len(report.provider_calls)
@@ -198,6 +207,8 @@ class Agent:
             self.progress(name, "unavailable", "Provider disabled")
         except Exception as e:
             self.progress(name, "failed", type(e).__name__)
+        finally:
+            self.usage.specialist_seconds[name] = round(perf_counter() - start, 3)
 
     async def coordinate(self, ctx):
         req = self.request
@@ -289,6 +300,8 @@ class Agent:
 
     async def investigate(self):
         self.run.status = "running"
+        with model_lane(self.usage, "master"):
+            pass
         start = perf_counter()
         try:
             try:

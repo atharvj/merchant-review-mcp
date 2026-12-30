@@ -8,6 +8,7 @@ from pydantic import Field, model_validator
 
 from pricing.agent import PriceReport
 from review_api.contract import ID, URL, Model, Text, Timestamp
+from review_api.telemetry import Inference
 from reviews.schema import ROOT, SHOP
 from reviews.schema import Report as ReviewReport
 from website.agent import WebsiteReport
@@ -89,7 +90,15 @@ class Entry(Model):
     duplicate_of: ID | None = None
 
 
+class Citation(Model):
+    evidence_id: ID
+    review_id: str
+    quote: str = Field(min_length=1, max_length=4000)
+    role: Literal["support", "counter"]
+
+
 class Relationship(Model):
+    citations: list[Citation] = []
     code: ID
     title: Text
     explanation: Text
@@ -118,9 +127,12 @@ class Synthesis(Model):
     lead: ID
     evidence_ids: list[ID] = Field(min_length=1, max_length=12)
     question_for: ID
+    connect_to: ID | None = None
 
 
 class Usage(Model):
+    models: dict[str, Inference] = {}
+    specialist_seconds: dict[str, float] = {}
     documents: int = 0
     reused: int = 0
     search_calls: int = 0
@@ -184,6 +196,10 @@ class Run(Model):
             if (
                 proposal.lead not in codes
                 or proposal.question_for not in codes
+                or (
+                    proposal.connect_to is not None
+                    and (proposal.connect_to not in codes or proposal.connect_to == proposal.lead)
+                )
                 or set(codes[proposal.lead].evidence_ids) != set(proposal.evidence_ids)
             ):
                 raise ValueError("Unverified synthesis")
@@ -212,6 +228,21 @@ class Run(Model):
                 ):
                     raise ValueError("Source mismatch")
         for finding in self.result.relationships:
+            for c in finding.citations:
+                keys = finding.evidence_ids if c.role == "support" else finding.counterevidence
+                if (
+                    c.evidence_id not in keys
+                    or not self.result.reviews
+                    or not any(
+                        row.review_id == c.review_id
+                        and row.body == c.quote
+                        and row.status == "included"
+                        and row.sample == "general"
+                        and key_for(self, "reviews", row.evidence_id) == c.evidence_id
+                        for row in self.result.reviews.records
+                    )
+                ):
+                    raise ValueError("Invalid review citation")
             if not set(finding.evidence_ids + finding.counterevidence) <= library.keys():
                 raise ValueError("Unknown reference")
         return self

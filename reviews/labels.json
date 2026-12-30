@@ -1,4 +1,6 @@
 {
+  "neutral": {"items":["","","resolution"]},
+  "context": {"items":["","","","delayed-refund:unknown","wrong-product resolution:resolved"]},
   "refund-disputes": {"items":["non-delivery missing-refund:unresolved","resolution","missing-refund:unresolved","product-quality resolution:resolved","positive"]},
   "short": {"items":["positive","","non-delivery:unresolved"]},
   "alternative": {"items":["positive"],"kind":"testimonial"},

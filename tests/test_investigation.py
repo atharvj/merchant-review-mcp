@@ -105,6 +105,30 @@ class Master(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(Problem):
                 self.s.image(key, eid)
 
+    async def test_neutral_review_context(self):
+        run, _ = await Agent(replay("neutral")).investigate()
+        self.assertEqual(run.status, "completed")
+        self.assertFalse(run.result.relationships)
+        self.assertFalse(run.result.reviews.summary.incident_counts)
+        self.assertEqual(run.result.reviews.summary.category_counts, {"resolution": 1})
+        self.assertNotIn("without a confirmed remedy", run.result.executive_summary)
+
+    async def test_interpreter_fallback(self):
+        provider = AsyncMock()
+        provider.suggest.side_effect = ConnectionError("private")
+        run, _ = await Agent(replay("refunds"), interpreter=provider).investigate()
+        self.assertEqual(run.status, "completed")
+        stats = run.result.usage.models["reviews"]
+        self.assertEqual((stats.attempts, stats.successful, stats.fallbacks), (2, 0, 2))
+        self.assertNotIn("private", run.model_dump_json())
+        self.assertIn("36% below the $100 median", run.result.executive_summary)
+        refund = next(f for f in run.result.relationships if f.code == "refunds")
+        self.assertEqual({c.role for c in refund.citations}, {"support", "counter"})
+        self.assertEqual(len({c.review_id for c in refund.citations}), 3)
+        refund.citations[0].quote = "invented"
+        with self.assertRaises(ValidationError):
+            Run.model_validate_json(run.model_dump_json())
+
     async def test_change_and_failures(self):
         pages, provider = scenario("refunds")
         pages[DIRECTORY] = change(

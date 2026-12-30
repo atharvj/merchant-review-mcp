@@ -4,7 +4,7 @@ from pricing.compare import compare, seller_id, unusable
 from product_identity import normalize
 
 from .reasoning import advise
-from .schema import Relationship, Result, key_for
+from .schema import Citation, Relationship, Result, key_for
 
 
 def unique(rows):
@@ -17,6 +17,22 @@ def seller_identity(site):
             values = unique(f.value for f in site.findings if f.field == "seller" and f.side == side)
             if values:
                 return values[0] if len(values) == 1 else None
+
+
+def money(amount, currency):
+    prefix = {"USD": "$", "EUR": "€", "GBP": "£"}.get(currency, currency + " ")
+    digits = max(2, -amount.normalize().as_tuple().exponent) if amount % 1 else 0
+    return prefix + format(amount, f",.{digits}f")
+
+
+def price_sentence(base, m):
+    direction = "below" if m.deviation_percent < 0 else "above"
+    percent = format(abs(m.deviation_percent).normalize(), "f")
+    return (
+        f"The merchant lists {base.product.name} for {money(base.price, base.currency)}, "
+        f"which is {percent}% {direction} the {money(m.median, base.currency)} median "
+        f"from {m.sellers} comparable sellers."
+    )
 
 
 def relationships(a):
@@ -36,11 +52,23 @@ def relationships(a):
         question,
         counter=(),
         limit="Verify the terms in effect for the transaction. These observations do not establish causation.",
+        support=(),
+        opposition=(),
     ):
         if refs:
             findings.append(
                 Relationship(
                     code=code,
+                    citations=[
+                        Citation(
+                            evidence_id=key_for(a.run, "reviews", r.evidence_id),
+                            review_id=r.review_id,
+                            quote=r.body,
+                            role=role,
+                        )
+                        for role, group in (("support", support), ("counter", opposition))
+                        for r in group
+                    ],
                     title=title,
                     basis=basis,
                     explanation=explanation,
@@ -72,8 +100,8 @@ def relationships(a):
     def has(r, k):
         return any(f.category == k for f in r.findings)
 
-    def unresolved(keys):
-        return [r for r in rows if any(i.category in keys and i.status != "resolved" for i in r.incidents)]
+    def reported(keys, states=("unknown", "unresolved")):
+        return [r for r in rows if any(i.category in keys and i.status in states for i in r.incidents)]
 
     if site and site.comparison.outcome == "possible-conflict":
         add(
@@ -94,6 +122,7 @@ def relationships(a):
             "The entity handling disputes needs confirmation.",
             ids("website", [f.evidence_id for f in site.findings if f.field == "seller"]) + refs(rows[:1]),
             "Who is responsible for fulfillment and refunds?",
+            support=rows[:1],
         )
         rows = []
     seller = seller_identity(site)
@@ -107,7 +136,7 @@ def relationships(a):
     if site and any(f.field == "uncertain_terms" for f in site.findings):
         rows = [r for r in rows if not any("refund" in i.category for i in r.incidents)]
     positive = [r for r in rows if has(r, "resolution") and "refund" in r.body.lower()]
-    refund = unresolved({"missing-refund", "refund-refusal", "delayed-refund"})
+    refund = reported({"missing-refund", "refund-refusal", "delayed-refund"}, ("unresolved",))
     policy = web("refund_time", "refunds_denied")
     if (
         site
@@ -126,6 +155,10 @@ def relationships(a):
         and reviews.evidence[missing.evidence_id].platform
         != reviews.evidence[credited.evidence_id].platform
     ]
+
+    def unique_rows(group):
+        return list({(r.evidence_id, r.review_id): r for r in group}.values())
+
     if divergent:
         add(
             "mixed-refunds",
@@ -137,18 +170,22 @@ def relationships(a):
             "Can both accounts be reconciled with the refund ledger?",
             refs([pair[1] for pair in divergent]),
             "These accounts may describe different orders and do not contradict each other by themselves.",
+            support=unique_rows([pair[0] for pair in divergent]),
+            opposition=unique_rows([pair[1] for pair in divergent]),
         )
     if len(refund) >= 2 and policy:
         add(
             "refunds",
             "Repeated refund complaints",
             "customer-allegations",
-            f"{len(refund)} distinct accounts describe refund issues without a confirmed remedy. The storefront publishes refund terms.",
+            f"{len(refund)} customers report refunds still outstanding or refused. The storefront publishes refund terms.",
             "Compare actual refund processing with the published terms.",
             policy + refs(refund),
             "When were these orders eligible, approved and credited?",
             refs(positive),
             "Account dates do not establish eligibility, policy version or a missed deadline.",
+            support=refund,
+            opposition=positive,
         )
     elif positive and not divergent and site and site.comparison.outcome == "consistent" and policy:
         add(
@@ -160,8 +197,10 @@ def relationships(a):
             policy + refs(positive),
             "Do records corroborate the reported credits?",
             refs(refund),
+            support=positive,
+            opposition=refund,
         )
-    late = unresolved({"non-delivery", "late-delivery"})
+    late = reported({"non-delivery", "late-delivery"})
     if late and web("shipping_time"):
         add(
             "delivery",
@@ -171,8 +210,9 @@ def relationships(a):
             "Dispatch and delivery dates can differ.",
             web("shipping_time") + refs(late),
             "What do dispatch scans and delivery records show?",
+            support=late,
         )
-    recurring = unresolved({"recurring-charge", "cancellation"})
+    recurring = reported({"recurring-charge", "cancellation"})
     terms = web("recurring_charge", "renewal")
     if terms and recurring:
         add(
@@ -188,6 +228,7 @@ def relationships(a):
             "Review customer reports of continued billing.",
             terms + web("cancellation") + refs(recurring),
             "When did the customer cancel and when did billing stop?",
+            support=recurring,
         )
     for index, item in enumerate(prices.products if prices else []):
         base = item.merchant
@@ -203,7 +244,7 @@ def relationships(a):
                 f"price-{index}",
                 "Price outside the configured threshold",
                 "observed-prices",
-                f"{base.currency} {base.price} is {item.metrics.deviation_percent:+}% relative to the {item.metrics.sellers}-seller median of {item.metrics.median}.",
+                price_sentence(base, item.metrics),
                 "Check condition, purchase restrictions and stock.",
                 proof + ids("pricing", [m.evidence_id for m in accepted]),
                 "Does the quoted price require any additional commitment?",
@@ -243,6 +284,7 @@ def relationships(a):
                 "Match the ordered variant and listing version before attribution.",
                 proof + refs(linked),
                 "Which variant did the customer receive?",
+                support=linked,
             )
     return findings
 
@@ -263,6 +305,9 @@ async def synthesize(a):
     questions = [f.question for f in findings]
     if selection:
         questions.insert(0, next(f.question for f in findings if f.code == selection.question_for))
+    if selection and selection.connect_to:
+        titles = {f.code:f.title for f in findings}
+        questions.append(f"Unverified model question: Could “{titles[selection.lead]}” and “{titles[selection.connect_to]}” concern the same transactions? Check both sets of records.")
     if w:
         questions.extend(w.questions)
     if r:
@@ -286,14 +331,28 @@ async def synthesize(a):
     )
     executive = [f.explanation for f in findings[:3]]
     if r and r.reviews.written_count:
+        n = r.reviews.written_count
+        counts = r.summary.incident_counts
         executive.append(
-            f"{r.reviews.written_count} distinct general reviews, including {r.summary.category_counts.get('positive', 0)} with positive feedback and {r.summary.category_counts.get('resolution', 0)} reporting remedies."
+            f"Of {n} distinct written review{'s' if n != 1 else ''}, {r.summary.category_counts.get('positive', 0)} mention positive experiences and {r.summary.category_counts.get('resolution', 0)} describe a remedy."
         )
+        if counts:
+            executive.append(
+                f"Reported incidents include {counts.get('resolved', 0)} resolved, {counts.get('unresolved', 0)} unresolved and {counts.get('unknown', 0)} with unknown outcomes."
+            )
+        executive.append("Customer accounts have not been independently verified.")
     if not executive:
         executive.append("No supported cross-source conclusion.")
     missing = [k for k, s in coverage.items() if s not in ("completed", "not-applicable")]
     if missing:
-        executive.append("Incomplete checks include " + ", ".join(missing) + ".")
+        unknown = {
+            "website": "the full seller and policy terms",
+            "pricing": "a reliable comparison price for every item",
+            "reviews": "the extent of customer experience",
+            "seller": "the other seller's record",
+            "images": "the content of supplied images",
+        }
+        executive.append("We could not establish " + " or ".join(unknown[k] for k in missing) + ".")
     executive.append(questions[0])
     basis = ["Operator-supplied name and storefront"]
     if w and seller_identity(w):
