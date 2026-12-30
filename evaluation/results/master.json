@@ -1,0 +1,383 @@
+{
+  "mode": "synthetic",
+  "summary": {
+    "completion": [
+      16,
+      16
+    ],
+    "selection": [
+      16,
+      16
+    ],
+    "applicability": [
+      16,
+      16
+    ],
+    "execution": [
+      47,
+      47
+    ],
+    "isolation": [
+      16,
+      16
+    ],
+    "identity": [
+      16,
+      16
+    ],
+    "relationships": [
+      16,
+      16
+    ],
+    "evidence": [
+      185,
+      185
+    ],
+    "references": [
+      14,
+      14
+    ],
+    "dedup": [
+      16,
+      16
+    ],
+    "numerical": [
+      16,
+      16
+    ],
+    "counts": [
+      1,
+      1
+    ],
+    "offline": [
+      16,
+      16
+    ],
+    "preservation": [
+      8,
+      8
+    ],
+    "provider_failure": [
+      1,
+      1
+    ],
+    "abstention": [
+      3,
+      3
+    ],
+    "remedies": [
+      1,
+      1
+    ],
+    "separate": [
+      1,
+      1
+    ],
+    "mitigation": [
+      1,
+      1
+    ],
+    "passed": [
+      16,
+      16
+    ],
+    "precision": [
+      14,
+      14
+    ],
+    "recall": [
+      14,
+      14
+    ],
+    "unsupported": 0,
+    "timeout": [
+      1,
+      1
+    ],
+    "seconds": 18.773,
+    "cost_usd": 0
+  },
+  "cases": [
+    {
+      "case": "consistent",
+      "failures": [],
+      "status": "completed",
+      "images": 13,
+      "usage": {
+        "documents": 13,
+        "reused": 2,
+        "search_calls": 0,
+        "model_attempts": 0,
+        "model_accepted": [],
+        "mode": "deterministic",
+        "seconds": 2.578
+      },
+      "findings": [
+        "resolutions"
+      ]
+    },
+    {
+      "case": "refunds",
+      "failures": [],
+      "status": "completed",
+      "images": 13,
+      "usage": {
+        "documents": 13,
+        "reused": 2,
+        "search_calls": 0,
+        "model_attempts": 0,
+        "model_accepted": [],
+        "mode": "deterministic",
+        "seconds": 1.636
+      },
+      "findings": [
+        "price-0",
+        "refunds",
+        "terms"
+      ]
+    },
+    {
+      "case": "processor",
+      "failures": [],
+      "status": "completed",
+      "images": 13,
+      "usage": {
+        "documents": 13,
+        "reused": 2,
+        "search_calls": 0,
+        "model_attempts": 0,
+        "model_accepted": [],
+        "mode": "deterministic",
+        "seconds": 2.659
+      },
+      "findings": [
+        "resolutions"
+      ]
+    },
+    {
+      "case": "refurbished",
+      "failures": [],
+      "status": "partial",
+      "images": 14,
+      "usage": {
+        "documents": 14,
+        "reused": 2,
+        "search_calls": 0,
+        "model_attempts": 0,
+        "model_accepted": [],
+        "mode": "deterministic",
+        "seconds": 1.911
+      },
+      "findings": [
+        "condition-0",
+        "resolutions"
+      ]
+    },
+    {
+      "case": "subscription",
+      "failures": [],
+      "status": "partial",
+      "images": 9,
+      "usage": {
+        "documents": 9,
+        "reused": 1,
+        "search_calls": 0,
+        "model_attempts": 0,
+        "model_accepted": [],
+        "mode": "deterministic",
+        "seconds": 1.342
+      },
+      "findings": [
+        "billing"
+      ]
+    },
+    {
+      "case": "service",
+      "failures": [],
+      "status": "partial",
+      "images": 8,
+      "usage": {
+        "documents": 8,
+        "reused": 1,
+        "search_calls": 0,
+        "model_attempts": 0,
+        "model_accepted": [],
+        "mode": "deterministic",
+        "seconds": 2.005
+      },
+      "findings": []
+    },
+    {
+      "case": "blocked",
+      "failures": [],
+      "status": "partial",
+      "images": 12,
+      "usage": {
+        "documents": 13,
+        "reused": 2,
+        "search_calls": 0,
+        "model_attempts": 0,
+        "model_accepted": [],
+        "mode": "deterministic",
+        "seconds": 2.397
+      },
+      "findings": []
+    },
+    {
+      "case": "outage",
+      "failures": [],
+      "status": "partial",
+      "images": 11,
+      "usage": {
+        "documents": 11,
+        "reused": 2,
+        "search_calls": 0,
+        "model_attempts": 0,
+        "model_accepted": [],
+        "mode": "deterministic",
+        "seconds": 1.487
+      },
+      "findings": [
+        "resolutions"
+      ]
+    },
+    {
+      "case": "location",
+      "failures": [],
+      "status": "partial",
+      "images": 12,
+      "usage": {
+        "documents": 13,
+        "reused": 2,
+        "search_calls": 0,
+        "model_attempts": 0,
+        "model_accepted": [],
+        "mode": "deterministic",
+        "seconds": 2.417
+      },
+      "findings": []
+    },
+    {
+      "case": "resolved",
+      "failures": [],
+      "status": "completed",
+      "images": 13,
+      "usage": {
+        "documents": 13,
+        "reused": 2,
+        "search_calls": 0,
+        "model_attempts": 0,
+        "model_accepted": [],
+        "mode": "deterministic",
+        "seconds": 1.554
+      },
+      "findings": [
+        "resolutions"
+      ]
+    },
+    {
+      "case": "insufficient",
+      "failures": [],
+      "status": "partial",
+      "images": 0,
+      "usage": {
+        "documents": 1,
+        "reused": 2,
+        "search_calls": 0,
+        "model_attempts": 0,
+        "model_accepted": [],
+        "mode": "deterministic",
+        "seconds": 1.534
+      },
+      "findings": []
+    },
+    {
+      "case": "injection",
+      "failures": [],
+      "status": "completed",
+      "images": 13,
+      "usage": {
+        "documents": 13,
+        "reused": 2,
+        "search_calls": 0,
+        "model_attempts": 0,
+        "model_accepted": [],
+        "mode": "deterministic",
+        "seconds": 1.535
+      },
+      "findings": []
+    },
+    {
+      "case": "seller",
+      "failures": [],
+      "status": "partial",
+      "images": 14,
+      "usage": {
+        "documents": 14,
+        "reused": 2,
+        "search_calls": 0,
+        "model_attempts": 0,
+        "model_accepted": [],
+        "mode": "deterministic",
+        "seconds": 1.708
+      },
+      "findings": [
+        "seller"
+      ]
+    },
+    {
+      "case": "delivery",
+      "failures": [],
+      "status": "completed",
+      "images": 13,
+      "usage": {
+        "documents": 13,
+        "reused": 2,
+        "search_calls": 0,
+        "model_attempts": 0,
+        "model_accepted": [],
+        "mode": "deterministic",
+        "seconds": 2.43
+      },
+      "findings": [
+        "delivery"
+      ]
+    },
+    {
+      "case": "product",
+      "failures": [],
+      "status": "completed",
+      "images": 13,
+      "usage": {
+        "documents": 13,
+        "reused": 2,
+        "search_calls": 0,
+        "model_attempts": 0,
+        "model_accepted": [],
+        "mode": "deterministic",
+        "seconds": 1.579
+      },
+      "findings": [
+        "product-0"
+      ]
+    },
+    {
+      "case": "divergent",
+      "failures": [],
+      "status": "completed",
+      "images": 14,
+      "usage": {
+        "documents": 14,
+        "reused": 2,
+        "search_calls": 0,
+        "model_attempts": 0,
+        "model_accepted": [],
+        "mode": "deterministic",
+        "seconds": 2.54
+      },
+      "findings": [
+        "mixed-refunds"
+      ]
+    }
+  ]
+}

@@ -41,7 +41,7 @@
       29,
       29
     ],
-    "seconds": 22.531,
+    "seconds": 29.794,
     "replay_queries": 53,
     "external_calls": 0,
     "cost_usd_per_replay": 0
@@ -50,203 +50,203 @@
     {
       "case": "h20",
       "failures": [],
-      "seconds": 0.751,
+      "seconds": 0.993,
       "queries": 2,
       "accepted": 2
     },
     {
       "case": "negated-stock",
       "failures": [],
-      "seconds": 0.728,
+      "seconds": 0.974,
       "queries": 2,
       "accepted": 1
     },
     {
       "case": "pack-title",
       "failures": [],
-      "seconds": 0.759,
+      "seconds": 1.014,
       "queries": 2,
       "accepted": 1
     },
     {
       "case": "payments",
       "failures": [],
-      "seconds": 0.733,
+      "seconds": 0.978,
       "queries": 2,
       "accepted": 1
     },
     {
       "case": "newsletter",
       "failures": [],
-      "seconds": 0.74,
+      "seconds": 0.98,
       "queries": 2,
       "accepted": 2
     },
     {
       "case": "inventory",
       "failures": [],
-      "seconds": 1.137,
+      "seconds": 1.414,
       "queries": 2,
       "accepted": 0
     },
     {
       "case": "packs",
       "failures": [],
-      "seconds": 1.094,
+      "seconds": 1.47,
       "queries": 2,
       "accepted": 0
     },
     {
       "case": "multipliers",
       "failures": [],
-      "seconds": 0.825,
+      "seconds": 1.088,
       "queries": 2,
       "accepted": 2
     },
     {
       "case": "finance",
       "failures": [],
-      "seconds": 0.831,
+      "seconds": 1.093,
       "queries": 2,
       "accepted": 2
     },
     {
       "case": "localized",
       "failures": [],
-      "seconds": 0.722,
+      "seconds": 0.976,
       "queries": 2,
       "accepted": 2
     },
     {
       "case": "marketplace",
       "failures": [],
-      "seconds": 0.855,
+      "seconds": 1.111,
       "queries": 2,
       "accepted": 2
     },
     {
       "case": "outdoor",
       "failures": [],
-      "seconds": 0.866,
+      "seconds": 1.082,
       "queries": 2,
       "accepted": 2
     },
     {
       "case": "audio",
       "failures": [],
-      "seconds": 0.919,
+      "seconds": 1.211,
       "queries": 2,
       "accepted": 0
     },
     {
       "case": "zero",
       "failures": [],
-      "seconds": 0.641,
+      "seconds": 0.859,
       "queries": 2,
       "accepted": 1
     },
     {
       "case": "tablet",
       "failures": [],
-      "seconds": 0.917,
+      "seconds": 1.211,
       "queries": 2,
       "accepted": 1
     },
     {
       "case": "storage",
       "failures": [],
-      "seconds": 0.919,
+      "seconds": 1.197,
       "queries": 2,
       "accepted": 1
     },
     {
       "case": "clothing",
       "failures": [],
-      "seconds": 0.946,
+      "seconds": 1.251,
       "queries": 2,
       "accepted": 2
     },
     {
       "case": "coffee",
       "failures": [],
-      "seconds": 0.815,
+      "seconds": 1.098,
       "queries": 2,
       "accepted": 0
     },
     {
       "case": "bicycle",
       "failures": [],
-      "seconds": 1.016,
+      "seconds": 1.319,
       "queries": 2,
       "accepted": 2
     },
     {
       "case": "service",
       "failures": [],
-      "seconds": 0.356,
+      "seconds": 0.513,
       "queries": 0,
       "accepted": 0
     },
     {
       "case": "no-results",
       "failures": [],
-      "seconds": 0.458,
+      "seconds": 0.622,
       "queries": 2,
       "accepted": 0
     },
     {
       "case": "outage",
       "failures": [],
-      "seconds": 0.452,
+      "seconds": 0.636,
       "queries": 1,
       "accepted": 0
     },
     {
       "case": "missing-id",
       "failures": [],
-      "seconds": 0.632,
+      "seconds": 0.829,
       "queries": 2,
       "accepted": 0
     },
     {
       "case": "metadata-conflict",
       "failures": [],
-      "seconds": 0.73,
+      "seconds": 0.991,
       "queries": 2,
       "accepted": 1
     },
     {
       "case": "single",
       "failures": [],
-      "seconds": 0.536,
+      "seconds": 0.752,
       "queries": 2,
       "accepted": 1
     },
     {
       "case": "above",
       "failures": [],
-      "seconds": 0.647,
+      "seconds": 0.856,
       "queries": 1,
       "accepted": 2
     },
     {
       "case": "equal",
       "failures": [],
-      "seconds": 0.64,
+      "seconds": 0.858,
       "queries": 1,
       "accepted": 2
     },
     {
       "case": "camera",
       "failures": [],
-      "seconds": 0.948,
+      "seconds": 1.206,
       "queries": 2,
       "accepted": 2
     },
     {
       "case": "conditional",
       "failures": [],
-      "seconds": 0.918,
+      "seconds": 1.212,
       "queries": 2,
       "accepted": 0
     }
