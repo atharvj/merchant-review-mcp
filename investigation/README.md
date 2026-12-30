@@ -4,30 +4,7 @@ Follow the [installation steps](../README.md#run-locally). Run `.venv/bin/python
 
 ## Frontend contract
 
-Start `.venv/bin/python -m review_api --fixtures --master` in one terminal. In a second terminal, from the repository root, run
-
-```sh
-base=http://127.0.0.1:8010/v2/investigations
-id=$(curl -fsS "$base" -H 'Content-Type: application/json' -d @examples/investigation/request.json | .venv/bin/python -c 'import json,sys;print(json.load(sys.stdin)["run_id"])')
-curl -fsS "$base/$id" | .venv/bin/python -m json.tool
-```
-
-| Operation | HTTP | MCP |
-| --- | --- | --- |
-| Start | POST /v2/investigations → 202, Location | `start_investigation` |
-| Progress or result | GET /v2/investigations/{run_id} | `get_investigation` |
-| Original bytes | GET /v2/investigations/{run_id}/evidence/{evidence_id} | `get_review_image` |
-| Cancel | DELETE /v2/investigations/{run_id} | `cancel_investigation` |
-
-HTTP accepts the [request](../examples/investigation/request.json) directly. Wrap it in `{"request": …}` for MCP at `http://127.0.0.1:8010/mcp`. Supply IDs as named arguments for the other tools. Stop the server with Control-C.
-
-[Input schema](../examples/investigation/request.schema.json) · [Run schema](../examples/investigation/run.schema.json) · [Queued](../examples/investigation/queued.json) · [Completed](../examples/investigation/run.json)
-
-Poll about once per second during `queued` or `running`. Render `progress` by specialist. Both `completed` and `partial` have a report. A completed investigation can still have limited samples. Show missing coverage explicitly. A `failed` or `cancelled` run has no report. Invalid input returns 422, unavailable capacity or disabled live access 503, pending evidence 409 and absent or evicted IDs 404.
-
-Use `result.evidence` keys for image retrieval. Specialist-local keys map through `specialist` and `local_id`. The example files use local IDs. Check SHA-256 against the original bytes. Render all merchant text as untrusted plain text. Display customer allegations, API quotes, price comparisons and suggested questions separately. Use decimal strings for prices.
-
-Branch on `schema_version`. Named v1 fixtures retain their format. With `--master --live`, live requests to `start_review` or POST /v1/reviews return v2 runs, also available through `get_review`. New clients should use v2. For replay provenance use the outer `request.mode` and `result.environment`. Nested specialist modes describe which extraction path processed the offline inputs.
+See the [HTTP and MCP handoff](../docs/frontend.md) for schemas, lifecycle examples, authorization, report history, evidence and local proxy settings. [Read the generated report](../examples/investigation/README.md).
 
 ## Live configuration
 
@@ -50,12 +27,12 @@ Set approvals before launch. Every host and exact document path needs approval e
 
 ## Execution and limitations
 
-The website check runs first. Verified product destinations feed the pricing check. Reviews and pricing share one isolated browser and run concurrently with independent specialist limits. The service permits two master jobs, three browser slots and one active task per specialist. Each run allows 32 distinct document fetch attempts, a 210-second investigation budget and local cleanup. The last four master jobs own their evidence separately from specialist caches. All server state is local and temporary. Keep the server on loopback and private outputs out of Git.
+The website check runs first. Verified product destinations feed the pricing check. Reviews and pricing share one isolated browser and run concurrently with independent specialist limits. The service permits two master jobs, three browser slots and one active task per specialist. Each run allows 32 distinct document fetch attempts, a 210-second investigation budget and local cleanup. The local server persists v2 investigations and originals in a private workspace. Keep the server on loopback and private outputs out of Git.
 
 Rules link scoped evidence, separate checkout sellers and recheck price comparisons. A missing seller match suppresses merchant-policy joins. Live review joins require a precise date within 180 days. A short sample cannot establish a trend, eligibility or causation. Similar names, ambiguous terms and uncertain OCR require human review.
 
-Optional local planning and synthesis use an already installed Ollama model. Run `ollama list` and set `INVESTIGATION_MODEL` to the exact tag before starting. The planner picks from allowed actions. Synthesis chooses which supported relationship and question to lead with. Code validates evidence IDs and computes prices. Model failures fall back to deterministic output. Check `result.usage`, `plan`, `synthesis` and `decisions`. The [review specialist](../reviews/README.md) has separate incident interpretation settings.
+Optional local planning and synthesis use an already installed Ollama model. Run `ollama list` and set `INVESTIGATION_MODEL` to the exact tag before starting. The planner picks from allowed actions. Synthesis chooses which supported relationship and question to lead with. Code validates evidence IDs and computes prices. Model failures fall back to deterministic output. Check `result.usage`, `plan`, `synthesis` and `decisions`. The master passes its model to the review interpreter for at most two browser accounts per review pass, including explicitly assisted synthetic replays. Standalone specialist settings remain separate. The model can connect two supported findings as an unverified question. An unavailable model leaves the rules in control. Per-lane counters distinguish attempts, completed inferences and accepted or rejected proposals. One inference can produce multiple proposals. Durations include availability checks and validation. Null tokens mean unavailable.
 
-With Ollama running and `INVESTIGATION_MODEL` set, run `.venv/bin/python -m investigation.model_smoke` to check real local inference on one fictional billing sentence and the full refund replay. It records accepted proposals and fallback behavior in `evaluation/runs/model-smoke.json`. No model is downloaded.
+With Ollama running and `INVESTIGATION_MODEL` set, run `.venv/bin/python -m investigation.model_smoke` to check real local inference on one fictional billing sentence and a modified refund replay with that sentence in the browser. It records accepted proposals and fallback behavior in `evaluation/runs/model-smoke.json`. No model is downloaded.
 
 Run `.venv/bin/python -m investigation.evaluate` for the [offline suite](../evaluation/results/README.md). Run `.venv/bin/python -m investigation.export` to regenerate synthetic schemas and examples. Neither command needs a model or credentials.

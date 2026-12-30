@@ -1,22 +1,33 @@
-# Offline evaluation
+# Engineering evaluation
 
-These results come from a clean macOS checkout with Python 3.12.2, Playwright 1.64.1 Chromium and Tesseract 5.5.1. The labeled scenarios are synthetic. Their scores measure only these examples.
+Results from a fresh checkout of [f2e5ece](https://github.com/atharvj/merchant-review-mcp/commit/f2e5ece5ae4e51cefc4d5e08857c34c37e352e0e) on macOS arm64, Python 3.12.2, Playwright 1.64.1 Chromium and Tesseract 5.5.1. [Hosted Linux checks](https://github.com/atharvj/merchant-review-mcp/actions/runs/52677456486) also passed. No live requests, paid inference or customer data enter the four suites.
 
-| Suite | Passed | Checks | Time |
+| Suite | Passed | Additional checks | Seconds |
 | --- | ---: | --- | ---: |
-| Regression | 130/130 | Unit and integration tests | 65.69 s |
-| [Website](website.json) | 41/41 | 233/233 topics, 13/13 fields, 718/718 evidence references | 57.02 s |
-| [Pricing](pricing.json) | 29/29 | 28/28 products, 128/128 visible prices with evidence | 29.79 s |
-| [Reviews](reviews.json) | 33/33 | 39/39 category sets and 39/39 resolution decisions | 17.74 s |
-| [Master](master.json) | 16/16 | 47/47 specialist executions, 185/185 original images verified | 18.77 s |
+| Regression | 138/138 | Unit, transport, schemas, storage and integration | 82.61 |
+| [Website](website.json) | 41/41 | 233/233 topics, 13/13 fields, 718/718 evidence links | 57.75 |
+| [Pricing](pricing.json) | 29/29 | 28/28 products, 128/128 prices and supporting images | 30.40 |
+| [Reviews](reviews.json) | 35/35 | 47/47 category sets and 47/47 outcomes | 23.40 |
+| [Master](master.json) | 17/17 | 50/50 specialist executions, 198/198 original checksums | 24.45 |
 
-**Website** found 15/15 expected conflicts with zero false positives in 26 other cases. **Pricing** precision and recall were both 32/32, with 0/35 incorrect variants accepted, 2/2 duplicate sellers excluded, 12/12 numeric comparisons and 17/17 abstentions correct. [Pricing labels](../../pricing/labels.json)
+## Method
 
-**Reviews** used 30 browser and three image cases. Exact extraction precision and recall were 39/39, with 0/46 unsupported citations. The [incident regressions](../../tests/test_incidents.py) also exercise nine review statements and the combined five-review sample. Local OCR now retries ambiguous single-letter words and requires two confident readings. Tesseract 5.5.0 on Linux has not been verified. [Review labels](../../reviews/labels.json)
+The browser renders fictional HTML offline. Expected labels are separate from the agents. A scenario passes when all its assertions hold, including any expected failure or abstention. Precision divides correct outputs by observed outputs. Recall divides correct outputs by expected outputs. Each suite defines a different unit of comparison. Timings include browser startup and vary by host. Website and pricing sum case times. Reviews and master use suite wall time.
 
-**Master** ran concurrent pairs against [separate labels](../../investigation/labels.json). Relationship precision was 14/14 and recall was 14/14. There were 0 unexpected relationships. Selection, run isolation and numerical checks passed in all 16 cases. Partial reports retained the available evidence in 8/8 cases. The startup timeout check passed. Hash checks establish byte integrity. They do not verify customer claims or general accuracy.
+* [Website expectations](../../website/evaluate.py) cover seller changes, policy wording, product variants and access stops. A conflict is a possible contradiction in comparable terms. The agent identified 15/15 with 0 false positives in 26 negatives. A supported field has an excerpt, final URL and matching image checksum.
+* [Pricing labels](../../pricing/labels.json) test offer identity, condition, packs, promotions and seller overlap. Accepted listing precision and recall were both 32/32, with 0/35 incorrect variants accepted and 2/2 duplicates excluded. All 12 numeric comparisons and 17 abstentions matched. The 53 replay queries made zero external calls.
+* [Reviews](../../reviews/labels.json) combine 32 browser scenarios and three OCR cases. Precision and recall compare exact transcript multisets, both 47/47. All 50 finding excerpts appear in their cited account. The agent abstained in 11/11 empty or unsuitable cases. The [neutral sample](../../tests/test_incidents.py) previously created three false complaints and a repeated-refund finding. Both levels now produce zero complaints. The five-week duration alone is tested separately from a claimed missed promise.
+* [Master labels](../../investigation/labels.json) cover concurrent pairs, alternate sellers, remedies, missing evidence, service scope, outages and contradictions. Relationship codes matched in 14/14 proposed and 14/14 expected cases. All eight partial runs preserved available evidence. The startup deadline test passed. Checksums verify bytes. A matching quote cannot establish the truth of an allegation.
 
-After [installation](../../README.md#run-locally) and [OCR setup](../../reviews/README.md#permitted-sources), run from the repository root.
+## Performance
+
+[Raw measurements](performance.json) use a fresh temporary SQLite workspace. First run 1.8576 s, next two 1.818 and 1.8528 s. These measure queue-to-commit after imports. Each run launches Chromium. First website, pricing and review phases took 1.045, 0.359, 0.295 s respectively, including semaphore waits. Pricing and reviews overlap. Two simultaneous submissions completed in 2.9326 s total. This small sample checks repeatability. Production throughput is unknown.
+
+The Python process peaked at 91.0 MiB excluding browser subprocesses. Each report referenced 595672 PNG bytes, 532997 unique bytes by SHA-256, and excluded one duplicate account. Reopening the database recovered an interrupted job as failed and verified 65 stored images in 0.0711 s. Cancellation cleanup took 0.1608 s. A forced 1 ms deadline returned after 0.2586 s including cleanup.
+
+## Reproduce
+
+After [installation](../../README.md#run-locally) and [OCR setup](../../reviews/README.md#permitted-sources), run from the repository root. Outputs stay under `evaluation/runs/`. Provider cost was $0.
 
 ```sh
 MCP_TEST_URL=in-process .venv/bin/python -m unittest discover
@@ -24,10 +35,11 @@ MCP_TEST_URL=in-process .venv/bin/python -m unittest discover
 .venv/bin/python -m pricing.evaluate
 .venv/bin/python -m reviews.evaluate
 .venv/bin/python -m investigation.evaluate
+.venv/bin/python -m evaluation.performance
 ```
 
-The suites write `evaluation/runs/` and used $0 in provider services. Timings vary. The website and pricing outputs were recorded at [bea2380](https://github.com/atharvj/merchant-review-mcp/commit/bea238009c9de6b42405ebcefb9e99505a724a3b). The final regression, review and master results are from [8feb2a8](https://github.com/atharvj/merchant-review-mcp/commit/8feb2a8485ca22451d3bc54b0955b6a52cd9ed24).
+## Separate integration observations
 
-## Separate local integration check
+An [installed Qwen3 8B model](model-smoke.json) completed two master calls and two review calls through one synthetic browser investigation. It proposed a duplicate debit missed by rules. The interpreter accepted one suggestion and rejected one. Master planning and synthesis were accepted. Website and pricing made no inference calls. [Repeat locally](../../investigation/README.md#execution-and-limitations) with an installed model. This is one integration check.
 
-An installed Qwen3 8B model proposed a duplicate debit missed by the rules. The master accepted a plan and an evidence-backed lead finding on the synthetic refund investigation. This [single integration run](model-smoke.json) is separate from the deterministic suites. See [model setup](../../investigation/README.md#execution-and-limitations).
+Live observations stay separate. A permitted directory check yielded one written account and a partial report. Storefront access was outside scope and pricing did not apply. Earlier live trials included blocked pages and rate limits. Reviews can be ambiguous, OCR depends on layout, and missing content can prevent comparison. These scenarios cannot estimate real-world accuracy.

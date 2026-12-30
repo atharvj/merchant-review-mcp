@@ -1,0 +1,80 @@
+{
+  "open_seconds": 0.0037,
+  "first": {
+    "seconds": 1.8576,
+    "lanes": {
+      "website": 1.045,
+      "reviews": 0.295,
+      "pricing": 0.359
+    },
+    "images": 13,
+    "bytes": 595672,
+    "unique_bytes": 532997,
+    "duplicates_excluded": 1
+  },
+  "warm": [
+    {
+      "seconds": 1.818,
+      "lanes": {
+        "website": 1.023,
+        "reviews": 0.296,
+        "pricing": 0.357
+      },
+      "images": 13,
+      "bytes": 595672,
+      "unique_bytes": 532997,
+      "duplicates_excluded": 1
+    },
+    {
+      "seconds": 1.8528,
+      "lanes": {
+        "website": 1.038,
+        "reviews": 0.306,
+        "pricing": 0.366
+      },
+      "images": 13,
+      "bytes": 595672,
+      "unique_bytes": 532997,
+      "duplicates_excluded": 1
+    }
+  ],
+  "pair": [
+    {
+      "seconds": 2.932,
+      "lanes": {
+        "website": 2.105,
+        "reviews": 0.292,
+        "pricing": 0.354
+      },
+      "images": 13,
+      "bytes": 595672,
+      "unique_bytes": 532997,
+      "duplicates_excluded": 1
+    },
+    {
+      "seconds": 1.9301,
+      "lanes": {
+        "website": 1.056,
+        "reviews": 0.34,
+        "pricing": 0.4
+      },
+      "images": 13,
+      "bytes": 595672,
+      "unique_bytes": 532997,
+      "duplicates_excluded": 1
+    }
+  ],
+  "pair_seconds": 2.9326,
+  "deadline_cleanup_seconds": 0.2586,
+  "cancel_seconds": 0.1608,
+  "reopened_images_checked": 65,
+  "recovery_and_checks_seconds": 0.0711,
+  "db_bytes": 2936832,
+  "tested_commit": "f2e5ece5ae4e51cefc4d5e08857c34c37e352e0e",
+  "python": "3.12.2",
+  "playwright": "1.64.1",
+  "system": "Darwin",
+  "machine": "arm64",
+  "provider_cost_usd": 0,
+  "python_peak_rss_bytes": 95387648
+}

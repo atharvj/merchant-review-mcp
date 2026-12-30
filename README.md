@@ -1,16 +1,26 @@
 # Merchant Review MCP
 
-Investigate a merchant’s storefront, compare product prices and check customer complaints in one report. Each finding links to the original evidence so an analyst can check the details.
+A return policy can promise 30 days while checkout says final sale. This Python backend helps an analyst spot discrepancies like that, compare prices and check what customers reported. Each finding links to its source.
 
-## Try a complete investigation
+**[Read a generated investigation](examples/investigation/README.md)** · [Frontend contract](docs/frontend.md) · [Docker and deployment](docs/deployment.md)
 
-In the fictional Larkspur store, the [returns page](examples/investigation/web-03-1.png) promises 30 days. [Checkout](examples/investigation/web-04-1.png) says the same speaker is final sale. Two [customer accounts](examples/investigation/review-01.png) describe missing refunds and another reports a prompt refund. The speaker costs $64 against a $100 median from two comparable sellers.
+In the fictional example, the same speaker costs [$64](examples/investigation/price-01.png) against a $100 median from two sellers. The [return policy](examples/investigation/web-03-1.png) conflicts with [checkout](examples/investigation/web-04-1.png). Two [customer accounts](examples/investigation/review-01.png) describe missing refunds and another reports receiving one.
 
-[Full example](examples/investigation/run.json) · [API and architecture](investigation/README.md) · [Evaluation results](evaluation/results/README.md)
+```mermaid
+flowchart LR
+    A[HTTP or MCP] --> B[Investigation]
+    B --> C[Website]
+    C --> D[Prices]
+    C --> E[Reviews]
+    D --> F[Report and evidence]
+    E --> F
+    C --> F
+    F --> G[(Private SQLite)]
+```
 
 ## Run locally
 
-Run from the repository root with Python 3.12. The example runs offline after setup.
+Use Python 3.12 on macOS or Linux. From the repository root, run the offline demo after installing dependencies. No API key is needed.
 
 ```sh
 python3.12 -m venv .venv
@@ -19,20 +29,23 @@ PLAYWRIGHT_BROWSERS_PATH="$PWD/.playwright-browsers" .venv/bin/python -m playwri
 .venv/bin/python -m investigation --replay refunds
 ```
 
-The CLI saves JSON and original screenshots under `screenshots/master/`. To use the local API, leave this process running and connect an MCP client to `http://127.0.0.1:8010/mcp`.
+The CLI writes JSON and original images to `screenshots/master/`. For the API, leave this running in one terminal.
 
 ```sh
-.venv/bin/python -m review_api --fixtures --master
+.venv/bin/python -m review_api --fixtures --master --website --pricing --reviews
 ```
 
-Call `start_investigation` with the [example input](examples/investigation/request.json) under `request`. Poll `get_investigation` and use `get_review_image` for originals. Live orchestration needs explicit opt-in and source permissions.
+In a second terminal, run `.venv/bin/python -m scripts.smoke`. It starts the example through `http://127.0.0.1:8010/mcp` and verifies the report and images over MCP and HTTP. Stop the server with Ctrl-C. Linux users who need browser libraries or [OCR](reviews/README.md#permitted-sources) can use the Docker workflow.
 
-## Individual tools
+## Offline checks
 
-| Specialist | Offline CLI | Server flag |
-| --- | --- | --- |
-| [Website](website/README.md) | `.venv/bin/python -m website --replay conflict` | `--website` |
-| [Prices](pricing/README.md) | `.venv/bin/python -m pricing --replay h20` | `--pricing` |
-| [Reviews](reviews/README.md) | `.venv/bin/python -m reviews --replay refund-disputes` | `--reviews` |
+| Component | What it checks | Scenarios passed |
+| --- | --- | ---: |
+| [Website](website/README.md) | Seller, policies and checkout handoff | 41/41 |
+| [Prices](pricing/README.md) | Equivalent products, independent offers and price differences | 29/29 |
+| [Reviews](reviews/README.md) | Written accounts, duplicates, resolution and OCR | 35/35 |
+| [Investigation](investigation/README.md) | Cross-checks, evidence links and partial results | 17/17 |
 
-The [original v1 examples](examples/reviews/README.md), [page capture](capture/README.md) and [approved screenshot loader](approved_review_images/README.md) remain available. Customer accounts are unverified. Reports leave decisions to the analyst.
+[Methods, runtime and limitations](evaluation/results/README.md) · [v1 examples](examples/reviews/README.md) · [Page capture](capture/README.md) · [Approved images](approved_review_images/README.md)
+
+These are synthetic checks. Live investigations require approved sources and can miss JavaScript-only content. Customer claims remain unverified. The report leaves decisions to an analyst. The local server is for a trusted workspace. Multi-instance cloud storage and job execution are planned.

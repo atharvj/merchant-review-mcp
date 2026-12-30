@@ -2,68 +2,68 @@
   "mode": "synthetic",
   "summary": {
     "completion": [
-      16,
-      16
+      17,
+      17
     ],
     "selection": [
-      16,
-      16
+      17,
+      17
     ],
     "applicability": [
-      16,
-      16
+      17,
+      17
     ],
     "execution": [
-      47,
-      47
+      50,
+      50
     ],
     "isolation": [
-      16,
-      16
+      17,
+      17
     ],
     "identity": [
-      16,
-      16
+      17,
+      17
     ],
     "relationships": [
-      16,
-      16
+      17,
+      17
     ],
     "evidence": [
-      185,
-      185
+      198,
+      198
+    ],
+    "dedup": [
+      17,
+      17
+    ],
+    "numerical": [
+      17,
+      17
+    ],
+    "offline": [
+      17,
+      17
     ],
     "references": [
       14,
       14
     ],
-    "dedup": [
-      16,
-      16
-    ],
-    "numerical": [
-      16,
-      16
-    ],
     "counts": [
       1,
       1
-    ],
-    "offline": [
-      16,
-      16
     ],
     "preservation": [
       8,
       8
     ],
-    "provider_failure": [
-      1,
-      1
-    ],
     "abstention": [
       3,
       3
+    ],
+    "provider_failure": [
+      1,
+      1
     ],
     "remedies": [
       1,
@@ -78,8 +78,8 @@
       1
     ],
     "passed": [
-      16,
-      16
+      17,
+      17
     ],
     "precision": [
       14,
@@ -94,7 +94,7 @@
       1,
       1
     ],
-    "seconds": 18.773,
+    "seconds": 24.452,
     "cost_usd": 0
   },
   "cases": [
@@ -104,17 +104,159 @@
       "status": "completed",
       "images": 13,
       "usage": {
+        "models": {
+          "master": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          },
+          "website": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          },
+          "reviews": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          },
+          "pricing": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          }
+        },
+        "specialist_seconds": {
+          "website": 2.116,
+          "reviews": 0.28,
+          "pricing": 0.343
+        },
         "documents": 13,
         "reused": 2,
         "search_calls": 0,
         "model_attempts": 0,
         "model_accepted": [],
         "mode": "deterministic",
-        "seconds": 2.578
+        "seconds": 2.944
       },
       "findings": [
         "resolutions"
       ]
+    },
+    {
+      "case": "neutral",
+      "failures": [],
+      "status": "completed",
+      "images": 13,
+      "usage": {
+        "models": {
+          "master": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          },
+          "website": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          },
+          "reviews": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          },
+          "pricing": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          }
+        },
+        "specialist_seconds": {
+          "website": 1.042,
+          "reviews": 0.344,
+          "pricing": 0.385
+        },
+        "documents": 13,
+        "reused": 2,
+        "search_calls": 0,
+        "model_attempts": 0,
+        "model_accepted": [],
+        "mode": "deterministic",
+        "seconds": 1.918
+      },
+      "findings": []
     },
     {
       "case": "refunds",
@@ -122,13 +264,76 @@
       "status": "completed",
       "images": 13,
       "usage": {
+        "models": {
+          "master": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          },
+          "website": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          },
+          "reviews": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          },
+          "pricing": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          }
+        },
+        "specialist_seconds": {
+          "website": 2.085,
+          "reviews": 0.3,
+          "pricing": 0.36
+        },
         "documents": 13,
         "reused": 2,
         "search_calls": 0,
         "model_attempts": 0,
         "model_accepted": [],
         "mode": "deterministic",
-        "seconds": 1.636
+        "seconds": 2.906
       },
       "findings": [
         "price-0",
@@ -142,13 +347,76 @@
       "status": "completed",
       "images": 13,
       "usage": {
+        "models": {
+          "master": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          },
+          "website": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          },
+          "reviews": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          },
+          "pricing": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          }
+        },
+        "specialist_seconds": {
+          "website": 1.045,
+          "reviews": 0.324,
+          "pricing": 0.386
+        },
         "documents": 13,
         "reused": 2,
         "search_calls": 0,
         "model_attempts": 0,
         "model_accepted": [],
         "mode": "deterministic",
-        "seconds": 2.659
+        "seconds": 1.887
       },
       "findings": [
         "resolutions"
@@ -160,13 +428,76 @@
       "status": "partial",
       "images": 14,
       "usage": {
+        "models": {
+          "master": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          },
+          "website": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          },
+          "reviews": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          },
+          "pricing": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          }
+        },
+        "specialist_seconds": {
+          "website": 2.063,
+          "reviews": 0.282,
+          "pricing": 0.473
+        },
         "documents": 14,
         "reused": 2,
         "search_calls": 0,
         "model_attempts": 0,
         "model_accepted": [],
         "mode": "deterministic",
-        "seconds": 1.911
+        "seconds": 3.006
       },
       "findings": [
         "condition-0",
@@ -179,13 +510,61 @@
       "status": "partial",
       "images": 9,
       "usage": {
+        "models": {
+          "master": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          },
+          "website": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          },
+          "reviews": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          }
+        },
+        "specialist_seconds": {
+          "website": 0.995,
+          "reviews": 0.269
+        },
         "documents": 9,
         "reused": 1,
         "search_calls": 0,
         "model_attempts": 0,
         "model_accepted": [],
         "mode": "deterministic",
-        "seconds": 1.342
+        "seconds": 1.73
       },
       "findings": [
         "billing"
@@ -197,13 +576,61 @@
       "status": "partial",
       "images": 8,
       "usage": {
+        "models": {
+          "master": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          },
+          "website": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          },
+          "reviews": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          }
+        },
+        "specialist_seconds": {
+          "website": 1.863,
+          "reviews": 0.255
+        },
         "documents": 8,
         "reused": 1,
         "search_calls": 0,
         "model_attempts": 0,
         "model_accepted": [],
         "mode": "deterministic",
-        "seconds": 2.005
+        "seconds": 2.587
       },
       "findings": []
     },
@@ -213,13 +640,76 @@
       "status": "partial",
       "images": 12,
       "usage": {
+        "models": {
+          "master": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          },
+          "website": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          },
+          "reviews": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          },
+          "pricing": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          }
+        },
+        "specialist_seconds": {
+          "website": 1.062,
+          "reviews": 0.117,
+          "pricing": 0.363
+        },
         "documents": 13,
         "reused": 2,
         "search_calls": 0,
         "model_attempts": 0,
         "model_accepted": [],
         "mode": "deterministic",
-        "seconds": 2.397
+        "seconds": 1.896
       },
       "findings": []
     },
@@ -229,13 +719,76 @@
       "status": "partial",
       "images": 11,
       "usage": {
+        "models": {
+          "master": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          },
+          "website": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          },
+          "reviews": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          },
+          "pricing": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          }
+        },
+        "specialist_seconds": {
+          "website": 2.138,
+          "pricing": 0.115,
+          "reviews": 0.263
+        },
         "documents": 11,
         "reused": 2,
         "search_calls": 0,
         "model_attempts": 0,
         "model_accepted": [],
         "mode": "deterministic",
-        "seconds": 1.487
+        "seconds": 2.869
       },
       "findings": [
         "resolutions"
@@ -247,13 +800,76 @@
       "status": "partial",
       "images": 12,
       "usage": {
+        "models": {
+          "master": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          },
+          "website": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          },
+          "reviews": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          },
+          "pricing": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          }
+        },
+        "specialist_seconds": {
+          "website": 1.062,
+          "reviews": 0.208,
+          "pricing": 0.403
+        },
         "documents": 13,
         "reused": 2,
         "search_calls": 0,
         "model_attempts": 0,
         "model_accepted": [],
         "mode": "deterministic",
-        "seconds": 2.417
+        "seconds": 1.933
       },
       "findings": []
     },
@@ -263,13 +879,76 @@
       "status": "completed",
       "images": 13,
       "usage": {
+        "models": {
+          "master": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          },
+          "website": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          },
+          "reviews": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          },
+          "pricing": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          }
+        },
+        "specialist_seconds": {
+          "website": 1.052,
+          "reviews": 0.282,
+          "pricing": 0.344
+        },
         "documents": 13,
         "reused": 2,
         "search_calls": 0,
         "model_attempts": 0,
         "model_accepted": [],
         "mode": "deterministic",
-        "seconds": 1.554
+        "seconds": 1.865
       },
       "findings": [
         "resolutions"
@@ -281,13 +960,76 @@
       "status": "partial",
       "images": 0,
       "usage": {
+        "models": {
+          "master": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          },
+          "website": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          },
+          "reviews": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          },
+          "pricing": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          }
+        },
+        "specialist_seconds": {
+          "website": 1.052,
+          "reviews": 0.282,
+          "pricing": 0.344
+        },
         "documents": 1,
         "reused": 2,
         "search_calls": 0,
         "model_attempts": 0,
         "model_accepted": [],
         "mode": "deterministic",
-        "seconds": 1.534
+        "seconds": 1.86
       },
       "findings": []
     },
@@ -297,13 +1039,76 @@
       "status": "completed",
       "images": 13,
       "usage": {
+        "models": {
+          "master": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          },
+          "website": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          },
+          "reviews": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          },
+          "pricing": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          }
+        },
+        "specialist_seconds": {
+          "website": 1.038,
+          "reviews": 0.352,
+          "pricing": 0.435
+        },
         "documents": 13,
         "reused": 2,
         "search_calls": 0,
         "model_attempts": 0,
         "model_accepted": [],
         "mode": "deterministic",
-        "seconds": 1.535
+        "seconds": 1.951
       },
       "findings": []
     },
@@ -313,13 +1118,91 @@
       "status": "partial",
       "images": 14,
       "usage": {
+        "models": {
+          "master": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          },
+          "website": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          },
+          "reviews": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          },
+          "pricing": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          },
+          "seller": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          }
+        },
+        "specialist_seconds": {
+          "website": 2.171,
+          "reviews": 0.277,
+          "pricing": 0.341,
+          "seller": 0.144
+        },
         "documents": 14,
         "reused": 2,
         "search_calls": 0,
         "model_attempts": 0,
         "model_accepted": [],
         "mode": "deterministic",
-        "seconds": 1.708
+        "seconds": 3.129
       },
       "findings": [
         "seller"
@@ -331,13 +1214,76 @@
       "status": "completed",
       "images": 13,
       "usage": {
+        "models": {
+          "master": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          },
+          "website": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          },
+          "reviews": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          },
+          "pricing": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          }
+        },
+        "specialist_seconds": {
+          "website": 2.114,
+          "reviews": 0.276,
+          "pricing": 0.337
+        },
         "documents": 13,
         "reused": 2,
         "search_calls": 0,
         "model_attempts": 0,
         "model_accepted": [],
         "mode": "deterministic",
-        "seconds": 2.43
+        "seconds": 2.916
       },
       "findings": [
         "delivery"
@@ -349,13 +1295,76 @@
       "status": "completed",
       "images": 13,
       "usage": {
+        "models": {
+          "master": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          },
+          "website": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          },
+          "reviews": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          },
+          "pricing": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          }
+        },
+        "specialist_seconds": {
+          "website": 1.032,
+          "reviews": 0.3,
+          "pricing": 0.408
+        },
         "documents": 13,
         "reused": 2,
         "search_calls": 0,
         "model_attempts": 0,
         "model_accepted": [],
         "mode": "deterministic",
-        "seconds": 1.579
+        "seconds": 1.903
       },
       "findings": [
         "product-0"
@@ -367,13 +1376,76 @@
       "status": "completed",
       "images": 14,
       "usage": {
+        "models": {
+          "master": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          },
+          "website": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          },
+          "reviews": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          },
+          "pricing": {
+            "provider": null,
+            "identifier": null,
+            "mode": "deterministic",
+            "attempts": 0,
+            "successful": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "fallbacks": 0,
+            "seconds": 0,
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_usd": 0
+          }
+        },
+        "specialist_seconds": {
+          "website": 1.066,
+          "pricing": 0.346,
+          "reviews": 0.434
+        },
         "documents": 14,
         "reused": 2,
         "search_calls": 0,
         "model_attempts": 0,
         "model_accepted": [],
         "mode": "deterministic",
-        "seconds": 2.54
+        "seconds": 1.946
       },
       "findings": [
         "mixed-refunds"

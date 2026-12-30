@@ -2,36 +2,36 @@
   "mode": "offline",
   "summary": {
     "identity": [
-      33,
-      33
+      35,
+      35
     ],
     "discovery": [
-      33,
-      33
+      35,
+      35
     ],
     "duplicates": [
-      33,
-      33
+      35,
+      35
     ],
     "excluded": [
-      33,
-      33
+      35,
+      35
     ],
     "categories": [
-      39,
-      39
+      47,
+      47
     ],
     "resolution": [
-      39,
-      39
+      47,
+      47
     ],
     "evidence": [
-      39,
-      39
+      47,
+      47
     ],
     "supported": [
-      46,
-      46
+      50,
+      50
     ],
     "kind": [
       3,
@@ -54,257 +54,271 @@
       1
     ],
     "passed": [
-      33,
-      33
+      35,
+      35
     ],
     "precision": [
-      39,
-      39
+      47,
+      47
     ],
     "recall": [
-      39,
-      39
+      47,
+      47
     ],
     "incorrect_acceptances": [
       0,
-      39
+      47
     ],
     "unsupported": [
       0,
-      46
+      50
     ],
-    "seconds": 17.741,
+    "seconds": 23.404,
     "cost_usd": 0
   },
   "cases": [
     {
+      "case": "neutral",
+      "failures": [],
+      "seconds": 0.632,
+      "reviews": 3,
+      "screenshots": 1
+    },
+    {
+      "case": "context",
+      "failures": [],
+      "seconds": 0.62,
+      "reviews": 5,
+      "screenshots": 1
+    },
+    {
       "case": "refund-disputes",
       "failures": [],
-      "seconds": 0.469,
+      "seconds": 0.666,
       "reviews": 5,
       "screenshots": 1
     },
     {
       "case": "short",
       "failures": [],
-      "seconds": 0.443,
+      "seconds": 0.628,
       "reviews": 3,
       "screenshots": 1
     },
     {
       "case": "alternative",
       "failures": [],
-      "seconds": 0.442,
+      "seconds": 0.605,
       "reviews": 1,
       "screenshots": 1
     },
     {
       "case": "no-heading",
       "failures": [],
-      "seconds": 0.467,
+      "seconds": 0.594,
       "reviews": 1,
       "screenshots": 1
     },
     {
       "case": "ratings",
       "failures": [],
-      "seconds": 0.436,
+      "seconds": 0.548,
       "reviews": 0,
       "screenshots": 0
     },
     {
       "case": "editorial",
       "failures": [],
-      "seconds": 0.44,
+      "seconds": 0.541,
       "reviews": 0,
       "screenshots": 0
     },
     {
       "case": "missing",
       "failures": [],
-      "seconds": 0.439,
+      "seconds": 0.536,
       "reviews": 0,
       "screenshots": 0
     },
     {
       "case": "blocked",
       "failures": [],
-      "seconds": 0.367,
+      "seconds": 0.431,
       "reviews": 0,
       "screenshots": 0
     },
     {
       "case": "challenge",
       "failures": [],
-      "seconds": 0.496,
+      "seconds": 0.506,
       "reviews": 0,
       "screenshots": 0
     },
     {
       "case": "wrong-name",
       "failures": [],
-      "seconds": 0.45,
+      "seconds": 0.511,
       "reviews": 0,
       "screenshots": 0
     },
     {
       "case": "wrong-city",
       "failures": [],
-      "seconds": 0.461,
+      "seconds": 0.503,
       "reviews": 0,
       "screenshots": 0
     },
     {
       "case": "conflicting-location",
       "failures": [],
-      "seconds": 0.512,
+      "seconds": 0.514,
       "reviews": 0,
       "screenshots": 0
     },
     {
       "case": "scope",
       "failures": [],
-      "seconds": 0.506,
+      "seconds": 0.66,
       "reviews": 1,
       "screenshots": 1
     },
     {
       "case": "mixed-sections",
       "failures": [],
-      "seconds": 0.518,
+      "seconds": 0.644,
       "reviews": 1,
       "screenshots": 1
     },
     {
       "case": "resolved",
       "failures": [],
-      "seconds": 0.483,
+      "seconds": 0.609,
       "reviews": 2,
       "screenshots": 1
     },
     {
       "case": "response",
       "failures": [],
-      "seconds": 0.449,
+      "seconds": 0.566,
       "reviews": 1,
       "screenshots": 1
     },
     {
       "case": "charges",
       "failures": [],
-      "seconds": 0.451,
+      "seconds": 0.568,
       "reviews": 2,
       "screenshots": 1
     },
     {
       "case": "delivery",
       "failures": [],
-      "seconds": 0.459,
+      "seconds": 0.601,
       "reviews": 2,
       "screenshots": 1
     },
     {
       "case": "delay",
       "failures": [],
-      "seconds": 0.447,
+      "seconds": 0.603,
       "reviews": 2,
       "screenshots": 1
     },
     {
       "case": "negation",
       "failures": [],
-      "seconds": 0.465,
+      "seconds": 0.603,
       "reviews": 3,
       "screenshots": 1
     },
     {
       "case": "injection",
       "failures": [],
-      "seconds": 0.45,
+      "seconds": 0.588,
       "reviews": 1,
       "screenshots": 1
     },
     {
       "case": "truncated",
       "failures": [],
-      "seconds": 0.47,
+      "seconds": 0.571,
       "reviews": 0,
       "screenshots": 0
     },
     {
       "case": "overlap",
       "failures": [],
-      "seconds": 0.523,
+      "seconds": 0.666,
       "reviews": 4,
       "screenshots": 2
     },
     {
       "case": "duplicates",
       "failures": [],
-      "seconds": 0.446,
+      "seconds": 0.609,
       "reviews": 2,
       "screenshots": 1
     },
     {
       "case": "syndicated",
       "failures": [],
-      "seconds": 0.569,
+      "seconds": 0.756,
       "reviews": 1,
       "screenshots": 2
     },
     {
       "case": "similar",
       "failures": [],
-      "seconds": 0.606,
+      "seconds": 0.743,
       "reviews": 1,
       "screenshots": 2
     },
     {
       "case": "fallback",
       "failures": [],
-      "seconds": 0.531,
+      "seconds": 0.697,
       "reviews": 1,
       "screenshots": 1
     },
     {
       "case": "marketplace",
       "failures": [],
-      "seconds": 0.537,
+      "seconds": 0.609,
       "reviews": 1,
       "screenshots": 1
     },
     {
       "case": "identity-uncertain",
       "failures": [],
-      "seconds": 0.4,
+      "seconds": 0.523,
       "reviews": 0,
       "screenshots": 0
     },
     {
       "case": "same-words",
       "failures": [],
-      "seconds": 0.508,
+      "seconds": 0.595,
       "reviews": 2,
       "screenshots": 1
     },
     {
       "case": "clear-image",
       "failures": [],
-      "seconds": 0.6,
+      "seconds": 0.699,
       "reviews": 1,
       "screenshots": 1
     },
     {
       "case": "approved-image",
       "failures": [],
-      "seconds": 0.683,
+      "seconds": 0.922,
       "reviews": 1,
       "screenshots": 1
     },
     {
       "case": "unreadable-image",
       "failures": [],
-      "seconds": 2.218,
+      "seconds": 2.737,
       "reviews": 0,
       "screenshots": 1
     }

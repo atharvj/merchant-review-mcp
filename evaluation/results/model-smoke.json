@@ -1,6 +1,6 @@
 {
   "input": "synthetic",
-  "text_only_probe": "They debited my card twice for one purchase.",
+  "browser_review": "They debited my card twice for one purchase.",
   "rules": [],
   "accepted": [
     "duplicate-charge"
@@ -14,6 +14,69 @@
   },
   "selected_lead": "price-0",
   "usage": {
+    "models": {
+      "master": {
+        "provider": "ollama",
+        "identifier": "huihui_ai/qwen3-abliterated:8b-Q4_K_M",
+        "mode": "assisted",
+        "attempts": 2,
+        "successful": 2,
+        "accepted": 2,
+        "rejected": 0,
+        "fallbacks": 0,
+        "seconds": 15.7605,
+        "input_tokens": 407,
+        "output_tokens": 121,
+        "cost_usd": 0
+      },
+      "website": {
+        "provider": "ollama",
+        "identifier": "huihui_ai/qwen3-abliterated:8b-Q4_K_M",
+        "mode": "deterministic",
+        "attempts": 0,
+        "successful": 0,
+        "accepted": 0,
+        "rejected": 0,
+        "fallbacks": 0,
+        "seconds": 0,
+        "input_tokens": null,
+        "output_tokens": null,
+        "cost_usd": 0
+      },
+      "reviews": {
+        "provider": "ollama",
+        "identifier": "huihui_ai/qwen3-abliterated:8b-Q4_K_M",
+        "mode": "assisted",
+        "attempts": 2,
+        "successful": 2,
+        "accepted": 1,
+        "rejected": 1,
+        "fallbacks": 0,
+        "seconds": 7.7321,
+        "input_tokens": 344,
+        "output_tokens": 148,
+        "cost_usd": 0
+      },
+      "pricing": {
+        "provider": "ollama",
+        "identifier": "huihui_ai/qwen3-abliterated:8b-Q4_K_M",
+        "mode": "deterministic",
+        "attempts": 0,
+        "successful": 0,
+        "accepted": 0,
+        "rejected": 0,
+        "fallbacks": 0,
+        "seconds": 0,
+        "input_tokens": null,
+        "output_tokens": null,
+        "cost_usd": 0
+      }
+    },
+    "specialist_seconds": {
+      "website": 1.263,
+      "pricing": 1.482,
+      "reviews": 9.158
+    },
     "documents": 13,
     "reused": 2,
     "search_calls": 0,
@@ -23,7 +86,7 @@
       "synthesis"
     ],
     "mode": "local-assisted",
-    "seconds": 9.857
+    "seconds": 27.029
   },
   "cost_usd": 0
 }
