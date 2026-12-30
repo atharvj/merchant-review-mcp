@@ -2,27 +2,45 @@
 
 import argparse
 import base64
+import os
+import re
+import sqlite3
+from contextlib import asynccontextmanager
+from pathlib import Path
 
-from mcp.server.transport_security import TransportSecurityMiddleware, TransportSecuritySettings
+import uvicorn
+from mcp.server.transport_security import (
+    TransportSecurityMiddleware,
+    TransportSecuritySettings,
+)
 from mcp.types import CallToolResult, ImageContent, ToolAnnotations
 from pydantic import ValidationError
 from starlette.responses import JSONResponse, Response
 
-from investigation.schema import Request as MasterRequest, Run as MasterRun
-from reviews.schema import Request as AnalysisRequest, Report as AnalysisReport
-from pricing.agent import PriceRequest, PriceReport
+from investigation.schema import Request as MasterRequest
+from investigation.schema import Run as MasterRun
+from pricing.agent import PriceReport, PriceRequest
+from reviews.schema import Report as AnalysisReport
+from reviews.schema import Request as AnalysisRequest
 from website.agent import Investigation, WebsiteReport
 
 from .contract import ReviewRequest, Run
 from .service import Problem, ReviewService
+from .storage import Filters, History, SQLite
 
 
-def settings(port):
+def settings(port, public_host=None):
     hosts = [f"127.0.0.1:{port}", f"localhost:{port}"]
+    origins = [f"http://{host}" for host in hosts]
+    if public_host:
+        if not re.fullmatch(r"(?:[a-z0-9][a-z0-9-]{0,62}\.)+[a-z]{2,63}", public_host):
+            raise ValueError("Expected one explicit DNS hostname")
+        hosts.append(public_host)
+        origins.append("https://" + public_host)
     return TransportSecuritySettings(
         enable_dns_rebinding_protection=True,
         allowed_hosts=hosts,
-        allowed_origins=[f"http://{host}" for host in hosts],
+        allowed_origins=origins,
     )
 
 
@@ -40,9 +58,16 @@ def install(
         @mcp.tool(
             annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False, open_world_hint=live)
         )
-        async def start_investigation(request: MasterRequest) -> MasterRun:
+        async def start_investigation(
+            request: MasterRequest, idempotency_key: str | None = None
+        ) -> MasterRun:
             """Start a bounded merchant investigation. Poll get_investigation for progress and evidence."""
-            return service.start_master(request)
+            return service.start_master(request, idempotency_key)
+
+        @mcp.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+        async def list_investigations(filters: Filters | None = None) -> History:
+            """List stored reports in this configured workspace, newest first."""
+            return service.history(filters or Filters())
 
         @mcp.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
         async def get_investigation(run_id: str) -> MasterRun:
@@ -130,6 +155,19 @@ def install(
             return denied
         headers = {"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"}
         try:
+            if request.url.path in ("/healthz", "/readyz"):
+                ready = request.url.path == "/healthz" or (
+                    not service.stopping
+                    and not service.storage_failed
+                    and (not service.store or service.store.ready())
+                )
+                return JSONResponse({"ok": ready}, status_code=200 if ready else 503, headers=headers)
+            if master and request.url.path == "/v2/investigations" and request.method in ("GET", "HEAD"):
+                page = service.history(Filters.model_validate(dict(request.query_params)))
+                return JSONResponse(page.model_dump(mode="json"), headers=headers)
+            if master and request.url.path.startswith("/v2/history/"):
+                service.delete(request.path_params["run_id"], request.headers.get("Authorization", ""))
+                return Response(status_code=204, headers=headers)
             if request.method == "POST":
                 body = bytearray()
                 async for chunk in request.stream():
@@ -137,7 +175,9 @@ def install(
                     if len(body) > 32768:
                         raise Problem(413, "input_too_large")
                 if master and request.url.path == "/v2/investigations":
-                    run = service.start_master(MasterRequest.model_validate_json(body))
+                    run = service.start_master(
+                        MasterRequest.model_validate_json(body), request.headers.get("Idempotency-Key")
+                    )
                     headers["Location"] = f"/v2/investigations/{run.run_id}"
                     return JSONResponse(run.model_dump(mode="json"), status_code=202, headers=headers)
                 if analysis and request.url.path == "/v1/review-analysis":
@@ -171,13 +211,18 @@ def install(
             else:
                 run = service.get(**request.path_params)
             return JSONResponse(run.model_dump(mode="json"), headers=headers)
+        except sqlite3.Error:
+            return JSONResponse({"error": "storage_unavailable"}, status_code=503, headers=headers)
         except ValidationError:
             return JSONResponse({"error": "invalid_input"}, status_code=422, headers=headers)
         except Problem as exc:
             return JSONResponse({"error": exc.code}, status_code=exc.status, headers=headers)
 
+    for path in ("/healthz", "/readyz"):
+        mcp.custom_route(path, methods=["GET"])(reviews)
     if master:
-        mcp.custom_route("/v2/investigations", methods=["POST"])(reviews)
+        mcp.custom_route("/v2/history/{run_id}", methods=["DELETE"])(reviews)
+        mcp.custom_route("/v2/investigations", methods=["POST", "GET"])(reviews)
         mcp.custom_route("/v2/investigations/{run_id}", methods=["GET", "DELETE"])(reviews)
         mcp.custom_route("/v2/investigations/{run_id}/evidence/{evidence_id}", methods=["GET"])(reviews)
     if analysis:
@@ -199,14 +244,31 @@ def main():
     parser.add_argument("--reviews", action="store_true", help="Enable the review specialist")
     parser.add_argument("--master", action="store_true", help="Enable v2 orchestration")
     parser.add_argument("--live", action="store_true", help="Enable approved live v2 investigations")
-    parser.add_argument("--port", type=int, default=8010)
+    parser.add_argument("--port", type=int, default=int(os.getenv("PORT", "8010")))
     args = parser.parse_args()
     from server import mcp
 
-    security = settings(args.port)
+    host = os.getenv("MCP_BIND_HOST", "0.0.0.0" if os.getenv("K_SERVICE") else "127.0.0.1")
+    if host not in ("0.0.0.0", "127.0.0.1") or not 1 <= args.port <= 65535:
+        parser.error("Invalid host or port")
+    security = settings(args.port, os.getenv("MCP_PUBLIC_HOST"))
+    token_file = os.getenv("REVIEW_DELETE_TOKEN_FILE")
+    token = Path(token_file).read_text().strip() if token_file else None
+    if token_file and len(token) < 32:
+        parser.error("Deletion token too short")
+    store = (
+        SQLite(
+            os.getenv("REVIEW_STATE_DIR", ".local-state"),
+            os.getenv("REVIEW_WORKSPACE", "local"),
+            int(os.getenv("REVIEW_RETENTION_DAYS", "0")),
+        )
+        if args.master
+        else None
+    )
+    service = ReviewService(store=store, delete_token=token)
     install(
         mcp,
-        ReviewService(),
+        service,
         security,
         website=args.website,
         pricing=args.pricing,
@@ -214,15 +276,36 @@ def main():
         master=args.master,
         live=args.live,
     )
-    mcp.run(
-        transport="streamable-http",
-        host="127.0.0.1",
-        port=args.port,
+    app = mcp.streamable_http_app(
+        host=host,
         streamable_http_path="/mcp",
         stateless_http=True,
         json_response=True,
         transport_security=security,
     )
+    original = app.router.lifespan_context
+
+    @asynccontextmanager
+    async def lifespan(app):
+        async with original(app) as state:
+            try:
+                yield state
+            finally:
+                await service.shutdown()
+
+    app.router.lifespan_context = lifespan
+    try:
+        uvicorn.run(
+            app,
+            host=host,
+            port=args.port,
+            access_log=False,
+            proxy_headers=False,
+            timeout_graceful_shutdown=6,
+        )
+    finally:
+        if store:
+            store.close()
 
 
 if __name__ == "__main__":

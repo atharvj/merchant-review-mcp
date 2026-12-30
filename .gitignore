@@ -12,3 +12,8 @@ data/uci_sentiment/source.zip
 evaluation/runs/
 yelp-playwright-test-results.zip
 diagnostics/
+.local-state/
+*.sqlite*
+*.db
+*.db-*
+*.token

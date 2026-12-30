@@ -1,6 +1,12 @@
 """Bounded, single-process run storage shared by the local HTTP and MCP interfaces."""
 
 import asyncio
+import re
+import secrets
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .storage import Store
 from datetime import datetime, timezone
 from hashlib import sha256
 from uuid import uuid4
@@ -21,7 +27,11 @@ class Problem(Exception):
 
 
 class ReviewService:
-    def __init__(self, timeout=10, capacity=128):
+    def __init__(self, timeout=10, capacity=128, *, store: "Store | None" = None, delete_token=None):
+        self.store = store
+        self.delete_token = delete_token
+        self.stopping = False
+        self.storage_failed = False
         self.timeout = timeout
         self.capacity = capacity
         self.runs = {}
@@ -39,11 +49,48 @@ class ReviewService:
 
         self.limits = Limits()
 
-    def start_master(self, request):
+    def history(self, filters):
+        if not self.store:
+            raise Problem(503, "history_unavailable")
+        return self.store.list(filters)
+
+    def delete(self, rid, authorization):
+        if (
+            not self.store
+            or not self.delete_token
+            or len(self.delete_token) < 32
+            or not secrets.compare_digest(authorization.encode(), ("Bearer " + self.delete_token).encode())
+        ):
+            raise Problem(403, "forbidden")
+        self.store.delete(rid)
+        self.master_runs.pop(rid, None)
+        self.images.pop(rid, None)
+
+    async def shutdown(self):
+        self.stopping = True
+        for rid in list(self.master_tasks):
+            await self.cancel(rid)
+        for task in list(self.tasks):
+            task.cancel()
+        await asyncio.gather(*self.tasks, return_exceptions=True)
+
+    def start_master(self, request, idempotency_key=None):
         from investigation.agent import Agent
 
         if not self.master_enabled or (request.mode == "live" and not self.live_enabled):
             raise Problem(503, "live_unavailable")
+        if self.stopping or self.storage_failed:
+            raise Problem(503, "unavailable")
+        if idempotency_key is not None:
+            if not re.fullmatch(r"[A-Za-z0-9._-]{1,128}", idempotency_key):
+                raise Problem(422, "invalid_input")
+            if not self.store:
+                raise Problem(503, "history_unavailable")
+            existing = self.store.lookup(idempotency_key)
+            if existing:
+                if existing.request != request:
+                    raise Problem(409, "idempotency_conflict")
+                return self.master(str(existing.run_id))
         if len(self.master_tasks) >= 2:
             raise Problem(503, "busy")
         if len(self.master_runs) >= min(self.capacity, 4):
@@ -54,9 +101,37 @@ class ReviewService:
             self.images.pop(old, None)
         agent = Agent(request, limits=self.limits)
         key = str(agent.run.run_id)
+        if self.store:
+            self.store.reserve(agent.run, idempotency_key)
         self.master_runs[key] = agent.run
         self.images[key] = agent.images
-        task = asyncio.create_task(agent.investigate())
+
+        async def execute():
+            if not self.store:
+                return await agent.investigate()
+            try:
+                agent.run.status = "running"
+                agent.run.updated_at = now()
+                self.store.save(agent.run, {})
+                try:
+                    await agent.investigate()
+                finally:
+                    self.store.save(agent.run, agent.images)
+            except Exception:
+                # Never advertise undurable results. Leave the last committed
+                # checkpoint recoverable on restart if the disk itself failed.
+                self.storage_failed = True
+                agent.images.clear()
+                agent.run.status = "failed"
+                agent.run.updated_at = now()
+                agent.run.result = None
+                agent.run.error = "storage_failed"
+                try:
+                    self.store.save(agent.run, {})
+                except Exception:
+                    pass
+
+        task = asyncio.create_task(execute())
         self.master_tasks[key] = task
         self.tasks.add(task)
         task.add_done_callback(self.tasks.discard)
@@ -64,6 +139,10 @@ class ReviewService:
         return agent.run
 
     def master(self, run_id):
+        if run_id not in self.master_runs and self.store:
+            saved = self.store.get(run_id)
+            if saved:
+                return saved
         if run_id not in self.master_runs:
             raise Problem(404, "run_not_found")
         return self.master_runs[run_id]
@@ -79,6 +158,8 @@ class ReviewService:
                 run.updated_at = now()
                 for item in run.progress.values():
                     item.state = "cancelled"
+                if self.store:
+                    self.store.save(run, {})
         return run
 
     def start(self, request: ReviewRequest) -> Run:
@@ -140,7 +221,7 @@ class ReviewService:
         )
 
     def get(self, run_id: str) -> Run:
-        if run_id in self.master_runs:
+        if run_id in self.master_runs or (self.store and self.store.get(run_id)):
             return self.master(run_id)
         if run_id not in self.runs:
             raise Problem(404, "run_not_found")
@@ -206,12 +287,16 @@ class ReviewService:
         return self.price_runs[run_id]
 
     def image(self, run_id: str, evidence_id: str) -> bytes:
-        if run_id in self.master_runs:
+        if run_id in self.master_runs or (self.store and self.store.get(run_id)):
             run = self.master(run_id)
             if run.status in ("queued", "running"):
                 raise Problem(409, "run_pending")
             proof = run.result.evidence.get(evidence_id) if run.result else None
-            data = self.images.get(run_id, {}).get(evidence_id)
+            data = (
+                self.store.image(run_id, evidence_id)
+                if self.store
+                else self.images.get(run_id, {}).get(evidence_id)
+            )
             if not proof or not data or sha256(data).hexdigest() != proof.sha256:
                 raise Problem(404, "image_unavailable")
             return data
