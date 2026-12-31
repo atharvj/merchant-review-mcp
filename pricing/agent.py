@@ -24,7 +24,7 @@ from website.navigation import Navigator, Visit, public_url
 from website.planner import choose
 from website.urls import URL, Evidence
 
-from .compare import Comparison, Listing, compare, retailer_verified, unusable
+from .compare import Comparison, Listing, compare, retailer_verified
 from .extract import inspect
 from .fixtures import CASES, ROOT, catalog
 from .providers import CATALOGS, Replay, Search, Sources
@@ -115,7 +115,9 @@ def summarize(rows, visits, searches, raw_results, products_selected, calls):
         products_selected=products_selected,
         search_queries=len(searches),
         raw_web_results=raw_results,
-        catalog_queries=sum(url.endswith(("/deals", "/products")) for url in calls),
+        catalog_queries=sum(
+            url.endswith(("/deals", "/products")) or "/public-api/v1/products/" in url for url in calls
+        ),
         candidates=len(entries),
         relevant=sum(relevant(*e) for e in entries),
         authorized=sum(
@@ -192,7 +194,7 @@ def provider_issue(exc):
         isinstance(exc, LookupError)
         and exc.args
         and re.fullmatch(
-            r"provider-http-\d{3}|merchant-quote-unavailable|provider-paused|provider-timeout|provider-network|provider-rate-limit|search-budget|invalid-provider-response",
+            r"provider-http-\d{3}|merchant-quote-unavailable|provider-paused|provider-timeout|provider-network|provider-rate-limit|catalog-variant-uncertain|search-budget|invalid-provider-response",
             str(exc.args[0]),
         )
     ):
@@ -276,6 +278,7 @@ class Investigator:
             or self.nav.public
             and not (
                 base.evidence_id
+                or retailer_verified(base)
                 or base.product.gtin
                 or base.product.model
                 or base.product.mpn
@@ -340,6 +343,8 @@ class Investigator:
             for lead in sorted(leads, key=lambda x: bool(self.nav.refusal(x.url, "product"))):
                 if not lead.url or lead.url in seen or len(candidates) >= MAX_CANDIDATES:
                     continue
+                if retailer_verified(base) and urlsplit(lead.url).hostname in CATALOGS:
+                    continue
                 if urlsplit(lead.url).hostname.removeprefix("www.") == urlsplit(
                     base.url
                 ).hostname.removeprefix("www."):
@@ -369,29 +374,28 @@ class Investigator:
         else:
             if request.mode == "automatic" and host in CATALOGS and "/products/" in url:
                 self.selection = "Supplied electronics item. Public retailer catalog plus web discovery."
-                query = url.split("/")[-1].replace("-", " ")
                 try:
-                    quotes = await self.sources.catalog(host, query)
+                    base = await self.sources.product(url)
                 except ERRORS as exc:
-                    quotes = []
                     self.gaps.append(f"Catalog lookup unavailable ({provider_issue(exc)}).")
-                base = next((q for q in quotes if q.url == url), None)
-                if base and self.nav.refusal(url, "product") is None:
+                    return
+                self.gaps.append(
+                    "Verified against the official retailer API. No storefront image. Sister stores excluded."
+                )
+                if (
+                    self.nav.public
+                    and url in self.nav.cache
+                    and self.nav.cache[url].status == 200
+                    and not self.nav.refusal(url, "product")
+                ):
                     rendered, _ = await self.read(url, "storefront")
-                    if not unusable(rendered):
-                        if rendered.price != base.price or rendered.currency != base.currency:
-                            rendered.issues.append("catalog-price-disagreement")
-                        base = rendered
-                    else:
-                        self.gaps.append("Official API response only. Retailer page incomplete.")
-                        if rendered.available is False or (rendered.price and base.price != rendered.price):
-                            base.issues.append("catalog-page-disagreement")
-                if base:
-                    try:
-                        other = next(h for h in CATALOGS if h != host)
-                        candidates = await self.sources.catalog(other, base.product.name)
-                    except ERRORS as exc:
-                        self.gaps.append(f"Secondary catalog unavailable ({provider_issue(exc)}).")
+                    if rendered.price and (
+                        (rendered.price != base.price)
+                        or (rendered.currency and rendered.currency != base.currency)
+                    ):
+                        base.issues.append("catalog-page-disagreement")
+                    if rendered.available is not None and rendered.available != base.available:
+                        base.issues.append("catalog-stock-disagreement")
             if base is None:
                 base, _ = await self.read(url, "storefront")
             if "custom-service" not in base.issues:
@@ -399,7 +403,14 @@ class Investigator:
                     for link in dict.fromkeys(request.competitor_urls):
                         candidates.append(await self.check(Listing(url=link, origin="manual-url")))
                 else:
-                    await self.discover(base, candidates)
+                    if self.nav.public:
+                        try:
+                            async with asyncio.timeout(max(0, 70 - (perf_counter() - self.started))):
+                                await self.discover(base, candidates)
+                        except TimeoutError:
+                            self.gaps.append("Discovery timed out. Retained completed offers.")
+                    else:
+                        await self.discover(base, candidates)
         if base.source == "api" and not retailer_verified(base):
             self.gaps.append(f"{base.product.name[:120]} quoted by API. No browser-supported comparison.")
         if not candidates and "custom-service" not in base.issues:

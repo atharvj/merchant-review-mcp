@@ -15,7 +15,7 @@ from investigation.schema import UrlInput
 
 async def run(index, label, url, group, d):
     agent = Agent(UrlInput(url=url).expand())
-    if group in ("unseen", "development"):
+    if group in ("unseen", "development", "second"):
         run, images = await agent.investigate()
         folder = save(run, images)
         row = dict(
@@ -46,7 +46,7 @@ async def run(index, label, url, group, d):
 
 async def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("group", choices=["quotes", "product", "unseen", "development"])
+    p.add_argument("group", choices=["quotes", "product", "unseen", "development", "retailer", "second"])
     p.add_argument("--only", nargs="+", type=int)
     args = p.parse_args()
     if os.getenv("PRICING_SEARCH") or os.getenv("INVESTIGATION_MODEL"):

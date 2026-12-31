@@ -41,6 +41,7 @@ class Investigation:
         self.images, self.evidence = {}, {}
         self.attempts, self.records, self.gaps = [], [], []
         self.visited = set()
+        self.directory_only = False
         pages = None
         if req.mode == "replay":
             from .fixtures import pages_for
@@ -158,11 +159,14 @@ class Investigation:
         if self.nav.public and self.nav.search and self.nav.pages is None:
             from .open_data import API, lookup, subject_for
 
-            if not self.nav.refusal(self.req.storefront_url, "storefront"):
+            if self.directory_only or not self.nav.refusal(self.req.storefront_url, "storefront"):
                 subject = subject_for(self.req)
                 if subject:
                     self.sources.calls.append(API)
                     await lookup(ctx, self, subject)
+        if self.directory_only:
+            self.gaps.append("Storefront access stopped. Only independent API evidence considered.")
+            return
         links = await self.visit(ctx, self.req.storefront_url, "storefront")
         if self.nav.public:
             links.extend(self.nav.review_links)

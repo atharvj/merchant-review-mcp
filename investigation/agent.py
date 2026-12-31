@@ -11,7 +11,7 @@ from uuid import uuid4
 from pricing.agent import Investigator, PriceRequest
 from pricing.compare import retailer_verified
 from pricing.discovery import Discovery
-from pricing.providers import CATALOGS
+from pricing.providers import CATALOGS, catalog_product
 from review_api.telemetry import lane as model_lane
 from reviews.agent import Investigation as Reviews
 from reviews.interpret import Local
@@ -56,6 +56,7 @@ class Agent:
         self.limits = limits or Limits()
         self.timeout = timeout
         self.outputs = {}
+        self.directory_only = False
         self.checkout = None
         self.images = {}
         self.library = {}
@@ -167,6 +168,7 @@ class Agent:
             )
         )
         review.nav = self.nav
+        review.directory_only = self.directory_only
         review.sources.keyless_only = self.nav.public
         review.sources.discovery = self.discovery
         review.sources.lane = "reviews"
@@ -246,7 +248,11 @@ class Agent:
                 None,
             )
             if self.nav.public and not self.products:
-                self.products = list(self.nav.product_urls)
+                self.products = (
+                    [req.public_entry]
+                    if self.search and catalog_product(req.public_entry)
+                    else list(self.nav.product_urls)
+                )
                 if self.products:
                     self.decisions.append("Selected supplied page or observed product for pricing.")
             if not self.products and not self.nav.public:
@@ -262,8 +268,49 @@ class Agent:
         if self.nav.public and (
             urlsplit(req.public_entry).hostname in self.nav.blocked or not self.nav.cache
         ):
-            for lane in ("pricing", "reviews"):
-                self.progress(lane, "unavailable", "Stopped at storefront access checks")
+            from website.public import denied
+
+            if (
+                self.search
+                and catalog_product(req.public_entry)
+                and not req.competitor_urls
+                and site
+                and not any(v.outcome == "private-network" for v in site.visits)
+            ):
+                self.products = [req.public_entry]
+                self.decisions.append(
+                    "Discovery uses the separate public catalog API. No storefront retry."
+                )
+                await self.step("pricing", ctx)
+            else:
+                self.progress("pricing", "unavailable", "Stopped at storefront access checks")
+            # The directory has its own public records. No delegated fetch,
+            # navigation, retry or alternate origin for an inaccessible store.
+            if (
+                self.search
+                and not denied(req.public_entry)
+                and not req.review_urls
+                and site
+                and any(
+                    v.outcome
+                    in (
+                        "access-denied",
+                        "captcha",
+                        "access_denied",
+                        "robots-disallowed",
+                        "terms-restricted",
+                    )
+                    for v in site.visits
+                )
+                and not any(v.outcome == "private-network" for v in site.visits)
+            ):
+                self.directory_only = True
+                self.decisions.append(
+                    "Discovery restricted to an independent directory record. No storefront retry."
+                )
+                await self.step("reviews", ctx)
+            else:
+                self.progress("reviews", "unavailable", "Stopped at storefront access checks")
             return
         service_page = (
             self.nav.public

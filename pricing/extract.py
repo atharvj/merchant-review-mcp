@@ -166,6 +166,11 @@ def parse(data, url, origin):
         if not m:
             continue
         key = m[1].lower()
+        if key == "manufacturer" and re.match(r"part number\b", m[2], re.I):
+            continue
+        value = re.split(
+            r"\s+(?:category|categories|brand|tags?|sku|mpn):\s*", m[2], maxsplit=1, flags=re.I
+        )[0].strip()
         key = {
             "isbn": "gtin",
             "isbn-13": "gtin",
@@ -177,9 +182,9 @@ def parse(data, url, origin):
             "sold by": "seller",
             "pack quantity": "pack",
         }.get(key, key)
-        if key in attrs and code(attrs[key]) != code(m[2]):
+        if key in attrs and code(attrs[key]) != code(value):
             issues.append("contradictory-" + key)
-        attrs[key] = m[2].strip()
+        attrs[key] = value
     for key, pattern in {
         "condition": r"\b(new|used|refurbished|renewed|pre-owned|open box)\b",
         "capacity": r"\b(\d+\s*(?:GB|TB|MB))\b",

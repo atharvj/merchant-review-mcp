@@ -27,6 +27,15 @@ OPERATOR = "Little Bird Electronics Pty Ltd"
 GAMES = "www.cheapshark.com"
 
 
+def catalog_product(url):
+    parts = urlsplit(url)
+    return bool(
+        parts.hostname in CATALOGS
+        and not parts.query
+        and re.fullmatch(r"/products/[a-z0-9-]{1,100}", parts.path)
+    )
+
+
 def product_link(url, title):
     path = urlsplit(url).path.lower()
     if not path.strip("/") or re.search(
@@ -80,7 +89,12 @@ class Sources:
         if len(self.calls) >= 6:
             raise LookupError("search-budget")
         url = f"https://{host}{path}"
-        if (host, path, post) not in {
+        detail = (
+            not post
+            and host in CATALOGS
+            and re.fullmatch(r"/public-api/v1/products/[a-z0-9-]{1,100}", path)
+        )
+        if not detail and (host, path, post) not in {
             ("api.tavily.com", "/search", True),
             (GAMES, "/api/1.0/deals", False),
             (GAMES, "/api/1.0/stores", False),
@@ -90,7 +104,7 @@ class Sources:
         self.calls.append(url)
         if self.keyless_only:
             payload = json.dumps(params).encode() if post else None
-            if not post:
+            if not post and params:
                 url += "?" + urlencode(params)
             try:
                 reply = await asyncio.wait_for(
@@ -203,6 +217,44 @@ class Sources:
         finally:
             await page.close()
 
+    async def product(self, url):
+        parts = urlsplit(url)
+        host = parts.hostname
+        if not catalog_product(url):
+            raise ValueError("Expected a single catalog item")
+        data, response = await self.query(host, "/public-api/v1" + parts.path, {})
+        record = data["product"]
+        if record["url"] != parts.path or record["handle"] != parts.path.split("/")[-1]:
+            raise LookupError("invalid-provider-response")
+        variants = record["variants"]
+        if not isinstance(variants, list) or len(variants) != 1:
+            raise LookupError("catalog-variant-uncertain")
+        v = variants[0]
+        if type(v["in_stock"]) is not bool or v["in_stock"] is not record["in_stock"]:
+            raise LookupError("invalid-provider-response")
+        item = Identity(
+            name=record["title"],
+            brand=record["vendor"] or "",
+            mpn=v.get("mpn") or "",
+            gtin=v.get("barcode") or "",
+            sku=v["sku"] or "",
+            variant="" if v.get("title") in ("Default", "Default Title") else v.get("title") or "",
+        )
+        return Listing(
+            url=url,
+            product=item,
+            source="api",
+            origin="retail-catalog",
+            seller=OPERATOR,
+            provider_id=record["handle"],
+            quoted_at=datetime.now(timezone.utc),
+            response_sha256=sha256(response.content).hexdigest(),
+            price=v["price"],
+            currency=v["price_currency"],
+            available=v["in_stock"],
+            metadata_fields=["name", "brand", "mpn", "gtin", "sku", "price", "currency", "availability"],
+        )
+
     async def catalog(self, host, query):
         if host not in CATALOGS:
             raise ValueError("Unsupported catalog")
@@ -221,6 +273,7 @@ class Sources:
                     source="api",
                     origin="retail-catalog",
                     provider_id=handle,
+                    issues=[] if row.get("variant_count") == 1 else ["catalog-variant-uncertain"],
                     product=product,
                     seller=OPERATOR,
                     currency=row["price_currency"],

@@ -50,3 +50,20 @@ class Directory(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(row.origin, "api-text")
         self.assertEqual(task.evidence[row.evidence_id].origin, "api")
         self.assertTrue(task.images[row.evidence_id].startswith(b"\x89PNG"))
+
+    async def test_directory_isolation(self):
+        from unittest.mock import AsyncMock
+
+        from website.public import PublicNavigator
+
+        task = Investigation(Request(mode="automatic", storefront_url=DOMAIN + "/"))
+        task.nav = PublicNavigator(DOMAIN + "/", DOMAIN + "/")
+        task.nav.blocked.add("merchant.example")
+        task.directory_only = True
+        task.visit = AsyncMock()
+        task.search = AsyncMock()
+        with patch("reviews.open_data.lookup") as fetch:
+            await task.browse(None)
+            fetch.assert_awaited_once_with(None, task, DOMAIN)
+        task.visit.assert_not_called()
+        task.search.assert_not_called()

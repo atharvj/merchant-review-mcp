@@ -78,3 +78,39 @@ class Offers(unittest.IsolatedAsyncioTestCase):
                 "<h1>Items</h1>" + 2 * '<div class="product-card"><p class="price">$35</p></div>'
             )
             self.assertTrue((await page.evaluate(OFFER))["category"])
+
+    async def test_retailer_product(self):
+        from hashlib import sha256
+        from unittest.mock import AsyncMock
+
+        from pricing.providers import Payload, Sources
+
+        url = "https://littlebirdelectronics.com.au/products/motor"
+        variant = dict(
+            title="Default", mpn="X23", sku="AK-23", in_stock=True, price="9.9", price_currency="AUD"
+        )
+        data = {
+            "product": dict(
+                title="Motor",
+                handle="motor",
+                vendor="Parts",
+                url="/products/motor",
+                in_stock=True,
+                variants=[variant],
+            )
+        }
+        payload = Payload(
+            "https://littlebirdelectronics.com.au/public-api/v1/products/motor", json.dumps(data).encode()
+        )
+        provider = Sources(None, {}, {})
+        provider.query = AsyncMock(return_value=(data, payload))
+        item = await provider.product(url)
+        self.assertEqual(item.response_sha256, sha256(payload.content).hexdigest())
+        self.assertEqual(item.product.mpn, "X23")
+        self.assertEqual(provenance(item), "retailer API")
+        self.assertIsNone(item.evidence_id)
+        data["product"]["variants"].append(variant)
+        with self.assertRaises(LookupError):
+            await provider.product(url)
+        with self.assertRaises(ValueError):
+            await provider.product(url + "?variant=1")
