@@ -10,6 +10,7 @@ from capture.review_capture import CARD, find_review_section
 from review_api.contract import ImageRef
 from website.browser import document
 from website.navigation import public_url
+from website.rendering import has_contrast
 
 from .schema import Proof, Review
 
@@ -113,7 +114,7 @@ DETAIL = r"""(el,card)=>{
    response:inside(reply)?reply.innerText.slice(0,500):null,
    heading:parent.closest('section,[role=region]')?.querySelector(':scope > h2,:scope > h3,:scope > [role=heading]')?.innerText?.slice(0,100),
    scope:parent.closest('[data-scope]')?.dataset.scope,
-   testimonial:!!parent.closest('.testimonial,[data-testimonial]')};
+   testimonial:!!parent.closest('.testimonial,[data-testimonial],[class*="testimonial"],[id*="testimonial"]')};
 }"""
 
 
@@ -164,18 +165,61 @@ async def collect(ctx, req, attempt, body, records, evidence, images):
             return []
         info = await page.evaluate(INFO)
         attempt.identity, attempt.signals = identify(req, url, info)
+        nav = getattr(ctx, "public_nav", None)
         links = [u for u in info["links"] if public_url(u)]
+        if (
+            nav
+            and host(url) == nav.primary
+            and not req.location
+            and (
+                normalized(req.merchant_name).replace(" ", "")
+                in [p.replace("-", "") for p in nav.primary.split(".")[:-1]]
+                or nav.name
+                and normalized(nav.name) == normalized(req.merchant_name)
+            )
+        ):
+            attempt.identity = "matched"
+            attempt.signals = ["storefront-domain"]
+        if nav:
+            links = [v for u in info["links"] if (v := nav.normalize(u))]
         if attempt.identity != "matched":
             attempt.status = "identity-" + attempt.identity
             return []
         label, bodies = await find_review_section(page)
+        if not bodies and nav:
+            # Require an explicit quote or review body within a review region.
+            locator = page.locator(
+                '.jdgm-rev__body, .yotpo-review-content, [data-testid="review-body"], .testimonial-text, [data-testimonial] blockquote, .testimonials blockquote, [class*="testimonial"] blockquote, [class*="testimonial"] q, [id*="testimonial"] blockquote'
+            )
+            for node in (await locator.all())[:30]:
+                if not await node.is_visible():
+                    continue
+                if await node.evaluate("n=>n.matches('q') && !!n.closest('blockquote')"):
+                    continue
+                inner = node.locator("q")
+                if await inner.count() == 1:
+                    node = inner.first
+                bodies.append(node)
         if not bodies:
             attempt.status = "empty-section" if label else "section-not-found"
             return links
-        heading = await label.evaluate(
-            "e=>e.matches('h1,h2,h3,h4,[role=heading]')?e.innerText:e.getAttribute('aria-label')||''"
+        heading = (
+            "Testimonials"
+            if label is None
+            else await label.evaluate(
+                "e=>e.matches('h1,h2,h3,h4,[role=heading]')?e.innerText:e.getAttribute('aria-label')||''"
+            )
         )
-        attempt.kind = source_kind(req, url, heading)
+        product_page = bool(
+            nav
+            and (
+                visit.target in nav.product_urls
+                or await page.locator(
+                    'meta[property="og:type"][content*="product"], [itemtype$="/Product"]'
+                ).count()
+            )
+        )
+        attempt.kind = "product" if product_page else source_kind(req, url, heading)
         attempt.located = len(bodies)
         remaining = list(range(min(30, len(bodies))))
         while remaining and len(attempt.evidence_ids) < 3 and len(images) < 9:
@@ -200,6 +244,12 @@ async def collect(ctx, req, attempt, body, records, evidence, images):
                 ):
                     local_kind = source_kind(req, url, item.get("heading") or heading)
                     scope = "testimonial" if item["testimonial"] else local_kind
+                if product_page or (
+                    nav and item.get("heading") and "product reviews" in item["heading"].lower()
+                ):
+                    scope = "product"
+                if nav and (len(item["text"].split()) < 3 or not re.search(r"[a-zA-Z]{3}", item["text"])):
+                    continue
                 rating = re.fullmatch(
                     r"(?:.*?rating: )?([1-5])(?:\s*(?:/|out of)\s*5| stars?)?", item["rating"].strip(), re.I
                 )
@@ -232,6 +282,9 @@ async def collect(ctx, req, attempt, body, records, evidence, images):
             if not rows:
                 continue
             png = await page.screenshot(type="png", full_page=False, timeout=5000)
+            if nav and not has_contrast(png):
+                attempt.status = "blank-viewport"
+                return []
             if len(png) > 2_000_000:
                 attempt.status = "oversize"
                 return []

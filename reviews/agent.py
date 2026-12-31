@@ -91,9 +91,15 @@ class Investigation:
                 self.gaps.append(f"{row.incomplete} incomplete or uncaptured review nodes.")
 
     async def search(self, ctx):
-        if self.req.mode != "automatic" or os.getenv("REVIEW_WEB_SEARCH") != "1":
+        if self.req.mode != "automatic" or not (
+            self.nav.search if self.nav.public else os.getenv("REVIEW_WEB_SEARCH") == "1"
+        ):
             return
-        terms = self.req.merchant_name or host(self.req.storefront_url)
+        terms = (
+            (self.nav.name if self.nav.public else None)
+            or self.req.merchant_name
+            or host(self.req.storefront_url)
+        )
         query = " ".join(x for x in (terms, self.req.location, "customer reviews") if x)[:140]
         if any(x in query.casefold() for x in ("@", "token", "secret", "password", "://")):
             self.gaps.append("Unsafe discovery terms withheld.")
@@ -117,7 +123,7 @@ class Investigation:
                 attempt.status = provider_issue(exc)
                 self.gaps.append("Search stopped: " + attempt.status)
                 break
-            leads = [public_url(r.get("url")) for r in rows if isinstance(r, dict)]
+            leads = [self.nav.normalize(r.get("url")) for r in rows if isinstance(r, dict)]
             attempt.status = "leads" if any(leads) else "no-safe-leads"
             for link in sorted(filter(None, leads), key=lambda u: bool(self.nav.refusal(u, "reviews")))[:3]:
                 await self.visit(ctx, link, "search-lead", sample)
@@ -128,7 +134,13 @@ class Investigation:
                 await self.visit(ctx, url, "manual-url")
             return
         links = await self.visit(ctx, self.req.storefront_url, "storefront")
-        for url in sorted(set(links), key=lambda u: (bool(self.nav.refusal(u, "reviews")), u))[:3]:
+        if self.nav.public:
+            links.extend(self.nav.review_links)
+            if self.nav.entry != self.req.storefront_url:
+                links.extend(await self.visit(ctx, self.nav.entry, "linked"))
+        for url in sorted(
+            set(links) - self.visited, key=lambda u: (bool(self.nav.refusal(u, "reviews")), u)
+        )[:3]:
             await self.visit(ctx, url, "linked")
         if self.req.mode == "automatic" and self.nav.pages is None:
             for index in configured_indexes():

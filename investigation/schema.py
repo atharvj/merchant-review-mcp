@@ -1,23 +1,68 @@
 """Version two report contracts. Nested source keys resolve through the run-local index."""
 
-from typing import Literal
+from typing import Annotated, Literal
 from urllib.parse import urlsplit
 from uuid import UUID
 
-from pydantic import Field, model_validator
+from pydantic import BeforeValidator, Field, model_validator
 
 from pricing.agent import PriceReport
-from review_api.contract import ID, URL, Model, Text, Timestamp
+from review_api.contract import ID, Model, Text, Timestamp
 from review_api.telemetry import Inference
 from reviews.schema import ROOT, SHOP
 from reviews.schema import Report as ReviewReport
 from website.agent import WebsiteReport
 from website.navigation import public_url
+from website.urls import URL, canonical
 
 from .fixtures import CASES, OTHER
 
+InputLink = Annotated[URL, BeforeValidator(canonical)]
+
+
+class UrlInput(Model):
+    url: InputLink
+    merchant_name: Text | None = None
+    location: Text | None = None
+    business_type: Literal["unknown", "retail", "subscription", "service"] = "unknown"
+    product_urls: list[InputLink] = Field(default_factory=list, max_length=3)
+    competitor_urls: list[InputLink] = Field(default_factory=list, max_length=8)
+    review_urls: list[InputLink] = Field(default_factory=list, max_length=5)
+    search: bool = True
+
+    @model_validator(mode="after")
+    def read_only(self):
+        from website.public import denied
+
+        for url in (self.url, *self.product_urls, *self.competitor_urls, *self.review_urls):
+            if denied(url) == "unsafe-action":
+                raise ValueError("Choose a read-only product, store or review page")
+        return self
+
+    def expand(self):
+        p = urlsplit(self.url)
+        labels = p.hostname.removeprefix("www.").split(".")
+        name = (
+            labels[0]
+            if len(labels) < 3 or labels[0] not in ("shop", "store", "us", "uk", "en")
+            else labels[1]
+        )
+        return Request(
+            public_entry=self.url,
+            search=self.search,
+            merchant_name=self.merchant_name or name.replace("-", " ").title(),
+            storefront_url=f"https://{p.hostname}/",
+            location=self.location,
+            business_type=self.business_type,
+            product_urls=self.product_urls,
+            competitor_urls=self.competitor_urls,
+            review_urls=self.review_urls,
+        )
+
 
 class Request(Model):
+    public_entry: URL | None = None
+    search: bool = False
     mode: Literal["live", "replay"] = "live"
     merchant_name: Text
     storefront_url: URL
@@ -37,6 +82,13 @@ class Request(Model):
                 raise ValueError("Use the exact synthetic request")
         elif self.case_id:
             raise ValueError("Unexpected case")
+        if self.public_entry and (
+            self.mode != "live"
+            or urlsplit(self.public_entry).hostname != urlsplit(self.storefront_url).hostname
+        ):
+            raise ValueError("Invalid public entry")
+        if self.search and not self.public_entry:
+            raise ValueError("Search option requires public URL mode")
         urls = [self.storefront_url, *self.product_urls, *self.competitor_urls, *self.review_urls]
         if self.seller_review_url:
             urls.append(self.seller_review_url)

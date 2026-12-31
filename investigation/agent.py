@@ -9,12 +9,14 @@ from urllib.parse import urlsplit
 from uuid import uuid4
 
 from pricing.agent import Investigator, PriceRequest
+from pricing.discovery import Discovery
 from pricing.providers import CATALOGS
 from review_api.telemetry import lane as model_lane
 from reviews.agent import Investigation as Reviews
 from reviews.interpret import Local
 from reviews.schema import Request as ReviewRequest
 from website.agent import Investigation, explore
+from website.public import PublicNavigator
 
 from .analysis import seller_identity, synthesize
 from .fixtures import scenario
@@ -64,13 +66,27 @@ class Agent:
         self.interpreter = interpreter or (Local(self.tag) if self.tag else None)
         self.plan = Plan(first="reviews", follow_up="none", focus="identity")
         self.replay = request.mode == "replay"
-        self.search = not self.replay and os.getenv("INVESTIGATION_SEARCH") == "1"
+        self.search = (
+            request.search
+            if request.public_entry
+            else not self.replay and os.getenv("INVESTIGATION_SEARCH") == "1"
+        )
         pages, self.provider = (
             (documents or scenario(request.case_id))
             if self.replay
             else (None, None if self.search else NoSearch())
         )
-        self.nav = Session(request.storefront_url, pages)
+        self.nav = (
+            PublicNavigator(request.storefront_url, request.public_entry, search=request.search)
+            if request.public_entry
+            else Session(request.storefront_url, pages)
+        )
+        if self.nav.public:
+            self.nav.product_urls = list(request.product_urls)
+            self.decisions.append(
+                "Public URL mode. Merchant label supplied by the caller or inferred from the hostname."
+            )
+        self.discovery = Discovery() if self.nav.public and self.search else None
         self.products = list(request.product_urls)
 
     def progress(self, key, state, detail=""):
@@ -130,6 +146,8 @@ class Agent:
             if not self.replay and not self.search:
                 job.sources.query = disabled
             job.nav = self.nav
+            job.sources.keyless_only = self.nav.public
+            job.sources.discovery = self.discovery
             return await job.run()
         urls = req.review_urls
         if name == "seller":
@@ -148,6 +166,8 @@ class Agent:
             )
         )
         review.nav = self.nav
+        review.sources.keyless_only = self.nav.public
+        review.sources.discovery = self.discovery
         return await review.run(self.interpreter, context=ctx)
 
     async def step(self, name, ctx):
@@ -220,7 +240,11 @@ class Agent:
                 (v.final_url for v in site.visits if v.purpose == "checkout" and v.outcome == "observed"),
                 None,
             )
-            if not self.products:
+            if self.nav.public and not self.products:
+                self.products = list(self.nav.product_urls)
+                if self.products:
+                    self.decisions.append("Selected supplied page or observed product for pricing.")
+            if not self.products and not self.nav.public:
                 self.products = [
                     v.final_url
                     for v in site.visits
@@ -230,7 +254,22 @@ class Agent:
                 ][:3]
                 if self.products:
                     self.decisions.append("Reused the observed storefront product destination for pricing.")
-        price = bool(self.products) or req.business_type not in ("service", "subscription")
+        if self.nav.public and (
+            urlsplit(req.public_entry).hostname in self.nav.blocked or not self.nav.cache
+        ):
+            for lane in ("pricing", "reviews"):
+                self.progress(lane, "unavailable", "Stopped at storefront access checks")
+            return
+        service_page = (
+            self.nav.public
+            and not self.products
+            and site
+            and any(f.field in ("recurring_charge", "renewal", "cancellation") for f in site.findings)
+            and not any(v.purpose == "product" for v in site.visits)
+        )
+        price = (
+            bool(self.products) or req.business_type not in ("service", "subscription") and not service_page
+        )
         if not price:
             self.progress("pricing", "not-applicable", "No standardized item in the declared service scope")
         actions = ["reviews"] + (["pricing"] if price else [])
@@ -284,7 +323,16 @@ class Agent:
 
     async def finish(self):
         self.usage.documents = self.nav.attempts
-        self.usage.reused = max(0, len(self.nav.sent) - self.nav.attempts)
+        self.usage.reused = (
+            self.nav.cache_hits if self.nav.public else max(0, len(self.nav.sent) - self.nav.attempts)
+        )
+        if self.nav.public:
+            self.decisions.extend(sorted(self.nav.render_notes))
+            self.decisions.append(
+                f"Network budget used: {self.nav.requests} GETs including policy checks, {self.nav.assets} assets, {len(self.nav.dynamic)} script-rendered URLs."
+            )
+            if self.nav.name:
+                self.decisions.append("Storefront site name: " + self.nav.name)
         if not self.outputs:
             self.run.status = "failed"
             self.run.error = "No specialist returned a report"
@@ -305,7 +353,10 @@ class Agent:
         start = perf_counter()
         try:
             try:
-                async with asyncio.timeout(self.timeout), browser(self.limits) as ctx:
+                async with (
+                    asyncio.timeout(self.timeout),
+                    browser(self.limits, self.nav if self.nav.public else None) as ctx,
+                ):
                     await self.coordinate(ctx)
             except TimeoutError:
                 self.decisions.append("Overall time budget reached.")

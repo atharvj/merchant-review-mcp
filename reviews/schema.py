@@ -6,8 +6,9 @@ from uuid import UUID
 
 from pydantic import Field, model_validator
 
-from review_api.contract import ID, URL, Evidence, Model, Reviews, Text, Timestamp
+from review_api.contract import ID, Model, Reviews, Text, Timestamp
 from website.navigation import Visit, public_url
+from website.urls import URL, Evidence
 
 ROOT = "https://larkspur.example/"
 SHOP = "Larkspur Demo Shop"

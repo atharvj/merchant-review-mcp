@@ -45,6 +45,7 @@ class ReviewService:
         self.master_tasks = {}
         self.master_enabled = False
         self.live_enabled = False
+        self.public_enabled = False
         from investigation.resources import Limits
 
         self.limits = Limits()
@@ -77,7 +78,8 @@ class ReviewService:
     def start_master(self, request, idempotency_key=None):
         from investigation.agent import Agent
 
-        if not self.master_enabled or (request.mode == "live" and not self.live_enabled):
+        enabled = self.public_enabled if request.public_entry else self.live_enabled
+        if not self.master_enabled or (request.mode == "live" and not enabled):
             raise Problem(503, "live_unavailable")
         if self.stopping or self.storage_failed:
             raise Problem(503, "unavailable")

@@ -5,15 +5,19 @@ import re
 from datetime import date, datetime, timezone
 from decimal import Decimal, InvalidOperation
 from hashlib import sha256
+from urllib.parse import urlsplit
 
 from capture.merchant_capture import inspect_page
-from product_identity import Identity, code, normalize, gtin
-from review_api.contract import Evidence, ImageRef
-from website.browser import document, VISIBLE
+from product_identity import Identity, code, gtin
+from review_api.contract import ImageRef
+from website.browser import VISIBLE, document
 from website.navigation import public_url
 from website.policy import topic
+from website.rendering import has_contrast
+from website.urls import Evidence
+
 from .compare import Listing
-from .terms import amount, inventory, quantities, financing, contradicts
+from .terms import amount, contradicts, financing, inventory, quantities
 
 PROMOS = {
     "membership": r"members?[- ]only|members? price|membership required|club price",
@@ -21,7 +25,7 @@ PROMOS = {
     "carrier-contract": r"carrier contract|with activation|service plan|with contract",
     "trade-in": r"trade[- ]?in",
     "conditional": r"with (?:code|coupon|rebate)|after rebate|minimum purchase|when you buy|starting at|"
-                   r"after coupon|save with|with discount code|new customers only|with qualifying purchase|first order only",
+    r"after coupon|save with|with discount code|new customers only|with qualifying purchase|first order only",
     "authenticity-unverified": r"counterfeit|replica|knock[- ]?off|authenticity (?:unknown|unverified)",
 }
 
@@ -37,7 +41,11 @@ def products(nodes):
                 continue
             children = obj.get("@graph", [])
             for row in [obj, *(children if isinstance(children, list) else [])]:
-                if isinstance(row, dict) and row.get("@type") == "Product":
+                if isinstance(row, dict) and (
+                    row.get("@type") in ("Product", "Book")
+                    or isinstance(row.get("@type"), list)
+                    and any(t in ("Book", "Product") for t in row["@type"])
+                ):
                     yield row
 
 
@@ -61,19 +69,28 @@ def structured(raw, issues):
         offer = offer[0] if offer else {}
     if not isinstance(offer, dict):
         offer = {}
-    data = {field: label(product.get(field)) for field in
-            ("name", "brand", "manufacturer", "color", "model", "mpn", "size", "sku")}
+    data = {
+        field: label(product.get(field))
+        for field in ("name", "brand", "manufacturer", "color", "model", "mpn", "size", "sku")
+    }
     for key in ("numberOfItems", "packQuantity", "pack"):
         if label(product.get(key)):
             if data.get("pack") and data["pack"] != label(product[key]):
                 issues.append("quantity-disagreement")
             data["pack"] = label(product[key])
-    codes = [label(product[k]) for k in ("gtin", "gtin8", "gtin12", "gtin13", "gtin14", "isbn") if product.get(k)]
+    codes = [
+        label(product[k]) for k in ("gtin", "gtin8", "gtin12", "gtin13", "gtin14", "isbn") if product.get(k)
+    ]
     if len({gtin(c) or c for c in codes}) > 1:
         issues.append("contradictory-barcodes")
     data["gtin"] = next(iter(codes), "")
-    for key, field in (("price", "price"), ("priceCurrency", "currency"), ("seller", "seller"),
-                       ("availability", "stock"), ("itemCondition", "condition")):
+    for key, field in (
+        ("price", "price"),
+        ("priceCurrency", "currency"),
+        ("seller", "seller"),
+        ("availability", "stock"),
+        ("itemCondition", "condition"),
+    ):
         data[field] = label(offer.get(key))
     data["condition"] = data["condition"].split("/")[-1].lower().removesuffix("condition")
     data["stock"] = data["stock"].split("/")[-1].lower()
@@ -91,6 +108,27 @@ def parse(data, url, origin):
     text = data["text"]
     title = data["title"][:180]
     meta = structured(data["json"], issues)
+    for key, value in data.get("tags", {}).items():
+        value = label(value)
+        if not value:
+            continue
+        if key == "stock":
+            value = value.lower().split("/")[-1].replace(" ", "").replace("_", "")
+        if key == "condition":
+            value = value.lower().split("/")[-1].removesuffix("condition")
+        if key in meta:
+            try:
+                agrees = (
+                    Decimal(meta[key]) == Decimal(value)
+                    if key == "price"
+                    else code(meta[key]) == code(value)
+                )
+            except InvalidOperation:
+                agrees = False
+            if not agrees:
+                issues.append(key + "-metadata-conflict")
+        else:
+            meta[key] = value
     price, currency = amount(data["price"])
     if price is None:
         issues.append("price-not-visible")
@@ -102,27 +140,43 @@ def parse(data, url, origin):
                 issues.append("price-disagreement")
         except InvalidOperation:
             issues.append("invalid-price")
-    if (currency and meta.get("currency", currency) != currency) or contradicts(data["price"], meta.get("currency")):
+    if (currency and meta.get("currency", currency) != currency) or contradicts(
+        data["price"], meta.get("currency")
+    ):
         issues.append("currency-disagreement")
     currency = currency or meta.get("currency", "")
     if not re.fullmatch("[A-Z]{3}", currency):
         currency = ""
     attrs = {"name": title}
     for line in text.splitlines():
-        m = re.fullmatch(r"(brand|manufacturer|model(?: number)?|gtin|upc|ean|isbn(?:-13)?|mpn|sku|condition|size|"
-                         r"storage|capacity|color|colour|generation|pack(?: quantity)?|region|bundle|"
-                         r"variant|kind|seller|sold by)\s*[:#]?\s+(.{1,120})", line.strip(), re.I)
+        m = re.fullmatch(
+            r"(brand|manufacturer|model(?: number)?|gtin|upc|ean|isbn(?:-13)?|mpn|sku|condition|size|"
+            r"storage|capacity|color|colour|generation|pack(?: quantity)?|region|bundle|"
+            r"variant|kind|seller|sold by)\s*[:#]?\s+(.{1,120})",
+            line.strip(),
+            re.I,
+        )
         if not m:
             continue
         key = m[1].lower()
-        key = {"isbn": "gtin", "isbn-13": "gtin", "upc": "gtin", "ean": "gtin", "colour": "color", "storage": "capacity",
-               "model number": "model", "sold by": "seller", "pack quantity": "pack"}.get(key, key)
+        key = {
+            "isbn": "gtin",
+            "isbn-13": "gtin",
+            "upc": "gtin",
+            "ean": "gtin",
+            "colour": "color",
+            "storage": "capacity",
+            "model number": "model",
+            "sold by": "seller",
+            "pack quantity": "pack",
+        }.get(key, key)
         if key in attrs and code(attrs[key]) != code(m[2]):
             issues.append("contradictory-" + key)
         attrs[key] = m[2].strip()
     for key, pattern in {
         "condition": r"\b(new|used|refurbished|renewed|pre-owned|open box)\b",
-        "capacity": r"\b(\d+\s*(?:GB|TB|MB))\b", "generation": r"\b(?:gen(?:eration)?\s*)(\d+)\b",
+        "capacity": r"\b(\d+\s*(?:GB|TB|MB))\b",
+        "generation": r"\b(?:gen(?:eration)?\s*)(\d+)\b",
         "size": r"\bsize\s*[:#-]?\s*(\d+(?:\.\d+)?|XX?L|[SML])\b",
         "color": r"\b(red|blue|silver|black|green|white|pink|gold)\b",
         "kind": r"\b(case for|cover for|compatible with|accessory for|replacement for)\b",
@@ -159,19 +213,33 @@ def parse(data, url, origin):
             cost, unit = amount(line.split(":", 1)[1])
             if unit == currency:
                 shipping = cost
-    terms = re.sub(r"\b(?:subscribe to (?:our |the )?)?(?:newsletter|email updates) subscription\b",
-                   "", text, flags=re.I)
+    terms = re.sub(
+        r"\b(?:subscribe to (?:our |the )?)?(?:newsletter|email updates) subscription\b",
+        "",
+        text,
+        flags=re.I,
+    )
     restrictions = [k for k, pattern in PROMOS.items() if re.search(pattern, terms, re.I)]
     if financing(terms):
         restrictions.append("installment")
-    return Listing(url=url, origin=origin, product=Identity(**attrs), seller=seller, price=price,
-                   currency=currency, available=available, shipping=shipping, issues=issues,
-                   metadata_fields=from_meta, restrictions=restrictions)
+    return Listing(
+        url=url,
+        origin=origin,
+        product=Identity(**attrs),
+        seller=seller,
+        price=price,
+        currency=currency,
+        available=available,
+        shipping=shipping,
+        issues=issues,
+        metadata_fields=from_meta,
+        restrictions=restrictions,
+    )
 
 
 # The title and the advertised amount must fit together in the captured viewport.
 OFFER = r"""() => {
- const ignored = 'nav,aside,footer,[role=banner],.recommendations,.related-products,[data-recommendations],.newsletter,.site-banner,del,s,strike';
+ const ignored = 'nav,aside,footer,header,.cart,.cart-block,.cart-summary,[class*="mini-cart"],[id*="cart-block"],.shopping-cart,[role=banner],.recommendations,.related-products,[data-recommendations],.newsletter,.site-banner,del,s,strike';
  const visible = e => !e.closest(ignored) && e.checkVisibility({checkOpacity:true,checkVisibilityCSS:true})
    && e.getBoundingClientRect().height > 0 && parseFloat(getComputedStyle(e).fontSize)>=11;
  const root=document.querySelector("main") || document.body;
@@ -179,7 +247,7 @@ OFFER = r"""() => {
  const h=first("h1") || first("[itemprop=name],.product-title");
  const prices=[...root.querySelectorAll("[itemprop=price],.price,.price_color,[data-price],.product-price")]
    .filter(e=>visible(e) && !e.closest('del,s,strike'));
- const p=prices[0] || [...root.querySelectorAll('p,span,strong,div')].find(e=>
+ const p=prices.find(e=>!h || (h.compareDocumentPosition(e)&4)) || prices[0] || [...root.querySelectorAll('p,span,strong,div')].find(e=>
    visible(e) && e.innerText.length<45 && /^(?:(?:sale |item )?price\s*:\s*)?(?:[A-Z]{3}\s*|[$€£])\d/i.test(e.innerText));
  if(h && p) window.scrollTo({top:Math.min(h.getBoundingClientRect().top,p.getBoundingClientRect().top)+scrollY-70,
                               behavior:'instant'});
@@ -202,6 +270,23 @@ OFFER = r"""() => {
 }"""
 
 
+TAGS = r"""() => {
+ const tag=(...keys)=>{
+  for(const key of keys) {
+   const el=document.querySelector('meta[property="'+key+'"],meta[name="'+key+'"],[itemprop="'+key+'"]');
+   if(el) return (el.content||el.href||el.innerText||'').trim().slice(0,180);
+  }
+  return '';
+ };
+ return {brand:tag('product:brand','brand'),model:tag('product:model','model'),manufacturer:tag('manufacturer'),
+   price:tag('product:price:amount','og:price:amount','price'),currency:tag('product:price:currency','og:price:currency','priceCurrency'),
+   stock:tag('product:availability','availability'),condition:tag('product:condition','itemCondition'),
+   sku:tag('product:retailer_item_id','sku'),mpn:tag('product:mpn','mpn'),
+   gtin:tag('book:isbn','product:gtin','gtin','gtin13','gtin12','gtin14','isbn'),
+   color:tag('product:color','color'),size:tag('product:size','size'), seller:tag('seller')};
+}"""
+
+
 async def inspect(context, visit, body, origin, images, evidence):
     async with document(context, visit, body) as page:
         status, _ = await inspect_page(page, 200)
@@ -209,30 +294,54 @@ async def inspect(context, visit, body, origin, images, evidence):
             visit.outcome = status if status != "useful_content" else "changed"
             return None, []
         data = await page.evaluate(OFFER)
+        nav = getattr(context, "public_nav", None)
+        if nav:
+            data["tags"] = await page.evaluate(TAGS)
         links = []
         for title, href, hint in (await page.evaluate(VISIBLE))["links"]:
-            safe = public_url(href)
-            if safe and (hint or topic(title, safe) == "product" or "/products/" in safe or "/books/" in safe):
+            safe = nav.normalize(href) if nav else public_url(href)
+            if safe and (
+                hint or topic(title, safe) == "product" or "/products/" in safe or "/books/" in safe
+            ):
                 links.append(safe)
         if not data["price"] and re.search(r"custom quote|request a quote|quote only", data["text"], re.I):
             return Listing(url=visit.target, origin=origin, issues=["custom-service"]), []
         item = parse(data, visit.target, origin)
         item.final_url = visit.final_url
+        if nav and urlsplit(visit.final_url).query:
+            from urllib.parse import parse_qsl
+
+            for key, value in parse_qsl(urlsplit(visit.final_url).query):
+                if key.lower() in ("lang", "locale", "currency", "v"):
+                    continue
+                attr = {"variant_id": "variant", "colour": "color", "isbn": "gtin"}.get(
+                    key.lower(), key.lower()
+                )
+                if code(getattr(item.product, attr, "")) != code(value):
+                    item.issues.append("unconfirmed-selector")
+                    break
         if data["multiple"]:
             item.issues.append("multiple-visible-prices")
         if not data["together"] or item.price is None:
             item.issues.append("insufficient-visible-evidence")
             return item, links
         png = await page.screenshot(type="png", full_page=False)
+        if nav and not has_contrast(png):
+            item.issues.append("blank-viewport")
+            return item, links
         if len(png) > 2_000_000:
             item.issues.append("image-too-large")
             return item, links
-        key = f"price-{len(images)+1:02}"
+        key = f"price-{len(images) + 1:02}"
         images[key] = png
-        evidence[key] = Evidence(source_url=visit.target, final_url=visit.final_url,
-                                 captured_at=datetime.now(timezone.utc), capture_status="observed",
-                                 excerpt=f"{item.product.name} — {data['price'][:90]}",
-                                 image=ImageRef(original=key, sha256=sha256(png).hexdigest()))
+        evidence[key] = Evidence(
+            source_url=visit.target,
+            final_url=visit.final_url,
+            captured_at=datetime.now(timezone.utc),
+            capture_status="observed",
+            excerpt=f"{item.product.name} — {data['price'][:90]}",
+            image=ImageRef(original=key, sha256=sha256(png).hexdigest()),
+        )
         item.source = "browser"
         item.evidence_id = key
         return item, links

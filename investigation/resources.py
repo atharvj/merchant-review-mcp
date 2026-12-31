@@ -2,6 +2,7 @@
 
 import asyncio
 import os
+import sys
 from collections import defaultdict
 from contextlib import asynccontextmanager
 
@@ -53,10 +54,34 @@ async def driver():
 
 
 @asynccontextmanager
-async def browser(limits):
+async def browser(limits, nav=None):
     os.environ.setdefault("PLAYWRIGHT_BROWSERS_PATH", str(PROJECT_DIR / ".playwright-browsers"))
     async with limits.browsers, driver() as pw:
-        b = await pw.chromium.launch(timeout=15000)
+        # The macOS headless shell can stall on an inactive display link.
+        opts = {"channel": "chromium"} if sys.platform == "darwin" and nav is not None else {}
+        if nav is not None:
+            from playwright.async_api import Error
+
+            try:
+                b = await pw.chromium.launch(
+                    **opts,
+                    timeout=15000,
+                    chromium_sandbox=True,
+                    args=[
+                        "--host-resolver-rules=MAP * ~NOTFOUND",
+                        "--disable-background-networking",
+                        "--disable-dev-shm-usage",
+                        "--disable-quic",
+                        "--disable-extensions",
+                        "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
+                    ],
+                )
+                nav.sandboxed = True
+            except Error:
+                nav.render_notes.add("Chromium sandbox unavailable. Page scripts disabled.")
+                b = await pw.chromium.launch(**opts, timeout=15000)
+        else:
+            b = await pw.chromium.launch(**opts, timeout=15000)
         try:
             ctx = await b.new_context(
                 viewport={"width": 1280, "height": 900},
@@ -67,6 +92,8 @@ async def browser(limits):
             )
             await ctx.route("**/*", lambda r: r.abort())
             await ctx.route_web_socket("**/*", lambda s: s.close())
+            if nav is not None:
+                ctx.public_nav = nav
             yield ctx
         finally:
             await b.close()

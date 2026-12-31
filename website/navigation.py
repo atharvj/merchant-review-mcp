@@ -4,17 +4,18 @@ import asyncio
 import http.client
 import ipaddress
 import os
-from pathlib import Path
 import re
 import socket
 import ssl
 from dataclasses import dataclass
+from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 
 from pydantic import TypeAdapter, ValidationError
 
 from capture.merchant_capture import allowed_url
-from review_api.contract import Model, URL
+from review_api.contract import Model
+from website.urls import URL
 
 PUBLIC = "books.toscrape.com"
 MAX_BODY = 2_000_000
@@ -35,8 +36,11 @@ def public_url(value):
     except ValidationError:
         return None
     parts = urlsplit(url)
-    if (url != value or re.search(r"[a-zA-Z0-9_-]{48,}", parts.path)
-            or re.search(r"session|token|secret|password", parts.path, re.I)):
+    if (
+        url != value
+        or re.search(r"[a-zA-Z0-9_-]{48,}", parts.path)
+        or re.search(r"session|token|secret|password", parts.path, re.I)
+    ):
         return None
     return url
 
@@ -65,16 +69,21 @@ class Reply:
     body: bytes = b""
     location: str | None = None
     mime: str = "text/html"
+    csp: str | None = None
 
 
-def get_document(url):
+def get_document(url, *, search_body=None, accept="text/html"):
     """Pin the approved address for TCP while verifying TLS against the DNS name."""
     parts = urlsplit(url)
     host = parts.hostname
     answers = socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)
     addresses = [ipaddress.ip_address(row[4][0]) for row in answers]
     if not addresses or any(
-        not ip.is_global or ip.is_multicast or ip.is_reserved
+        not ip.is_global
+        or ip.is_multicast
+        or ip.is_reserved
+        or str(ip) == "168.63.129.16"
+        or (ip.version == 6 and ip not in ipaddress.ip_network("2000::/3"))
         or (ip.version == 6 and (ip.ipv4_mapped or ip.sixtofour or ip.teredo))
         for ip in addresses
     ):
@@ -86,17 +95,45 @@ def get_document(url):
     try:
         # Avoid a second hostname lookup, ambient proxies, cookies and auth headers.
         address = str(next((a for a in addresses if a.version == 4), addresses[0]))
-        conn.sock = context.wrap_socket(socket.create_connection((address, 443), timeout=6),
-                                        server_hostname=host)
-        conn.request("GET", parts.path or "/", headers={"Accept": "text/html", "User-Agent": "WebsiteReview/1.0"})
+        conn.sock = context.wrap_socket(
+            socket.create_connection((address, 443), timeout=6), server_hostname=host
+        )
+        path = parts.path or "/"
+        if parts.query:
+            path += "?" + parts.query
+        headers = {"Accept": accept, "User-Agent": "WebsiteReview/1.0"}
+        if search_body is not None:
+            if url not in ("https://api.tavily.com/search", "https://mcp.exa.ai/mcp"):
+                raise PermissionError("Unexpected search service")
+            headers["Content-Type"] = "application/json"
+            if host == "api.tavily.com":
+                headers["X-Tavily-Access-Mode"] = "keyless"
+            else:
+                headers["Accept"] = "application/json, text/event-stream"
+            conn.request("POST", path, body=search_body, headers=headers)
+        else:
+            conn.request("GET", path, headers=headers)
         response = conn.getresponse()
         data = response.read(MAX_BODY + 1) if response.status == 200 else b""
-        return Reply(response.status, data, response.getheader("Location"), response.headers.get_content_type())
+        return Reply(
+            response.status,
+            data,
+            response.getheader("Location"),
+            response.headers.get_content_type(),
+            response.getheader("Content-Security-Policy"),
+        )
     finally:
         conn.close()
 
 
+class Stopped(Exception):
+    """Fixed public outcome code only."""
+
+
 class Navigator:
+    normalize = staticmethod(public_url)
+    public = False
+
     def __init__(self, start, pages=None, *, catalog=None):
         self.catalog = catalog if pages is None else None
         self.start = start
@@ -111,6 +148,8 @@ class Navigator:
             self.approved = set(os.getenv("WEBSITE_READ_ONLY_URLS", "").split())
 
     def refusal(self, url, purpose):
+        if url and "?" in url:
+            return "unsafe-link"
         if not url or not allowed_url(url, self.hosts):
             return "unapproved-host" if url else "unsafe-link"
         parts = urlsplit(url)
@@ -125,8 +164,11 @@ class Navigator:
         # Only the approved storefront root and sandbox catalog are implicit.
         if url == self.start and parts.path in ("", "/") and purpose == "storefront":
             return None
-        if (parts.hostname == PUBLIC and purpose == "product"
-                and re.fullmatch(r"/catalogue/[a-z0-9_-]+/index\.html", parts.path)):
+        if (
+            parts.hostname == PUBLIC
+            and purpose == "product"
+            and re.fullmatch(r"/catalogue/[a-z0-9_-]+/index\.html", parts.path)
+        ):
             return None
         return "read-only-approval-required"
 
@@ -136,7 +178,7 @@ class Navigator:
         return await asyncio.wait_for(asyncio.to_thread(get_document, url), 9)
 
     async def visit(self, purpose, target, linked_from=None):
-        url = public_url(target)
+        url = self.normalize(target)
         visit = Visit(purpose=purpose, linked_from=linked_from, target=url)
         seen = set()
         while True:
@@ -149,6 +191,9 @@ class Navigator:
             self.sent.append(url)
             try:
                 reply = await self.fetch(url)
+            except Stopped as stop:
+                visit.outcome = str(stop)
+                return visit, None
             except PermissionError:
                 visit.outcome = "private-network"
                 return visit, None
@@ -158,7 +203,12 @@ class Navigator:
             visit.hops.append(Hop(url=url, status=reply.status))
             if reply.status in (301, 302, 303, 307, 308):
                 try:
-                    url = public_url(urljoin(url, reply.location)) if reply.location else None
+                    next_url = self.normalize(urljoin(url, reply.location)) if reply.location else None
+                    if self.public and next_url and not self.redirect_allowed(url, next_url):
+                        visit.stopped_before = next_url
+                        visit.outcome = "redirect-out-of-scope"
+                        return visit, None
+                    url = next_url
                 except ValueError:
                     url = None
                 if not url:

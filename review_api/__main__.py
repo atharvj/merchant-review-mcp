@@ -19,6 +19,7 @@ from starlette.responses import JSONResponse, Response
 
 from investigation.schema import Request as MasterRequest
 from investigation.schema import Run as MasterRun
+from investigation.schema import UrlInput
 from pricing.agent import PriceReport, PriceRequest
 from reviews.schema import Report as AnalysisReport
 from reviews.schema import Request as AnalysisRequest
@@ -45,10 +46,29 @@ def settings(port, public_host=None):
 
 
 def install(
-    mcp, service, security, *, website=False, pricing=False, analysis=False, master=False, live=False
+    mcp,
+    service,
+    security,
+    *,
+    website=False,
+    pricing=False,
+    analysis=False,
+    master=False,
+    live=False,
+    public_web=False,
 ):
     """Attach both protocols only to a server explicitly started in fixture mode."""
     service.master_enabled = master
+    service.public_enabled = master and public_web
+    if service.public_enabled:
+
+        @mcp.tool(
+            annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False, open_world_hint=True)
+        )
+        async def investigate_url(request: UrlInput, idempotency_key: str | None = None) -> MasterRun:
+            """Start a public HTTPS investigation. Sends search terms to free public search unless search=false. Poll get_investigation."""
+            return service.start_master(request.expand(), idempotency_key)
+
     service.live_enabled = master and live
     guard = TransportSecurityMiddleware(security)
     # MCP wraps union results under an extra 'result' key. Preserve flat v1 run envelopes.
@@ -62,6 +82,8 @@ def install(
             request: MasterRequest, idempotency_key: str | None = None
         ) -> MasterRun:
             """Start a bounded merchant investigation. Poll get_investigation for progress and evidence."""
+            if request.public_entry:
+                raise Problem(422, "use_url_endpoint")
             return service.start_master(request, idempotency_key)
 
         @mcp.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
@@ -174,10 +196,17 @@ def install(
                     body.extend(chunk)
                     if len(body) > 32768:
                         raise Problem(413, "input_too_large")
-                if master and request.url.path == "/v2/investigations":
+                if service.public_enabled and request.url.path == "/v2/investigations/url":
                     run = service.start_master(
-                        MasterRequest.model_validate_json(body), request.headers.get("Idempotency-Key")
+                        UrlInput.model_validate_json(body).expand(), request.headers.get("Idempotency-Key")
                     )
+                    headers["Location"] = f"/v2/investigations/{run.run_id}"
+                    return JSONResponse(run.model_dump(mode="json"), status_code=202, headers=headers)
+                if master and request.url.path == "/v2/investigations":
+                    req = MasterRequest.model_validate_json(body)
+                    if req.public_entry:
+                        raise Problem(422, "use_url_endpoint")
+                    run = service.start_master(req, request.headers.get("Idempotency-Key"))
                     headers["Location"] = f"/v2/investigations/{run.run_id}"
                     return JSONResponse(run.model_dump(mode="json"), status_code=202, headers=headers)
                 if analysis and request.url.path == "/v1/review-analysis":
@@ -221,6 +250,8 @@ def install(
     for path in ("/healthz", "/readyz"):
         mcp.custom_route(path, methods=["GET"])(reviews)
     if master:
+        if service.public_enabled:
+            mcp.custom_route("/v2/investigations/url", methods=["POST"])(reviews)
         mcp.custom_route("/v2/history/{run_id}", methods=["DELETE"])(reviews)
         mcp.custom_route("/v2/investigations", methods=["POST", "GET"])(reviews)
         mcp.custom_route("/v2/investigations/{run_id}", methods=["GET", "DELETE"])(reviews)
@@ -244,6 +275,9 @@ def main():
     parser.add_argument("--reviews", action="store_true", help="Enable the review specialist")
     parser.add_argument("--master", action="store_true", help="Enable v2 orchestration")
     parser.add_argument("--live", action="store_true", help="Enable approved live v2 investigations")
+    parser.add_argument(
+        "--public-web", action="store_true", help="Enable local URL investigations and keyless search"
+    )
     parser.add_argument("--port", type=int, default=int(os.getenv("PORT", "8010")))
     args = parser.parse_args()
     from server import mcp
@@ -251,6 +285,10 @@ def main():
     host = os.getenv("MCP_BIND_HOST", "0.0.0.0" if os.getenv("K_SERVICE") else "127.0.0.1")
     if host not in ("0.0.0.0", "127.0.0.1") or not 1 <= args.port <= 65535:
         parser.error("Invalid host or port")
+    if args.public_web and (
+        not args.master or host != "127.0.0.1" or os.getenv("MCP_PUBLIC_HOST") or os.getenv("K_SERVICE")
+    ):
+        parser.error("Public URL mode requires --master and a private loopback listener")
     security = settings(args.port, os.getenv("MCP_PUBLIC_HOST"))
     token_file = os.getenv("REVIEW_DELETE_TOKEN_FILE")
     token = Path(token_file).read_text().strip() if token_file else None
@@ -275,6 +313,7 @@ def main():
         analysis=args.reviews,
         master=args.master,
         live=args.live,
+        public_web=args.public_web,
     )
     app = mcp.streamable_http_app(
         host=host,

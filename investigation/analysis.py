@@ -328,7 +328,11 @@ async def synthesize(a):
     gaps.extend(
         [
             "Small samples. Allegations are unverified. No underwriting decision.",
-            "External scripts and assets are disabled. Review dates alone cannot establish the applicable terms.",
+            (
+                "Only selected same-origin assets are eligible. Review dates alone cannot establish the applicable terms."
+                if a.nav.public
+                else "External scripts and assets are disabled. Review dates alone cannot establish the applicable terms."
+            ),
         ]
     )
     executive = [f.explanation for f in findings[:3]]
@@ -350,6 +354,33 @@ async def synthesize(a):
             ]
             executive.append("Reported incidents: " + ", ".join(breakdown) + ".")
         executive.append("Customer accounts have not been independently verified.")
+    if a.nav.public:
+        for item in p.products if p else []:
+            m = item.merchant
+            if m.source == "browser" and m.evidence_id and m.price is not None and not m.issues:
+                extra = " Unavailable at capture." if m.available is False else ""
+                executive.append(
+                    f"{m.product.name} listed at {m.price} {m.currency or '(currency unspecified)'} [{m.evidence_id}]."
+                    + extra
+                )
+        if w:
+            for category in (
+                ("return_days", "return_cost", "returns_excerpt", "refund_time", "cancellation"),
+                (
+                    "shipping_time",
+                    "recurring_charge",
+                    "shipping_excerpt",
+                    "subscription_excerpt",
+                    "terms_excerpt",
+                ),
+            ):
+                example = next((f for f in w.findings if f.field in category), None)
+                if example:
+                    executive.append(f"Storefront [{example.evidence_id}] — “{example.excerpt}”")
+        if r and any(x.status == "included" and x.kind == "testimonial" for x in r.records):
+            executive.append(
+                "The sample includes selected testimonials. It cannot establish the distribution of customer experience."
+            )
     if not executive:
         executive.append("No supported cross-source conclusion.")
     missing = [k for k, s in coverage.items() if s not in ("completed", "not-applicable")]
@@ -364,6 +395,10 @@ async def synthesize(a):
         executive.append("We could not establish " + " or ".join(unknown[k] for k in missing) + ".")
     executive.append(questions[0])
     basis = ["Operator-supplied name and storefront"]
+    if a.nav.public:
+        basis = ["Supplied URL. Merchant label may be inferred from its hostname."]
+        if a.nav.name:
+            basis.append("Storefront site name: " + a.nav.name)
     if w and seller_identity(w):
         basis.append("Seller named on observed pages")
     if r:

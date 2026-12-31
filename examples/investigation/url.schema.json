@@ -1,0 +1,90 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "url": {
+      "maxLength": 2048,
+      "pattern": "^https://(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}(?:/[A-Za-z0-9_~-]+(?:\\.[A-Za-z0-9_~-]+)*)*/?(?:\\?[A-Za-z_]+=[A-Za-z0-9._~+-]{1,64}(?:&[A-Za-z_]+=[A-Za-z0-9._~+-]{1,64}){0,7})?$",
+      "title": "Url",
+      "type": "string"
+    },
+    "merchant_name": {
+      "anyOf": [
+        {
+          "maxLength": 500,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Merchant Name"
+    },
+    "location": {
+      "anyOf": [
+        {
+          "maxLength": 500,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Location"
+    },
+    "business_type": {
+      "default": "unknown",
+      "enum": [
+        "unknown",
+        "retail",
+        "subscription",
+        "service"
+      ],
+      "title": "Business Type",
+      "type": "string"
+    },
+    "product_urls": {
+      "items": {
+        "maxLength": 2048,
+        "pattern": "^https://(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}(?:/[A-Za-z0-9_~-]+(?:\\.[A-Za-z0-9_~-]+)*)*/?(?:\\?[A-Za-z_]+=[A-Za-z0-9._~+-]{1,64}(?:&[A-Za-z_]+=[A-Za-z0-9._~+-]{1,64}){0,7})?$",
+        "type": "string"
+      },
+      "maxItems": 3,
+      "title": "Product Urls",
+      "type": "array"
+    },
+    "competitor_urls": {
+      "items": {
+        "maxLength": 2048,
+        "pattern": "^https://(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}(?:/[A-Za-z0-9_~-]+(?:\\.[A-Za-z0-9_~-]+)*)*/?(?:\\?[A-Za-z_]+=[A-Za-z0-9._~+-]{1,64}(?:&[A-Za-z_]+=[A-Za-z0-9._~+-]{1,64}){0,7})?$",
+        "type": "string"
+      },
+      "maxItems": 8,
+      "title": "Competitor Urls",
+      "type": "array"
+    },
+    "review_urls": {
+      "items": {
+        "maxLength": 2048,
+        "pattern": "^https://(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}(?:/[A-Za-z0-9_~-]+(?:\\.[A-Za-z0-9_~-]+)*)*/?(?:\\?[A-Za-z_]+=[A-Za-z0-9._~+-]{1,64}(?:&[A-Za-z_]+=[A-Za-z0-9._~+-]{1,64}){0,7})?$",
+        "type": "string"
+      },
+      "maxItems": 5,
+      "title": "Review Urls",
+      "type": "array"
+    },
+    "search": {
+      "default": true,
+      "title": "Search",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "url"
+  ],
+  "title": "UrlInput",
+  "type": "object"
+}
