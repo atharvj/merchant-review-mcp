@@ -30,7 +30,7 @@ def summary(run):
     if r:
         lines += [r.executive_summary]
     for name, progress in run.progress.items():
-        lines.append(f"\n{name.title()} — {progress.state}")
+        lines.extend(["", f"{name.title()} — {progress.state}"])
         if not r:
             lines.append(progress.detail or run.error or "No result")
             continue
@@ -41,16 +41,16 @@ def summary(run):
                 lines.append(f"  {v.purpose}  {v.outcome}{code}  {v.final_url or v.target or ''}")
             seen = set()
             for f in part.findings:
-                if (f.scope, f.field) not in seen and len(seen) < 12:
+                if f.excerpt not in seen and len(seen) < 7:
                     lines.append(f"  [{f.evidence_id}] {f.excerpt[:215]}")
-                    seen.add((f.scope, f.field))
+                    seen.add(f.excerpt)
         elif name == "pricing" and part:
             for item in part.products:
                 m = item.merchant
                 quote = (
                     f"{m.price} {m.currency or '(currency unknown)'}"
-                    if m.price is not None and m.source in ("browser", "api")
-                    else "no verified price"
+                    if m.price is not None and m.source in ("browser", "api") and not m.issues
+                    else "no unambiguous price"
                 )
                 lines.append(f"  {m.product.name or 'Unidentified item'} — {quote} [{m.source}]")
                 if m.available is False:
@@ -88,7 +88,7 @@ def summary(run):
             for d in r.decisions
             if d.startswith(("Storefront", "Network", "JavaScript", "Chromium"))
         )
-        lines.append(f"\n{r.usage.seconds:.1f}s | {r.usage.mode} | {len(r.evidence)} evidence files")
+        lines.append(f"{r.usage.seconds:.1f}s | {r.usage.mode} | {len(r.evidence)} evidence files")
     return "\n".join("".join(c if c.isprintable() else " " for c in line) for line in lines)
 
 

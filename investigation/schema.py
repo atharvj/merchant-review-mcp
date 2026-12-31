@@ -61,8 +61,9 @@ class UrlInput(Model):
 
 
 class Request(Model):
-    public_entry: URL | None = None
-    search: bool = False
+    # Keep legacy v2 requests byte-for-field compatible when echoed by HTTP and MCP.
+    public_entry: URL | None = Field(default=None, exclude_if=lambda value: value is None)
+    search: bool = Field(default=False, exclude_if=lambda value: not value)
     mode: Literal["live", "replay"] = "live"
     merchant_name: Text
     storefront_url: URL

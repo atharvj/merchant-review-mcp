@@ -139,7 +139,9 @@ async def rendered(context, visit, body):
             async with asyncio.timeout(15), isolated(context, url, body, nav, True) as live:
                 state, _ = await inspect_page(live, 200)
                 nav.dynamic.add(url)
-                nav.render_notes.add("JavaScript ran offline in a fresh sandbox with preloaded assets.")
+                nav.render_notes.add(
+                    "JavaScript rendering attempted offline in a fresh sandbox with preloaded assets."
+                )
                 if state in ("captcha", "login_required", "access_denied"):
                     nav.blocked.add(urlsplit(url).hostname)
                 if state != "blank":

@@ -15,6 +15,7 @@ from .urls import canonical, site
 # Default exclusions for platforms with separate access programs. Additional
 # site-specific restrictions can be applied by the local operator.
 EXCLUDED = (
+    "transistor.fm",
     "baratza.com",
     "darntough.com",
     "capterra.com",
@@ -64,10 +65,10 @@ EXCLUDED = (
 )
 ACTION = re.compile(
     r"(?:^|[/_.-])(?:admin|account|accounts|auth|api|wp-admin|wp-json|graphql|cgi-bin|"
-    r"checkout|payment|pay|buy|orders?|track|subscribe|unsubscribe|register|signup|"
+    r"checkout|payment|pay|buy|purchase|continue|orders?|track|subscribe|unsubscribe|register|signup|"
     r"add|apply|modify|update|post|edit|create|remove|delete|destroy|save|send|email|"
     r"reset|activate|redeem|claim|accept|reject|wishlist|reserve|book-now|download|upload|"
-    r"callback|redirect|click|out|go|webhook|cancel)(?:$|[/_.-])",
+    r"callback|redirect|click|out|go|webhook|cancel|vote|follow|unfollow|join|invite|verify|sendmail)(?:$|[/_.-])",
     re.I,
 )
 TERMS = re.compile(
@@ -180,8 +181,8 @@ class PublicNavigator(Navigator):
             return why
         if purpose not in ("reviews", "product", "checkout") and site(url) != self.primary:
             return "outside-storefront"
-        if purpose == "checkout" and site(url) != self.primary:
-            return "external-handoff-only"
+        if purpose == "checkout":
+            return "external-handoff-only" if site(url) != self.primary else "handoff-only"
 
     def redirect_allowed(self, old, new):
         return site(old) == site(new) and not (

@@ -118,6 +118,8 @@ async def render(context, visit, body, side, images, evidence, index):
                   [...document.querySelectorAll('script[type="application/ld+json"]')].some(s=>/"@type"\\s*:\\s*"Product"/i.test(s.textContent)),
                 title:document.title.slice(0,160)
             })""")
+            labels = [x.replace("-", "") for x in nav.primary.split(".")[:-1]]
+            labels.append(nav.primary.replace("-", "").replace(".", ""))
             for value in [
                 info["name"] if "name" in info else None,
                 *re.split(r"\s+[|—–-]\s+", info["title"]),
@@ -126,8 +128,13 @@ async def render(context, visit, body, side, images, evidence, index):
                     value
                     and len(value) < 70
                     and re.fullmatch(r"[\w .&’'-]+", value)
-                    and re.sub("[^a-z0-9]", "", value.lower())
-                    in [x.replace("-", "") for x in nav.primary.split(".")[:-1]]
+                    and any(
+                        re.sub("[^a-z0-9]", "", candidate.lower()) in labels
+                        for candidate in [
+                            value,
+                            re.sub(r"\s+(?:press|store|shop|ltd|llc|inc|company)$", "", value, flags=re.I),
+                        ]
+                    )
                 ):
                     nav.name = value.strip()
                     break
@@ -152,12 +159,18 @@ async def render(context, visit, body, side, images, evidence, index):
                     and not re.search("checkout|payment|basket", path)
                 ):
                     continue
+                if purpose == "returns" and re.search(
+                    r"\breturn to\b|\breboxing\b", label + " " + path, re.I
+                ):
+                    continue
                 if re.search(r"/(?:pricing|plans)(?:/|$)", path):
                     purpose = "subscription"
                 if re.search(r"/(?:customers|testimonials|customer-stories)/?$", path):
                     nav.review_links.append(safe)
                     continue
-                if re.search("reviews?|testimonials?|customer stories|feedback", label + " " + path, re.I):
+                if re.search(
+                    r"\b(?:reviews?|testimonials?|customer stories|feedback)\b", label + " " + path, re.I
+                ):
                     if safe not in nav.review_links:
                         nav.review_links.append(safe)
                     continue
@@ -226,6 +239,10 @@ async def render(context, visit, body, side, images, evidence, index):
                     text,
                     re.I,
                 ):
+                    if visit.purpose == "returns" and not re.search(r"refund|return|exchange", text, re.I):
+                        continue
+                    if visit.purpose in ("contact", "about") and ("|" in text or len(text.split()) < 6):
+                        continue
                     fields = {visit.purpose + "_excerpt": text}
             if "://" in text or "token=" in text.lower() or "password" in text.lower():
                 continue
@@ -241,6 +258,11 @@ async def render(context, visit, body, side, images, evidence, index):
                 visit.outcome = "image-budget"
                 break
             start = max(0, rows[0][1] - 165) if rows else 0
+            if nav and not rows and visit.purpose in ("storefront", "product"):
+                start = await page.evaluate("""() => {
+                    const node=[...document.querySelectorAll("main h1,h1,[itemprop=name]")].find(e=>e.checkVisibility()&&e.innerText.trim());
+                    return node ? Math.max(0,node.getBoundingClientRect().top+scrollY-100):0
+                }""")
             scroll = await page.evaluate(
                 "y => {window.scrollTo({top:y,behavior:'instant'}); return scrollY}", start
             )

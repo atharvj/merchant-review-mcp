@@ -6,6 +6,7 @@ import json
 import os
 import unittest
 from hashlib import sha256
+from pathlib import Path
 from unittest.mock import patch
 
 from httpx2 import ASGITransport, AsyncClient
@@ -53,6 +54,15 @@ PAGES = {
 
 
 class Access(unittest.IsolatedAsyncioTestCase):
+    def test_original_request_round_trip(self):
+        from investigation.schema import Request
+
+        original = json.loads(Path("examples/investigation/request.json").read_bytes())
+        self.assertEqual(Request.model_validate(original).model_dump(mode="json"), original)
+        for search in (True, False):
+            req = UrlInput(url=PRODUCT, search=search).expand()
+            self.assertEqual(Request.model_validate_json(req.model_dump_json()), req)
+
     def test_selectors(self):
         self.assertEqual(UrlInput(url=PRODUCT + "&utm_campaign=ad#sale").url, PRODUCT)
         self.assertEqual(safe("https://TOOLS.EXAMPLE:443/p?v=42"), ROOT + "p?v=42")
@@ -114,6 +124,7 @@ class Access(unittest.IsolatedAsyncioTestCase):
             "account/orders",
         ):
             self.assertTrue(nav.refusal(ROOT + path, "product"))
+        self.assertEqual(nav.refusal(ROOT + "handoff", "checkout"), "handoff-only")
         self.assertFalse(nav.redirect_allowed(ROOT, "https://evil.example/"))
         self.assertTrue(nav.redirect_allowed(ROOT, "https://www.tools.example/"))
         self.assertEqual((await nav.visit("product", ROOT + "protected"))[0].outcome, "robots-disallowed")

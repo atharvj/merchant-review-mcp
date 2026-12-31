@@ -77,7 +77,7 @@ INFO = r"""() => {
    sites:links.map(e=>e.hostname.replace(/^www\./,'')), location:text('[itemprop=addressLocality],.location'),
    address:text('address,[itemprop=streetAddress]'), seller_id:text('[data-seller-id]'),
    category:text('[itemprop=category]'), product:text('[itemprop=sku]'),
-   links:links.filter(e=>/reviews?|testimonials?|feedback|ratings/i.test(e.innerText+' '+e.pathname))
+   links:links.filter(e=>/\b(?:reviews?|testimonials?|feedback|ratings)\b/i.test(e.innerText+' '+e.pathname))
      .slice(0,12).map(e=>e.href)};
 }"""
 

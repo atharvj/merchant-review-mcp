@@ -374,9 +374,20 @@ async def synthesize(a):
                     "terms_excerpt",
                 ),
             ):
-                example = next((f for f in w.findings if f.field in category), None)
+                example = next(
+                    (
+                        f
+                        for key in category
+                        for f in w.findings
+                        if f.side == "storefront" and f.field == key
+                    ),
+                    None,
+                )
                 if example:
-                    executive.append(f"Storefront [{example.evidence_id}] — “{example.excerpt}”")
+                    excerpt = example.excerpt
+                    if len(excerpt) > 210:
+                        excerpt = excerpt[:210].rsplit(" ", 1)[0] + "…"
+                    executive.append(f"Storefront [{example.evidence_id}] — “{excerpt}”")
         if r and any(x.status == "included" and x.kind == "testimonial" for x in r.records):
             executive.append(
                 "The sample includes selected testimonials. It cannot establish the distribution of customer experience."
