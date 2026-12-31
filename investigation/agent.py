@@ -342,6 +342,10 @@ class Agent:
                 if any(" " + v + " " in s for v in ("exa", "tavily-public", "tavily-keyed"))
                 and not s.endswith("provider-paused")
             )
+            if "reviews" in self.outputs:
+                self.usage.search_calls += sum(
+                    a.via == "mangrove" for a in self.outputs["reviews"].attempts
+                )
             if "pricing" in self.outputs:
                 self.usage.search_calls += sum(
                     "tavily.com" not in u and "exa.ai" not in u

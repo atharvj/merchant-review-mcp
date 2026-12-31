@@ -1606,10 +1606,24 @@
         "origin": {
           "enum": [
             "browser",
-            "operator"
+            "operator",
+            "api"
           ],
           "title": "Origin",
           "type": "string"
+        },
+        "response_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Response Sha256"
         },
         "mime": {
           "default": "image/png",
@@ -2112,7 +2126,8 @@
         "origin": {
           "enum": [
             "browser-text",
-            "local-ocr"
+            "local-ocr",
+            "api-text"
           ],
           "title": "Origin",
           "type": "string"

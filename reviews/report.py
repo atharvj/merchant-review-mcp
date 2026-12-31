@@ -49,6 +49,19 @@ def deduplicate(records, evidence):
                 row.rating and prev.rating and row.rating != prev.rating
             ):
                 continue
+            elif (
+                same
+                and row.origin == "api-text"
+                and prev.origin == "api-text"
+                and (
+                    body == text
+                    or (
+                        min(len(body), len(text)) >= 70
+                        and SequenceMatcher(None, body, text).ratio() >= 0.94
+                    )
+                )
+            ):
+                row.status = "possible-duplicate"
             elif same and row.source_id and prev.source_id and row.source_id != prev.source_id:
                 continue
             elif body == text and len(body) >= 60 and not same:

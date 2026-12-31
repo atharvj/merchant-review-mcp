@@ -161,6 +161,16 @@ class Investigation:
             if self.nav.entry != self.req.storefront_url:
                 links.extend(await self.visit(ctx, self.nav.entry, "linked"))
             if self.nav.pages is None:
+                if (
+                    self.nav.search
+                    and not self.req.location
+                    and not self.req.address
+                    and not self.nav.refusal(self.req.storefront_url, "storefront")
+                ):
+                    from .open_data import lookup
+
+                    self.sources.calls.append("https://api.mangrove.reviews/reviews")
+                    await lookup(ctx, self, self.req.storefront_url.rstrip("/"))
                 await self.search(ctx)
         for url in sorted(
             set(links) - self.visited, key=lambda u: (bool(self.nav.refusal(u, "reviews")), u)
@@ -220,7 +230,7 @@ class Investigation:
             if row.status == "included":
                 assisted = (
                     provider
-                    if budget and self.req.mode != "replay" and row.origin == "browser-text"
+                    if budget and self.req.mode != "replay" and row.origin in ("browser-text", "api-text")
                     else None
                 )
                 if assisted:

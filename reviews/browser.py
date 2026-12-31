@@ -43,6 +43,15 @@ def identify(request, url, info):
     domain_link = not name and official and bool(heading)
     generic_heading = heading in ("", "reviews", "customer reviews", "testimonials", "customer feedback")
     if (
+        name
+        and official
+        and not generic_heading
+        and normalized(host(request.storefront_url).split(".")[0]).replace(" ", "") == name.replace(" ", "")
+        and re.sub(r"(?:customer )?reviews?$", "", heading).replace(" ", "") == name.replace(" ", "")
+    ):
+        same = True
+        signals.append("domain-brand-in-heading")
+    if (
         not same
         and not domain_link
         and not (own and (not name or generic_heading and (" " + name + " ") in context))
@@ -189,7 +198,7 @@ async def collect(ctx, req, attempt, body, records, evidence, images):
         if not bodies and nav:
             # Require an explicit quote or review body within a review region.
             locator = page.locator(
-                '.jdgm-rev__body, .yotpo-review-content, [data-testid="review-body"], .testimonial-text, [data-testimonial] blockquote, .testimonials blockquote, [class*="testimonial"] blockquote, [class*="testimonial"] q, [id*="testimonial"] blockquote'
+                '[itemtype$="/Review"] [itemprop=reviewBody], [data-review-id] [data-review-content], .review-card .review-content, .jdgm-rev__body, .yotpo-review-content, [data-testid="review-body"], .testimonial-text, [data-testimonial] blockquote, .testimonials blockquote, [class*="testimonial"] blockquote, [class*="testimonial"] q, [id*="testimonial"] blockquote'
             )
             for node in (await locator.all())[:30]:
                 if not await node.is_visible():

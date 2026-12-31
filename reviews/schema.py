@@ -70,7 +70,10 @@ class Attempt(Model):
 
 class Proof(Evidence):
     platform: Text
-    origin: Literal["browser", "operator"]
+    origin: Literal["browser", "operator", "api"]
+    response_sha256: str | None = Field(
+        default=None, pattern=r"^[0-9a-f]{64}$", exclude_if=lambda v: v is None
+    )
     mime: Literal["image/png", "image/jpeg"] = "image/png"
     operator_date: date | None = None
     scroll_y: int = 0
@@ -101,7 +104,7 @@ class Review(Model):
     box: tuple[int, int, int, int]
     body: str = Field(min_length=1, max_length=4000)
     kind: str
-    origin: Literal["browser-text", "local-ocr"]
+    origin: Literal["browser-text", "local-ocr", "api-text"]
     sample: Literal["general", "targeted"] = "general"
     posted: date | None = None
     date_label: str | None = None
@@ -172,8 +175,19 @@ class Report(Model):
                 raise ValueError("Invalid original image")
         for row in self.records:
             proof = self.evidence.get(row.evidence_id)
-            if not proof or (row.origin == "browser-text") != (proof.origin == "browser"):
+            if (
+                not proof
+                or proof.origin
+                != {"browser-text": "browser", "local-ocr": "operator", "api-text": "api"}[row.origin]
+            ):
                 raise ValueError("Review source mismatch")
+            if proof.origin == "api" and (
+                not proof.response_sha256
+                or not row.source_id
+                or proof.excerpt != row.body[:440]
+                or proof.source_url != "https://api.mangrove.reviews/reviews"
+            ):
+                raise ValueError("Incomplete provider evidence")
             row.grounded()
         for item in [*self.reviews.observations, *self.attempts]:
             if any(key not in self.evidence for key in item.evidence_ids):
