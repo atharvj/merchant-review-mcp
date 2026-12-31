@@ -1,4 +1,4 @@
-"""Free, stateless Exa MCP web search. Treat all returned URLs as untrusted leads."""
+"""Bounded Exa MCP and Tavily search. Treat all returned URLs as untrusted leads."""
 
 import asyncio
 import http.client
@@ -48,6 +48,9 @@ def results(reply):
     data = json.loads(payload)
     result = data.get("result", {})
     if result.get("isError") or data.get("error"):
+        message = str(data.get("error") or result.get("content", ""))[:2048]
+        if re.search(r"rate.limit|too many requests|quota exceeded|\b429\b", message, re.I):
+            raise LookupError("provider-rate-limit")
         raise LookupError("provider-unavailable")
     if data.get("id") != 1 or not isinstance(result.get("content"), list):
         raise LookupError("invalid-provider-response")
@@ -146,7 +149,13 @@ class Discovery:
                         else:
                             _tavily_until = max(_tavily_until, until)
                 raise LookupError(f"provider-http-{code}")
-            return parse(endpoint, reply)
+            try:
+                return parse(endpoint, reply)
+            except LookupError as exc:
+                if endpoint == ENDPOINT and str(exc) == "provider-rate-limit":
+                    with _guard:
+                        _pause_until = max(_pause_until, monotonic() + delay(reply.retry_after, 60))
+                raise
         except TimeoutError:
             raise LookupError("provider-timeout") from None
         except (OSError, http.client.HTTPException):

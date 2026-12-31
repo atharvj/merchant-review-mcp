@@ -104,10 +104,37 @@ def host(item):
     return urlsplit(item.final_url or item.url or "").netloc.removeprefix("www.")
 
 
+def retailer_verified(item):
+    from .providers import CATALOGS, OPERATOR
+
+    return bool(
+        item.source == "api"
+        and item.origin == "retail-catalog"
+        and item.seller == OPERATOR
+        and host(item) in CATALOGS
+        and item.response_sha256
+        and item.quoted_at
+        and item.provider_id
+        and item.url == f"https://{host(item)}/products/{item.provider_id}"
+    )
+
+
+def provenance(item):
+    if retailer_verified(item):
+        return "retailer API"
+    if item.source == "api" and item.origin == "cheapshark":
+        return "third-party quote"
+    if item.source == "lead":
+        return "search lead"
+    if item.source == "browser" and item.evidence_id:
+        return "retailer page"
+    return "unverified"
+
+
 def unusable(item):
     if item.issues:
         return item.issues[0]
-    if item.source != "browser" or not item.evidence_id:
+    if (item.source != "browser" or not item.evidence_id) and not retailer_verified(item):
         return "source-unverified"
     if not item.price or not item.currency:
         return "missing-positive-price"
@@ -135,6 +162,8 @@ def decide(base, item, seen):
     if item.currency != base.currency and base.currency:
         return "rejected", "currency-mismatch"
     if unusable(base):
+        if unusable(base) == "out-of-stock" and match(base.product, item.product).status == "accepted":
+            return "uncertain", "research-only-merchant-out-of-stock"
         return "uncertain", "merchant-unverified"
     identity = match(base.product, item.product)
     if identity.status != "accepted":
@@ -216,13 +245,14 @@ def compare(base, listings, threshold):
         code, coverage = "custom-service", "not_applicable"
     elif not unusable(base):
         coverage = "limited"
-        observations.append(
-            Observation(
-                kind="observed_fact",
-                text=f"Listed item price: {base.currency} {base.price}.",
-                evidence_ids=[base.evidence_id],
+        if base.evidence_id:
+            observations.append(
+                Observation(
+                    kind="observed_fact",
+                    text=f"Listed item price: {base.currency} {base.price}.",
+                    evidence_ids=[base.evidence_id],
+                )
             )
-        )
         if len(accepted) == 1:
             code = "pairwise-only"
         elif len(accepted) >= 2:
@@ -234,13 +264,14 @@ def compare(base, listings, threshold):
             metrics.absolute_delta = abs(base.price - metrics.median)
             metrics.deviation_percent = percent(base.price, metrics.median)
             metrics.review_price = abs(base.price - metrics.median) * 100 >= threshold * metrics.median
-            observations.append(
-                Observation(
-                    kind="interpretation",
-                    text=f"Item price is {metrics.deviation_percent:+}% relative to the {len(values)}-seller sample median.",
-                    evidence_ids=[base.evidence_id, *(i.evidence_id for i in accepted)],
+            if base.evidence_id and all(i.evidence_id for i in accepted):
+                observations.append(
+                    Observation(
+                        kind="interpretation",
+                        text=f"Item price is {metrics.deviation_percent:+}% relative to the {len(values)}-seller sample median.",
+                        evidence_ids=[base.evidence_id, *(i.evidence_id for i in accepted)],
+                    )
                 )
-            )
     for item, role, reason in [(base, "storefront", "listed-price")] + [
         (c.listing, "comparable" if c.status == "accepted" else "excluded", c.reason) for c in candidates
     ]:
@@ -265,14 +296,19 @@ def compare(base, listings, threshold):
                     evidence_id=item.evidence_id,
                 )
             )
+    # The v1 projection can cite only image IDs. The complete structured
+    # comparison keeps API provenance and arithmetic without inventing images.
+    if retailer_verified(base) or any(retailer_verified(x) for x in accepted):
+        coverage = "limited" if observations else "unverified"
+        code = "api-evidence-in-detail"
     section = Pricing(
         coverage=coverage,
         reason_codes=[code],
         observations=observations,
         currency=base.currency or None,
         offers=offers,
-        sample_median=metrics.median,
-        difference_percent=metrics.deviation_percent,
+        sample_median=metrics.median if coverage == "covered" else None,
+        difference_percent=metrics.deviation_percent if coverage == "covered" else None,
     )
     return Comparison(
         api_only=quote_sample(base, listings),

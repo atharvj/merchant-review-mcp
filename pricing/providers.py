@@ -220,6 +220,7 @@ class Sources:
                     url=url,
                     source="api",
                     origin="retail-catalog",
+                    provider_id=handle,
                     product=product,
                     seller=OPERATOR,
                     currency=row["price_currency"],
@@ -229,9 +230,6 @@ class Sources:
                     available=row["in_stock"],
                 )
             )
-        if quotes:
-            first = quotes[0]
-            first.evidence_id = await self.api_image(response, [first.product.name, str(first.price)])
         return quotes
 
     async def games(self, product_url):

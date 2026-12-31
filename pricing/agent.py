@@ -24,7 +24,7 @@ from website.navigation import Navigator, Visit, public_url
 from website.planner import choose
 from website.urls import URL, Evidence
 
-from .compare import Comparison, Listing, compare, unusable
+from .compare import Comparison, Listing, compare, retailer_verified, unusable
 from .extract import inspect
 from .fixtures import CASES, ROOT, catalog
 from .providers import CATALOGS, Replay, Search, Sources
@@ -192,7 +192,7 @@ def provider_issue(exc):
         isinstance(exc, LookupError)
         and exc.args
         and re.fullmatch(
-            r"provider-http-\d{3}|merchant-quote-unavailable|provider-paused|provider-timeout|provider-network|search-budget|invalid-provider-response",
+            r"provider-http-\d{3}|merchant-quote-unavailable|provider-paused|provider-timeout|provider-network|provider-rate-limit|search-budget|invalid-provider-response",
             str(exc.args[0]),
         )
     ):
@@ -284,6 +284,9 @@ class Investigator:
         ):
             self.gaps.append("No verified item or identifier for product search.")
             return
+        if self.nav.public and (not base.price or not base.currency or base.issues):
+            self.gaps.append("No reliable merchant price. Skipped web comparisons.")
+            return
         identifiers = {
             k: getattr(product, k) for k in ("gtin", "mpn", "model", "sku") if getattr(product, k)
         }
@@ -313,7 +316,9 @@ class Investigator:
                         None,
                         [
                             product.brand,
-                            identifiers.get(key, product.name),
+                            (product.name[:65] + " " + identifiers[key])
+                            if key == "sku" and self.nav.public
+                            else identifiers.get(key, product.name),
                             product.color,
                             product.capacity,
                             "price",
@@ -365,7 +370,11 @@ class Investigator:
             if request.mode == "automatic" and host in CATALOGS and "/products/" in url:
                 self.selection = "Supplied electronics item. Public retailer catalog plus web discovery."
                 query = url.split("/")[-1].replace("-", " ")
-                quotes = await self.sources.catalog(host, query)
+                try:
+                    quotes = await self.sources.catalog(host, query)
+                except ERRORS as exc:
+                    quotes = []
+                    self.gaps.append(f"Catalog lookup unavailable ({provider_issue(exc)}).")
                 base = next((q for q in quotes if q.url == url), None)
                 if base and self.nav.refusal(url, "product") is None:
                     rendered, _ = await self.read(url, "storefront")
@@ -374,7 +383,9 @@ class Investigator:
                             rendered.issues.append("catalog-price-disagreement")
                         base = rendered
                     else:
-                        self.gaps.append("Retailer HTML could not verify the catalog price.")
+                        self.gaps.append("Official API response only. Retailer page incomplete.")
+                        if rendered.available is False or (rendered.price and base.price != rendered.price):
+                            base.issues.append("catalog-page-disagreement")
                 if base:
                     try:
                         other = next(h for h in CATALOGS if h != host)
@@ -389,7 +400,7 @@ class Investigator:
                         candidates.append(await self.check(Listing(url=link, origin="manual-url")))
                 else:
                     await self.discover(base, candidates)
-        if base.source == "api":
+        if base.source == "api" and not retailer_verified(base):
             self.gaps.append(f"{base.product.name[:120]} quoted by API. No browser-supported comparison.")
         if not candidates and "custom-service" not in base.issues:
             self.gaps.append("No candidate listings verified or discovered.")

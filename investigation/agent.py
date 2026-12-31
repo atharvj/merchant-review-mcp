@@ -9,6 +9,7 @@ from urllib.parse import urlsplit
 from uuid import uuid4
 
 from pricing.agent import Investigator, PriceRequest
+from pricing.compare import retailer_verified
 from pricing.discovery import Discovery
 from pricing.providers import CATALOGS
 from review_api.telemetry import lane as model_lane
@@ -185,7 +186,10 @@ class Agent:
                 self.retain(name, report, images)
                 if name == "pricing":
                     self.usage.search_calls += len(report.provider_calls)
-                    useful = any(p.merchant.evidence_id or p.api_only for p in report.products)
+                    useful = any(
+                        p.merchant.evidence_id or retailer_verified(p.merchant) or p.api_only
+                        for p in report.products
+                    )
                     complete = bool(report.products) and all(
                         p.metrics.median is not None for p in report.products
                     )

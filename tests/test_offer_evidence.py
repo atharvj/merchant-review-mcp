@@ -1,0 +1,80 @@
+import json
+import unittest
+from datetime import datetime, timezone
+from decimal import Decimal
+
+from investigation.resources import Limits, browser
+from pricing.compare import compare, provenance, unusable
+from pricing.extract import OFFER, structured
+from pricing.providers import OPERATOR
+from tests.test_price_comparison import listing
+
+
+class Offers(unittest.IsolatedAsyncioTestCase):
+    def test_catalog(self):
+        entry = listing(
+            "Catalog",
+            23,
+            url="https://littlebirdelectronics.com.au/products/motor",
+            origin="retail-catalog",
+            source="api",
+            evidence_id=None,
+            quoted_at=datetime.now(timezone.utc),
+            provider_id="motor",
+            response_sha256="a" * 64,
+        ).model_copy(update={"seller": OPERATOR})
+        self.assertEqual(provenance(entry), "retailer API")
+        self.assertIsNone(unusable(entry))
+        item = listing("Merchant", 20)
+        comp = compare(item, [entry], Decimal(25))
+        self.assertEqual(comp.candidates[0].item_delta, -3)
+        self.assertIsNone(comp.metrics.median)
+        self.assertEqual(compare(entry, [item], Decimal(25)).metrics.sellers, 1)
+        for field, value in (
+            ("response_sha256", None),
+            ("quoted_at", None),
+            ("provider_id", "other"),
+            ("seller", "Other"),
+            ("origin", "cheapshark"),
+        ):
+            self.assertEqual(unusable(entry.model_copy(update={field: value})), "source-unverified")
+        item.available = False
+        comp = compare(item, [entry], Decimal(25))
+        self.assertEqual(comp.candidates[0].reason, "research-only-merchant-out-of-stock")
+        self.assertEqual(comp.metrics.sellers, 0)
+
+    def test_codes_are_not_money(self):
+        from pricing.terms import amount
+
+        self.assertIsNone(amount("MPN 2772")[0])
+
+    def test_variant_selector(self):
+        selected = "https://store.example/product?id=12"
+        raw = [
+            json.dumps(
+                {
+                    "@type": "Product",
+                    "offers": [{"url": selected, "price": "42"}, {"url": selected + "0", "price": "17"}],
+                }
+            )
+        ]
+        issues = []
+        self.assertEqual(structured(raw, issues, selected)["price"], "42")
+        self.assertFalse(issues)
+        structured(raw, issues, "https://store.example/product")
+        self.assertIn("multiple-offers", issues)
+
+    async def test_visible_units(self):
+        async with browser(Limits()) as ctx:
+            page = await ctx.new_page()
+            await page.set_content("""<h1>Motor</h1><table><tr><th>Quantity</th><th>Unit price (US$)</th></tr>
+                <tr><td>1</td><td>19.95</td></tr><tr><td>10</td><td>9.95</td></tr></table>
+                <ul><li role=option aria-selected=true>In stock</li><li role=option>Sold out</li></ul>""")
+            data = await page.evaluate(OFFER)
+            self.assertEqual(data["price"], "USD 19.95")
+            self.assertTrue(data["tierVisible"] and data["together"])
+            self.assertNotIn("Sold out", data["text"])
+            await page.set_content(
+                "<h1>Items</h1>" + 2 * '<div class="product-card"><p class="price">$35</p></div>'
+            )
+            self.assertTrue((await page.evaluate(OFFER))["category"])

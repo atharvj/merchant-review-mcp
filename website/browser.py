@@ -112,6 +112,10 @@ async def render(context, visit, body, side, images, evidence, index):
         nav = getattr(context, "public_nav", None)
         if nav and site(visit.final_url) == nav.primary:
             info = await page.evaluate("""() => ({
+                single:document.querySelectorAll(".product-card, .product_pod, [itemtype$='/Product']").length<=1 &&
+                 !document.querySelector('meta[property="og:type"][content="product.group"]') &&
+                 ![...document.querySelectorAll('script[type="application/ld+json"]')].some(s=>s.textContent.includes('"ItemList"') && !s.textContent.includes('"offers"')),
+                logo:document.querySelector('header a[href="/"] img[alt],header img.logo[alt]')?.alt?.replace(/ logo$/i,""),
                 name:document.querySelector('meta[property="og:site_name"],meta[name="application-name"]')?.content,
                 canonical:document.querySelector('link[rel="canonical"]')?.href,
                 product:!!document.querySelector('meta[property="og:type"][content*="product"], [itemtype$="/Product"],meta[property="product:price:amount"]') ||
@@ -121,7 +125,8 @@ async def render(context, visit, body, side, images, evidence, index):
             labels = [x.replace("-", "") for x in nav.primary.split(".")[:-1]]
             labels.append(nav.primary.replace("-", "").replace(".", ""))
             for value in [
-                info["name"] if "name" in info else None,
+                info.get("name"),
+                info.get("logo"),
                 *re.split(r"\s+[|—–-]\s+", info["title"]),
             ]:
                 if (
@@ -141,7 +146,7 @@ async def render(context, visit, body, side, images, evidence, index):
             identity = nav.normalize(info.get("canonical"))
             if identity and site(identity) == nav.primary and identity != visit.final_url:
                 nav.render_notes.add("Declared canonical link (requested selectors preserved): " + identity)
-            if visit.purpose in ("product", "storefront") and info["product"]:
+            if visit.purpose in ("product", "storefront") and info["product"] and info["single"]:
                 nav.product_urls = [visit.target]
         links = []
         for label, href, product in data["links"]:
@@ -216,11 +221,11 @@ async def render(context, visit, body, side, images, evidence, index):
                     )
                 }
                 if re.search(
-                    r"\b(?:carrier|courier|postage|usps|fedex|delivery guarantee|shipping fees?)\b",
+                    r"\b(?:carrier|courier|postage|usps|fedex|delivery guarantee|shipping fees?|return to sender|return flights?|return on investment|tax returns?|returns? to stock)\b",
                     text,
                     re.I,
                 ):
-                    for key in ("refunds_denied", "final_sale", "return_days"):
+                    for key in ("refunds_denied", "final_sale", "return_days", "returns_denied"):
                         fields.pop(key, None)
             if (
                 nav

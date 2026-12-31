@@ -232,11 +232,15 @@ def relationships(a):
         )
     for index, item in enumerate(prices.products if prices else []):
         base = item.merchant
-        if unusable(base) or seller_id(base.seller) != seller_id(a.request.merchant_name):
+        if (
+            not base.evidence_id
+            or unusable(base)
+            or seller_id(base.seller) != seller_id(a.request.merchant_name)
+        ):
             continue
         accepted = [c.listing for c in item.candidates if c.status == "accepted"]
         proof = ids("pricing", [base.evidence_id])
-        if item.metrics.review_price:
+        if item.metrics.review_price and all(m.evidence_id for m in accepted):
             checked = compare(base, [c.listing for c in item.candidates], prices.request.threshold_percent)
             if checked != item:
                 raise ValueError("Inconsistent comparison")

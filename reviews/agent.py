@@ -155,28 +155,26 @@ class Investigation:
             for url in self.req.review_urls:
                 await self.visit(ctx, url, "manual-url")
             return
+        if self.nav.public and self.nav.search and self.nav.pages is None:
+            from .open_data import API, lookup, subject_for
+
+            if not self.nav.refusal(self.req.storefront_url, "storefront"):
+                subject = subject_for(self.req)
+                if subject:
+                    self.sources.calls.append(API)
+                    await lookup(ctx, self, subject)
         links = await self.visit(ctx, self.req.storefront_url, "storefront")
         if self.nav.public:
             links.extend(self.nav.review_links)
             if self.nav.entry != self.req.storefront_url:
                 links.extend(await self.visit(ctx, self.nav.entry, "linked"))
             if self.nav.pages is None:
-                if (
-                    self.nav.search
-                    and not self.req.location
-                    and not self.req.address
-                    and not self.nav.refusal(self.req.storefront_url, "storefront")
-                ):
-                    from .open_data import lookup
-
-                    self.sources.calls.append("https://api.mangrove.reviews/reviews")
-                    await lookup(ctx, self, self.req.storefront_url.rstrip("/"))
                 await self.search(ctx)
         for url in sorted(
             set(links) - self.visited, key=lambda u: (bool(self.nav.refusal(u, "reviews")), u)
         )[:3]:
             await self.visit(ctx, url, "linked")
-        if self.req.mode == "automatic" and self.nav.pages is None:
+        if self.req.mode == "automatic" and not self.nav.public and self.nav.pages is None:
             for index in configured_indexes():
                 for target in await self.visit(ctx, index, "directory-index"):
                     await asyncio.sleep(1.1)

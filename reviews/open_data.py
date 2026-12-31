@@ -28,6 +28,20 @@ def place(name, lat, lon):
     return f"geo:{lat:.6f},{lon:.6f}?q={quote(name, safe='')}&u=30"
 
 
+def subject_for(request):
+    """A domain cannot independently confirm a branch or a seller on a marketplace."""
+    if request.address or request.seller_id or request.product:
+        return None
+    if not request.location:
+        return request.storefront_url.rstrip("/")
+    pair = re.fullmatch(r"(-?\d{1,2}(?:\.\d+)?),\s*(-?\d{1,3}(?:\.\d+)?)", request.location)
+    if pair and request.merchant_name and re.fullmatch(r"[\w &'’.-]{2,100}", request.merchant_name):
+        try:
+            return place(request.merchant_name, float(pair[1]), float(pair[2]))
+        except ValueError:
+            return None
+
+
 def coords(subject):
     p = urlsplit(subject)
     lat, lon = map(float, p.path.split(","))

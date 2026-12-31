@@ -100,7 +100,16 @@ async def isolated(context, url, body, nav, script):
         await page.route("**/*", serve)
         await page.goto(url, wait_until="domcontentloaded", timeout=7000)
         if script:
-            await page.wait_for_timeout(1100)
+            # Allow late hydration while keeping the same offline route and deadline.
+            previous = None
+            for tick in range(12):
+                await page.wait_for_timeout(300)
+                sample = await page.evaluate(
+                    """() => (document.body?.innerText||'').trim().slice(0,5000)"""
+                )
+                if tick >= 3 and sample == previous and len(sample) >= 120:
+                    break
+                previous = sample
         else:
             await page.wait_for_load_state("load")
         if page.url != url:

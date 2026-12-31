@@ -8,6 +8,8 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
+from pricing.compare import provenance
+
 from .agent import Agent
 from .schema import Request, UrlInput, replay
 
@@ -52,7 +54,11 @@ def summary(run):
                     if m.price is not None and m.source in ("browser", "api") and not m.issues
                     else "no unambiguous price"
                 )
-                lines.append(f"  {m.product.name or 'Unidentified item'} — {quote} [{m.source}]")
+                lines.append(
+                    f"  {m.product.name or 'Unidentified item'} — {quote} [{provenance(m)} · {m.evidence_id or m.provider_id or 'no evidence'}]"
+                )
+                if m.deal_link:
+                    lines.append("  " + m.deal_link)
                 if m.available is False:
                     lines.append("  Out of stock or unavailable. Excluded from baseline.")
                 if m.issues or m.restrictions:
@@ -67,8 +73,20 @@ def summary(run):
                     )
                 )
                 for c in item.candidates:
+                    other = c.listing
+                    delta = (
+                        f", merchant minus seller {c.item_delta:+} {m.currency}"
+                        if c.item_delta is not None
+                        else ""
+                    )
+                    value = f"{other.price} {other.currency}" if other.price is not None else "no price"
                     lines.append(
-                        f"  {c.status}  {c.reason}  {c.listing.final_url or c.listing.url or c.listing.origin}"
+                        f"  {c.status}  {c.reason}  {other.seller} {value}{delta} [{provenance(other)} · {other.evidence_id or other.provider_id or '-'}]"
+                    )
+                    lines.append(f"    {other.final_url or other.url or other.deal_link or other.origin}")
+                if item.api_only:
+                    lines.append(
+                        f"  Third-party quotes only. Median USD {item.api_only.median} across {len(item.api_only.sellers)} stores."
                     )
         elif name == "reviews" and part:
             lines.append(
@@ -78,7 +96,7 @@ def summary(run):
                 lines.append(f"  {a.via}  {a.status}  {a.kind}  {a.url or ''}")
                 lines.extend("    " + s for s in a.signals if a.via == "web-search")
             for t in part.reviews.observations[:4]:
-                lines.append("  " + t.text)
+                lines.append("  [" + ", ".join(t.evidence_ids) + "] " + t.text)
         if part:
             lines.extend("  " + s for s in part.gaps[:3])
         elif progress.detail:
@@ -89,6 +107,10 @@ def summary(run):
             for d in r.decisions
             if d.startswith(("Storefront", "Network", "JavaScript", "Chromium", "Discovery"))
         )
+        if any("provider-http-429" in d or "provider-rate-limit" in d for d in r.decisions):
+            lines.append(
+                "Search rate limited. A free Tavily key can provide a separate quota. See investigation/README.md."
+            )
         lines.append(f"{r.usage.seconds:.1f}s | {r.usage.mode} | {len(r.evidence)} evidence files")
     return "\n".join("".join(c if c.isprintable() else " " for c in line) for line in lines)
 

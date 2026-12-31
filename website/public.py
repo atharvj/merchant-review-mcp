@@ -15,6 +15,7 @@ from .urls import canonical, site
 # Default exclusions for platforms with separate access programs. Additional
 # site-specific restrictions can be applied by the local operator.
 EXCLUDED = (
+    "sparkfun.com",
     "transistor.fm",
     "baratza.com",
     "darntough.com",

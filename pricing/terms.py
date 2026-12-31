@@ -10,6 +10,8 @@ def amount(text):
     if not match:
         return None, ""
     prefix, symbol, raw, suffix = match.groups()
+    if {prefix,suffix} & {"SKU","MPN","EAN","UPC","QTY","VAT","PID","RRP","MSP"}:
+        return None, ""
     unit = prefix or suffix or {"£": "GBP", "€": "EUR"}.get(symbol, "")
     if (prefix and suffix and prefix != suffix) or contradicts(symbol or "", unit):
         return None, ""

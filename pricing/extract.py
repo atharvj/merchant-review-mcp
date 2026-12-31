@@ -55,8 +55,12 @@ def label(value):
     return str(value).strip()[:180] if isinstance(value, (str, int, Decimal)) else ""
 
 
-def structured(raw, issues):
+def structured(raw, issues, url=None):
     rows = list(products(raw))
+    if url and len(rows) > 1:
+        selected = [r for r in rows if r.get("url") == url]
+        if len(selected) == 1:
+            rows = selected
     if len(rows) != 1:
         if rows:
             issues.append("multiple-products")
@@ -64,6 +68,9 @@ def structured(raw, issues):
     product = rows[0]
     offer = product.get("offers", {})
     if isinstance(offer, list):
+        selected = [r for r in offer if isinstance(r, dict) and url and r.get("url") == url]
+        if len(selected) == 1 and all(isinstance(r, dict) and r.get("url") for r in offer):
+            offer = selected
         if len(offer) > 1:
             issues.append("multiple-offers")
         offer = offer[0] if offer else {}
@@ -107,7 +114,7 @@ def parse(data, url, origin):
     issues = []
     text = data["text"]
     title = data["title"][:180]
-    meta = structured(data["json"], issues)
+    meta = structured(data["json"], issues, data.get("selected_url"))
     for key, value in data.get("tags", {}).items():
         value = label(value)
         if not value:
@@ -187,6 +194,22 @@ def parse(data, url, origin):
             if key in attrs and code(attrs[key]) != code(m[1]):
                 issues.append("title-" + key + "-disagreement")
             attrs.setdefault(key, m[1])
+    # A shorter catalog name can omit an explicit variant suffix. Preserve it
+    # as a required match field when a visible product ID corroborates the SKU.
+    if (
+        data.get("selected_url")
+        and meta.get("name")
+        and meta.get("sku")
+        and title.startswith(meta["name"] + " - ")
+    ):
+        suffix = title[len(meta["name"]) + 3 :].strip()
+        if (
+            suffix
+            and re.search(r"(?im)^product id:\s*" + re.escape(meta["sku"]) + r"\s*$", text)
+            and not attrs.get("variant")
+        ):
+            attrs["variant"] = suffix
+            meta.pop("name")
     from_meta = []
     for key in (*Identity.model_fields, "seller"):
         if key == "pack" or key not in meta:
@@ -204,7 +227,18 @@ def parse(data, url, origin):
             issues.append("title-model-disagreement")
         attrs.setdefault("model", explicit[1])
     seller = attrs.pop("seller", "")
-    available = inventory(text, meta.get("stock"), issues, from_meta)
+    if (
+        not seller
+        and data.get("site_label")
+        and not re.search(r"\b(marketplace|sold by|third.party seller)\b", text, re.I)
+    ):
+        seller = data["site_label"]
+        from_meta.append("storefront-name")
+    if data.get("selected_url") and not attrs.get("sku"):
+        catalog_id = re.search(r"(?im)^(?:product id|[\w .-]+ item #):\s*(\w[\w.-]{0,38})\b", text)
+        if catalog_id:
+            attrs["sku"] = catalog_id[1]
+    available = inventory(data.get("stock_text", text), meta.get("stock"), issues, from_meta)
     shipping = None
     for line in text.splitlines():
         if re.fullmatch(r"free shipping|shipping:\s*free", line, re.I):
@@ -240,15 +274,34 @@ def parse(data, url, origin):
 # The title and the advertised amount must fit together in the captured viewport.
 OFFER = r"""() => {
  const ignored = 'nav,aside,footer,header,.cart,.cart-block,.cart-summary,[class*="mini-cart"],[id*="cart-block"],.shopping-cart,[role=banner],.recommendations,.related-products,[data-recommendations],.newsletter,.site-banner,del,s,strike';
- const visible = e => !e.closest(ignored) && e.checkVisibility({checkOpacity:true,checkVisibilityCSS:true})
+ const inactive = e => {
+   const option=e.closest('[role=option],li[id*="option_"],[data-variant-option]');
+   if(!option) return false;
+   const selected='[aria-selected=true],.ui-selected,[data-selected=true]';
+   return !!option.parentElement.querySelector(selected) && !option.matches(selected) && !option.querySelector(selected);
+ };
+ const visible = e => !inactive(e) && !e.closest(ignored) && e.checkVisibility({checkOpacity:true,checkVisibilityCSS:true})
    && e.getBoundingClientRect().height > 0 && parseFloat(getComputedStyle(e).fontSize)>=11;
  const root=document.querySelector("main") || document.body;
  const first = s => [...root.querySelectorAll(s)].find(visible);
  const h=first("h1") || first("[itemprop=name],.product-title");
+ const tiers=[];
+ for(const t of root.querySelectorAll('table')) {
+   const rows=[...t.rows].filter(visible);
+   const headers=[...(rows[0]?.cells || [])].map(c=>c.innerText.trim());
+   if(headers.length!==2 || !/^(qty\.?|quantity|price break)$/i.test(headers[0]) || !/^(?:unit )?price/i.test(headers[1])) continue;
+   const single=rows.slice(1).filter(r=>r.cells.length===2 && /^1(?:\+|\s*[-–]\s*\d+)?$/.test(r.cells[0].innerText.trim()));
+   if(single.length===1 && visible(single[0].cells[1])) {
+     const currency=headers[1].match(/USD|US\$|GBP|EUR|CAD|AUD/i)?.[0]?.toUpperCase()?.replace("US$","USD")||"";
+     tiers.push({cell:single[0].cells[1],currency,header:rows[0],table:t});
+   }
+ }
+ const tier=tiers.length===1?tiers[0]:null;
  const prices=[...root.querySelectorAll("[itemprop=price],.price,.price_color,[data-price],.product-price")]
-   .filter(e=>visible(e) && !e.closest('del,s,strike'));
- const p=prices.find(e=>!h || (h.compareDocumentPosition(e)&4)) || prices[0] || [...root.querySelectorAll('p,span,strong,div')].find(e=>
-   visible(e) && e.innerText.length<45 && /^(?:(?:sale |item )?price\s*:\s*)?(?:[A-Z]{3}\s*|[$€£])\d/i.test(e.innerText));
+   .filter(e=>visible(e) && !e.closest('del,s,strike,.compare-at-price,.old-price,.list-price') && (!tier || !tier.table.contains(e)));
+ if(tier) prices.unshift(tier.cell);
+ const p=tier?.cell || prices.find(e=>!h || (h.compareDocumentPosition(e)&4)) || prices[0] || [...root.querySelectorAll('p,span,strong,div')].find(e=>
+   visible(e) && e.innerText.length<45 && /^(?:(?:sale |item )?price\s*:\s*)?(?:(?:USD|EUR|CAD|GBP|AUD|NZD|CHF|INR|JPY)\s*|[$€£])\d/i.test(e.innerText));
  if(h && p) window.scrollTo({top:Math.min(h.getBoundingClientRect().top,p.getBoundingClientRect().top)+scrollY-70,
                               behavior:'instant'});
  const inFrame = e=>{
@@ -260,10 +313,21 @@ OFFER = r"""() => {
  for(let n, i=0; (n=walker.nextNode()) && i++<10000;) {
    const e=n.parentElement;
    if (!n.textContent.trim() || !visible(e)) continue;
-   const block=e.closest('p,li,dd,dt,tr,div,section,article,h1,h2,h3,main') || e;
+   let block=e.closest('p,li,dd,dt,tr,div,section,article,h1,h2,h3,main') || e;
+   // A labelled table cell can sit next to an unrelated link or widget.
+   const cell=e.closest('td,th');
+   if(cell && /^(brand|manufacturer|sku|model|mpn|isbn|upc|ean|gtin)\s*:\s*\S/i.test(cell.innerText.trim())) block=cell;
    lines.set(block,(lines.get(block)||'')+' '+n.textContent.trim());
  }
- return {title:h?.innerText.trim() || "", price:p?.innerText.trim() || "",
+ const unitPrice=p?.innerText.trim() || "";
+ const prefix=tier?.currency && !/^[A-Z]{3}/.test(unitPrice)?tier.currency+" ":"";
+ const listing=document.querySelector('meta[property="og:site_name"]')?.content;
+ const siteLabel=[listing,...document.title.split(/\s+[|—–:-]\s+/),document.querySelector('header img[alt*="logo" i]')?.alt]
+    .filter(Boolean).map(s=>s.split(/[,·]/)[0].replace(/\s+(industries|store|shop|inc\.?|logo|ltd\.?)$/i,"").trim())
+    .find(s=>s.toLowerCase().replace(/[^a-z0-9]/g,'')===location.hostname.replace(/^www\./,'').split('.')[0]);
+ return {title:h?.innerText.trim() || "", price:prefix+unitPrice,siteLabel,
+   tierVisible:!tier || (inFrame(tier.header) && inFrame(tier.cell.parentElement.cells[0])),
+   category:!tier && root.querySelectorAll('.product-card,.product_pod,[itemtype$="/Product"]').length>1 && !h?.closest('[itemtype$="/Product"]'),
    together:!!(h && p && inFrame(h) && inFrame(p)), multiple:new Set(prices.map(e=>e.innerText)).size>1,
    text:[...lines.values()].map(s=>s.trim()).join('\n').slice(0,16000), json:[...document.querySelectorAll('script[type="application/ld+json"]')]
    .slice(0,8).map(e=>e.textContent.slice(0,64000))};
@@ -297,6 +361,16 @@ async def inspect(context, visit, body, origin, images, evidence):
         nav = getattr(context, "public_nav", None)
         if nav:
             data["tags"] = await page.evaluate(TAGS)
+            data["selected_url"] = visit.final_url
+            label_text = data.get("siteLabel") or ""
+            if (
+                label_text
+                and len(label_text) < 70
+                and re.sub("[^a-z0-9]", "", label_text.lower())
+                in urlsplit(visit.final_url).hostname.replace("-", "").split(".")
+            ):
+                data["site_label"] = label_text.strip()
+            data["stock_text"] = re.sub(r"(?i)\bbackorders allowed\b", "", data["text"])
         links = []
         for title, href, hint in (await page.evaluate(VISIBLE))["links"]:
             safe = nav.normalize(href) if nav else public_url(href)
@@ -320,6 +394,12 @@ async def inspect(context, visit, body, origin, images, evidence):
                 if code(getattr(item.product, attr, "")) != code(value):
                     item.issues.append("unconfirmed-selector")
                     break
+        if nav and data["category"]:
+            item.issues.append("category-page")
+            return item, links
+        if nav and not data["tierVisible"]:
+            item.issues.append("tier-not-in-frame")
+            return item, links
         if data["multiple"]:
             item.issues.append("multiple-visible-prices")
         if not data["together"] or item.price is None:
