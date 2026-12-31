@@ -1,0 +1,21 @@
+cohort,merchant,category,url
+development,Adafruit,electronics,https://www.adafruit.com/product/3400
+development,The Pi Hut,electronics,https://thepihut.com/products/raspberry-pi-pico-2
+development,Pimoroni,electronics,https://shop.pimoroni.com/products/raspberry-pi-pico-2?src=raspberrypi
+development,No Starch Press,books,https://nostarch.com/python-crash-course-3rd-edition
+development,Pragmatic Bookshelf,books,https://pragprog.com/
+development,Allbirds,apparel,https://www.allbirds.com/
+development,American Giant,apparel,https://www.american-giant.com/
+development,Tom Bihn,bags,https://www.tombihn.com/
+development,Death Wish Coffee,coffee,https://www.deathwishcoffee.com/
+development,King Arthur Baking,baking,https://shop.kingarthurbaking.com/
+development,StickerApp,printing,https://stickerapp.com/custom-stickers
+development,Basecamp,service,https://basecamp.com/
+development,Fastmail,service,https://www.fastmail.com/
+development,Framework,computers,https://frame.work/
+development,Peak Design,accessories,https://www.peakdesign.com/products/everyday-backpack
+holdout,Pololu,robotics,https://www.pololu.com/product/2128
+holdout,Blackwell's,books,https://blackwells.co.uk/
+holdout,Darn Tough,apparel,https://darntough.com/
+holdout,Baratza,coffee equipment,https://www.baratza.com/
+holdout,Buttondown,service,https://buttondown.com/
