@@ -6,7 +6,30 @@ Follow the [installation steps](../README.md#run-locally). Run `.venv/bin/python
 
 See the [HTTP and MCP handoff](../docs/frontend.md) for schemas, lifecycle examples, authorization, report history, evidence and local proxy settings. [Read the generated report](../examples/investigation/README.md).
 
+## Public URL mode
+
+Use Python 3.12 and install Chromium as shown in the [README](../README.md#run-locally). No server, account or domain registration is needed for the CLI.
+
+```sh
+.venv/bin/python -m investigation --url "https://www.adafruit.com/product/3400"
+```
+
+The command prints an analyst summary and the path to `run.json` and the original images. On macOS, open the printed directory in Finder. Evidence IDs in the summary match filename suffixes. A partial result keeps the pages that worked.
+
+- Add `--merchant "Store Name"` and `--location "City, State"` to disambiguate a listing. A hostname is a label, not proof of the legal seller.
+- Add `--product URL` up to three times on the same host. Use `--business-type service` or `subscription` if physical price comparison does not apply.
+- Supply `--competitor URL` up to eight times or `--review URL` up to five times to replace discovery for that specialist. Mark these investigations as manually assisted.
+- Add `--model "installed-tag"` to use an existing local Ollama model. By default the CLI uses deterministic rules unless `INVESTIGATION_MODEL` is configured.
+
+**Access and privacy.** Use only public pages you have permission to investigate. Avoid personal data, credentials and signed links. Automatic search sends merchant names, location if supplied, product names or identifiers to [Exa's free keyless MCP search](https://docs.exa.ai/reference/exa-mcp). Search returns leads. The browser must verify each eligible listing. No paid API key is read in URL mode. `--no-search` disables provider queries. The agent still checks eligible pages and linked sources. Robots and linked terms checks can miss rules. They cannot grant permission.
+
+Only HTTPS domains on the standard port are eligible. Tracking tags and fragments are removed. Common item selectors such as `variant`, `sku`, `size` and `color` survive. Unsupported paths, repeated selectors and unknown parameters are rejected. Keep selectors when copying a product link. A variant that cannot be verified stays out of comparisons.
+
+[How public rendering works](../docs/public-web.md) · [Live evaluation](../evaluation/results/live.md) · [HTTP and MCP](../docs/frontend.md#public-url-investigations)
+
 ## Live configuration
+
+This section describes the existing restricted mode. It remains separate from `--url`.
 
 Use the CLI with `.venv/bin/python -m investigation --live request.json` or add `--live` to the master server command. Supply a merchant name and HTTPS storefront. For example, replace the reserved example names with approved sources.
 
@@ -27,7 +50,7 @@ Set approvals before launch. Every host and exact document path needs approval e
 
 ## Execution and limitations
 
-The website check runs first. Verified product destinations feed the pricing check. Reviews and pricing share one isolated browser and run concurrently with independent specialist limits. The service permits two master jobs, three browser slots and one active task per specialist. Each run allows 32 distinct document fetch attempts, a 210-second investigation budget and local cleanup. The local server persists v2 investigations and originals in a private workspace. Keep the server on loopback and private outputs out of Git.
+The website check runs first. Verified product destinations feed the pricing check. Reviews and pricing share one isolated browser and run concurrently with independent specialist limits. The service permits two master jobs, three browser slots and one active task per specialist. Restricted mode allows 32 distinct document fetch attempts. Public mode has its own [per-run limits](../docs/public-web.md). Both have a 210-second investigation budget plus local cleanup. The local server persists v2 investigations and originals in a private workspace. Keep the server on loopback and private outputs out of Git.
 
 Rules link scoped evidence, separate checkout sellers and recheck price comparisons. A missing seller match suppresses merchant-policy joins. Live review joins require a precise date within 180 days. A short sample cannot establish a trend, eligibility or causation. Similar names, ambiguous terms and uncertain OCR require human review.
 

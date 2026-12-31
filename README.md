@@ -1,6 +1,14 @@
 # Merchant Review MCP
 
-A return policy can promise 30 days while checkout says final sale. This Python backend helps an analyst spot discrepancies like that, compare prices and check what customers reported. Each finding links to its source.
+Paste a public store or product URL to check seller policies, compare equivalent offers and look for written customer experiences. The Python backend returns a report with original screenshots, sources and gaps. It runs locally from Terminal, HTTP or MCP.
+
+After [installation](#run-locally), try an eligible public page.
+
+```sh
+.venv/bin/python -m investigation --url "https://www.adafruit.com/product/3400"
+```
+
+This sends public search terms to a free search provider. Add `--no-search` to skip search. Review [access and privacy](investigation/README.md#public-url-mode) before using a new source. [Live results](evaluation/results/live.md) include blocked pages and missed offers.
 
 **[Read a generated investigation](examples/investigation/README.md)** · [Frontend contract](docs/frontend.md) · [Docker and deployment](docs/deployment.md)
 
@@ -29,7 +37,7 @@ PLAYWRIGHT_BROWSERS_PATH="$PWD/.playwright-browsers" .venv/bin/python -m playwri
 .venv/bin/python -m investigation --replay refunds
 ```
 
-The demo prints `completed` and saves JSON and images under `screenshots/master/`. If you already have a virtual environment, rerun the install command for `requirements.txt` to match the published schemas.
+The offline demo prints `completed` and saves JSON and images under `screenshots/master/`. If you already have a virtual environment, rerun the install command for `requirements.txt` to match the published schemas.
 
 To run the tests, use `.venv/bin/python -m unittest discover`. No server is required. To try the API, leave this command running in one terminal.
 
@@ -50,4 +58,4 @@ In a second terminal, run `.venv/bin/python -m scripts.smoke`. It starts the exa
 
 [Methods, runtime and limitations](evaluation/results/README.md) · [v1 examples](examples/reviews/README.md) · [Page capture](capture/README.md) · [Approved images](approved_review_images/README.md)
 
-These are synthetic checks. Live investigations require approved sources and can miss JavaScript-only content. Customer claims remain unverified. The report leaves decisions to an analyst. The local server is for a trusted workspace. Multi-instance cloud storage and job execution are planned.
+These are synthetic checks. Live sources can block access or hide content behind scripts. Customer statements remain unverified. Analysts make the final decision. Multi-instance storage and job execution are planned.

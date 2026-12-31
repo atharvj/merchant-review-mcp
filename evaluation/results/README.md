@@ -1,5 +1,7 @@
 # Engineering evaluation
 
+[Live merchant checks](live.md) and the [sanitized observations](live.csv) are separate from the historical offline benchmark below.
+
 Results from a fresh checkout of [f2e5ece](https://github.com/atharvj/merchant-review-mcp/commit/f2e5ece5ae4e51cefc4d5e08857c34c37e352e0e) on macOS arm64, Python 3.12.2, Playwright 1.64.1 Chromium and Tesseract 5.5.1. [Hosted Linux checks](https://github.com/atharvj/merchant-review-mcp/actions/runs/52677456486) also passed. No live requests, paid inference or customer data enter the four suites.
 
 | Suite | Passed | Additional checks | Seconds |

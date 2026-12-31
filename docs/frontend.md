@@ -4,10 +4,31 @@ Use the [README server](../README.md#run-locally) if it is already running. Othe
 
 In a second terminal, open the same directory and run `.venv/bin/python -m scripts.smoke`. It starts a synthetic investigation through MCP, polls, compares HTTP results and verifies the bytes of every image. Stop the server with Ctrl-C.
 
+## Public URL investigations
+
+For local public-page testing, start this server in place of the default demo server. Leave it running on loopback.
+
+```sh
+.venv/bin/python -m review_api --fixtures --master --public-web
+```
+
+In another terminal, submit a [URL request](../examples/investigation/url.schema.json).
+
+```sh
+curl -i http://127.0.0.1:8010/v2/investigations/url \
+  -H 'Content-Type: application/json' \
+  -d '{"url":"https://www.adafruit.com/product/3400","search":false}'
+```
+
+The MCP equivalent is `investigate_url` with `{"request":{"url":"https://www.adafruit.com/product/3400","search":false}}`. Search defaults to true and sends public terms to an external service. See [access and privacy](../investigation/README.md#public-url-mode). Both accept `merchant_name`, `location`, `business_type`, `product_urls`, `competitor_urls` and `review_urls`. The last three take arrays. Show the analyst which inputs were supplied.
+
+Read the `Location` header from the 202 response, or poll `get_investigation` using the returned `run_id`. Reuse the existing v2 report, cancellation, history and image calls below. The expanded request carries `public_entry`. Keep the original request to resubmit. The normal start route rejects this flag. Display missing prices and inaccessible sources explicitly. Render quotations as plain text. Stop the local server with Ctrl-C.
+
 ## Wire contract
 
 | Action | HTTP relative to the base | MCP at `/mcp` |
 | --- | --- | --- |
+| Start from a URL, local opt-in | POST `/v2/investigations/url` | `investigate_url(request, idempotency_key?)` |
 | Start | POST `/v2/investigations` with JSON | `start_investigation(request, idempotency_key?)` |
 | Read progress or previous report | GET `/v2/investigations/{run_id}` | `get_investigation(run_id)` |
 | Fetch original | GET `/v2/investigations/{run_id}/evidence/{evidence_id}` | `get_review_image(run_id, evidence_id)` |
