@@ -76,6 +76,7 @@ def summary(run):
             )
             for a in part.attempts:
                 lines.append(f"  {a.via}  {a.status}  {a.kind}  {a.url or ''}")
+                lines.extend("    " + s for s in a.signals if a.via == "web-search")
             for t in part.reviews.observations[:4]:
                 lines.append("  " + t.text)
         if part:
@@ -86,7 +87,7 @@ def summary(run):
         lines.extend(
             f"  {d}"
             for d in r.decisions
-            if d.startswith(("Storefront", "Network", "JavaScript", "Chromium"))
+            if d.startswith(("Storefront", "Network", "JavaScript", "Chromium", "Discovery"))
         )
         lines.append(f"{r.usage.seconds:.1f}s | {r.usage.mode} | {len(r.evidence)} evidence files")
     return "\n".join("".join(c if c.isprintable() else " " for c in line) for line in lines)

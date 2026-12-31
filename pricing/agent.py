@@ -192,7 +192,7 @@ def provider_issue(exc):
         isinstance(exc, LookupError)
         and exc.args
         and re.fullmatch(
-            r"provider-http-\d{3}|merchant-quote-unavailable|provider-paused|search-budget|invalid-provider-response",
+            r"provider-http-\d{3}|merchant-quote-unavailable|provider-paused|provider-timeout|provider-network|search-budget|invalid-provider-response",
             str(exc.args[0]),
         )
     ):
@@ -328,7 +328,7 @@ class Investigator:
             try:
                 leads = await self.provider.search(terms)
             except ERRORS as exc:
-                self.search_stopped = True
+                self.search_stopped = not self.nav.public
                 self.gaps.append(f"Search provider unavailable ({provider_issue(exc)}). No retry.")
                 break
             # Check eligible candidates before letting unapproved results use the candidate budget.
@@ -339,6 +339,17 @@ class Investigator:
                     base.url
                 ).hostname.removeprefix("www."):
                     continue
+                if self.nav.public:
+                    reason = self.nav.refusal(lead.url, "product")
+                    if reason or lead.url in self.nav.cache:
+                        self.gaps.append(
+                            "Skipped "
+                            + urlsplit(lead.url).hostname
+                            + " ("
+                            + (reason or "already visited")
+                            + ")."
+                        )
+                        continue
                 seen.add(lead.url)
                 candidates.append(await self.check(lead))
 

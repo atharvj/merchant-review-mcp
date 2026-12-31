@@ -86,7 +86,7 @@ class Agent:
             self.decisions.append(
                 "Public URL mode. Merchant label supplied by the caller or inferred from the hostname."
             )
-        self.discovery = Discovery() if self.nav.public and self.search else None
+        self.discovery = Discovery(fallback=True) if self.nav.public and self.search else None
         self.products = list(request.product_urls)
 
     def progress(self, key, state, detail=""):
@@ -168,6 +168,7 @@ class Agent:
         review.nav = self.nav
         review.sources.keyless_only = self.nav.public
         review.sources.discovery = self.discovery
+        review.sources.lane = "reviews"
         return await review.run(self.interpreter, context=ctx)
 
     async def step(self, name, ctx):
@@ -333,6 +334,19 @@ class Agent:
             )
             if self.nav.name:
                 self.decisions.append("Storefront site name: " + self.nav.name)
+        if self.discovery:
+            self.decisions.extend(self.discovery.trace)
+            self.usage.search_calls = sum(
+                1
+                for s in self.discovery.trace
+                if any(" " + v + " " in s for v in ("exa", "tavily-public", "tavily-keyed"))
+                and not s.endswith("provider-paused")
+            )
+            if "pricing" in self.outputs:
+                self.usage.search_calls += sum(
+                    "tavily.com" not in u and "exa.ai" not in u
+                    for u in self.outputs["pricing"].provider_calls
+                )
         if not self.outputs:
             self.run.status = "failed"
             self.run.error = "No specialist returned a report"

@@ -70,6 +70,7 @@ class Sources:
     def __init__(self, context, evidence, images):
         self.keyless_only = False
         self.discovery = None
+        self.lane = "pricing"
         self.calls = []
         self.results_seen = 0
         self.stores = None
@@ -131,7 +132,7 @@ class Sources:
     async def web_results(self, query):
         """Shared, bounded search response. Callers must approve each URL before visiting."""
         if self.discovery:
-            leads = await self.discovery.search(query, self.calls)
+            leads = await self.discovery.search(query, self.calls, self.lane)
             self.results_seen += len(leads)
             return leads
         data, _ = await self.query(
@@ -161,6 +162,10 @@ class Sources:
                 and urlsplit(url).path.endswith((".htm", ".html"))
             ):
                 leads.append(Listing(url=url, origin="web-search", source="lead"))
+        if self.discovery:
+            self.discovery.trace.append(
+                f"Discovery pricing {len(leads)} potential product links after URL and page-type checks"
+            )
         return leads
 
     async def api_image(self, response, excerpt):

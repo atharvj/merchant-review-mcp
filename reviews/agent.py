@@ -17,6 +17,7 @@ from pricing.agent import ERRORS, provider_issue
 from pricing.providers import Sources
 from website.browser import document
 from website.navigation import Navigator, public_url
+from website.urls import site
 
 from .browser import collect, host, normalized
 from .interpret import Local, interpret, rules
@@ -49,7 +50,11 @@ class Investigation:
         self.sources = Sources(None, {}, {})
 
     async def visit(self, ctx, url, via, sample="general"):
-        if url in self.visited or len(self.visited) >= 6 or len(self.images) >= 9:
+        if (
+            url in self.visited
+            or len(self.visited) >= (8 if self.nav.public else 6)
+            or len(self.images) >= 9
+        ):
             return []
         self.visited.add(url)
         purpose = "storefront" if via == "storefront" else "reviews"
@@ -113,7 +118,7 @@ class Investigation:
         if len(refund) >= 2:
             prompts.append((query + " refunds", "targeted"))
         for terms, sample in prompts[:2]:
-            if len(self.visited) >= 6:
+            if len(self.visited) >= (8 if self.nav.public else 6):
                 break
             attempt = Attempt(via="web-search", sample=sample)
             self.attempts.append(attempt)
@@ -125,7 +130,24 @@ class Investigation:
                 break
             leads = [self.nav.normalize(r.get("url")) for r in rows if isinstance(r, dict)]
             attempt.status = "leads" if any(leads) else "no-safe-leads"
-            for link in sorted(filter(None, leads), key=lambda u: bool(self.nav.refusal(u, "reviews")))[:3]:
+            eligible = []
+            for link in leads:
+                reason = self.nav.refusal(link, "reviews") if link else "unsafe-link"
+                if link in self.visited or link in eligible:
+                    reason = "duplicate"
+                if reason:
+                    if reason == "host-stopped":
+                        self.attempts.append(
+                            Attempt(via="search-lead", url=link, sample=sample, status=reason)
+                        )
+                    attempt.signals.append(f"Skipped {host(link) if link else 'link'} ({reason})")
+                    continue
+                eligible.append(link)
+            ordered = sorted(eligible, key=lambda u: site(u) == site(self.req.storefront_url))
+            attempt.signals.append(f"{len(ordered)} eligible of {len(rows)} results")
+            for link in ordered[:4]:
+                if self.nav.public and site(link) == self.nav.primary:
+                    continue
                 await self.visit(ctx, link, "search-lead", sample)
 
     async def browse(self, ctx):
@@ -138,6 +160,8 @@ class Investigation:
             links.extend(self.nav.review_links)
             if self.nav.entry != self.req.storefront_url:
                 links.extend(await self.visit(ctx, self.nav.entry, "linked"))
+            if self.nav.pages is None:
+                await self.search(ctx)
         for url in sorted(
             set(links) - self.visited, key=lambda u: (bool(self.nav.refusal(u, "reviews")), u)
         )[:3]:
@@ -147,7 +171,7 @@ class Investigation:
                 for target in await self.visit(ctx, index, "directory-index"):
                     await asyncio.sleep(1.1)
                     await self.visit(ctx, target, "directory-link")
-        if self.nav.pages is None:
+        if not self.nav.public and self.nav.pages is None:
             await self.search(ctx)
 
     async def run(self, provider, *, context=None):

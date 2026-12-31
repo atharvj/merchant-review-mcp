@@ -3,13 +3,31 @@
 import asyncio
 import http.client
 import json
+import os
 import re
-from time import monotonic
+from email.utils import parsedate_to_datetime
+from threading import Lock
+from time import monotonic, time
 
 from website.navigation import MAX_BODY, get_document
 
 ENDPOINT = "https://mcp.exa.ai/mcp"
-_pause_until = 0.0
+TAVILY = "https://api.tavily.com/search"
+_pause_until = 0.0  # Exa only
+_tavily_until = 0.0
+_guard = Lock()
+_next = {}
+
+
+def delay(header, default):
+    if header:
+        try:
+            return max(
+                0, int(header) if header.isdecimal() else parsedate_to_datetime(header).timestamp() - time()
+            )
+        except (ValueError, TypeError, OverflowError, OSError):
+            pass
+    return default
 
 
 def results(reply):
@@ -29,10 +47,17 @@ def results(reply):
         )
     data = json.loads(payload)
     result = data.get("result", {})
-    if result.get("isError") or data.get("error") or not result.get("content") or data.get("id") != 1:
+    if result.get("isError") or data.get("error"):
         raise LookupError("provider-unavailable")
+    if data.get("id") != 1 or not isinstance(result.get("content"), list):
+        raise LookupError("invalid-provider-response")
+    if not result["content"] or all(
+        re.fullmatch(r"no (?:search )?results(?: found)?[.]?", b.get("text", "").strip(), re.I)
+        for b in result["content"]
+    ):
+        return []
     leads = []
-    for block in result["content"][:6]:
+    for block in result["content"][:10]:
         if block.get("type") != "text":
             continue
         for title, url in re.findall(
@@ -41,56 +66,111 @@ def results(reply):
             leads.append(dict(title=title.strip(), url=url))
     if not leads:
         raise LookupError("invalid-provider-response")
-    return leads[:6]
+    return leads[:10]
+
+
+def body_for(endpoint, query):
+    if endpoint == TAVILY:
+        request = dict(query=query[:180], max_results=10, search_depth="basic", include_answer=False)
+    else:
+        request = dict(
+            jsonrpc="2.0",
+            id=1,
+            method="tools/call",
+            params=dict(
+                name="web_search_exa",
+                arguments=dict(
+                    query=query[:180], numResults=10, contents={"highlights": {"maxCharacters": 180}}
+                ),
+            ),
+        )
+    return json.dumps(request).encode()
+
+
+def parse(endpoint, reply):
+    if endpoint == ENDPOINT:
+        return results(reply)
+    if reply.mime != "application/json" or len(reply.body) > MAX_BODY:
+        raise LookupError("invalid-provider-response")
+    rows = json.loads(reply.body).get("results")
+    if not isinstance(rows, list) or not all(
+        isinstance(r, dict) and isinstance(r.get("url"), str) and isinstance(r.get("title"), str)
+        for r in rows
+    ):
+        raise LookupError("invalid-provider-response")
+    return [{"url": r["url"], "title": r["title"]} for r in rows[:10]]
 
 
 class Discovery:
-    def __init__(self):
-        self.lock = asyncio.Lock()
-        self.remaining = 4
-        self.last = 0
-        self.stopped = None
+    """Per-investigation reservations, shared per-service pacing and backoff."""
 
-    async def search(self, query, calls):
-        global _pause_until
-        async with self.lock:
-            if self.stopped or monotonic() < _pause_until:
-                raise LookupError(self.stopped or "provider-paused")
-            if self.remaining <= 0:
-                raise LookupError("search-budget")
-            await asyncio.sleep(max(0, self.last + 2 - monotonic()))
-            self.remaining -= 1
-            calls.append(ENDPOINT)
-            body = json.dumps(
-                dict(
-                    jsonrpc="2.0",
-                    id=1,
-                    method="tools/call",
-                    params=dict(
-                        name="web_search_exa",
-                        arguments=dict(
-                            query=query[:180], numResults=5, contents={"highlights": {"maxCharacters": 180}}
-                        ),
-                    ),
-                )
-            ).encode()
+    def __init__(self, *, fallback=False):
+        self.remaining = {"pricing": 6, "reviews": 4}
+        self.trace = []
+        self.key = (
+            os.getenv("TAVILY_API_KEY", "").strip() if os.getenv("PRICING_SEARCH") == "tavily-free" else ""
+        )
+        self.order = [ENDPOINT]
+        if fallback:
+            self.order = [TAVILY, ENDPOINT] if self.key else [ENDPOINT, TAVILY]
+            if not self.key and os.getenv("PRICING_SEARCH") == "tavily-free":
+                self.trace.append("Discovery missing TAVILY_API_KEY. Using public search only.")
+
+    async def invoke(self, endpoint, query, calls, lane):
+        global _pause_until, _tavily_until
+        while True:
+            with _guard:
+                now = monotonic()
+                if now < (_pause_until if endpoint == ENDPOINT else _tavily_until):
+                    raise LookupError("provider-paused")
+                wait = _next.get(endpoint, 0) - now
+                if wait <= 0:
+                    _next[endpoint] = now + 2
+                    break
+            await asyncio.sleep(wait)
+        self.remaining[lane] -= 1
+        calls.append(endpoint)
+        options = {"tavily_key": self.key} if endpoint == TAVILY and self.key else {}
+        try:
+            reply = await asyncio.wait_for(
+                asyncio.to_thread(get_document, endpoint, search_body=body_for(endpoint, query), **options),
+                12,
+            )
+            code = reply.status
+            if code != 200:
+                if code in (429, 503) or reply.retry_after:
+                    until = monotonic() + delay(reply.retry_after, 60 if code == 429 else 15)
+                    with _guard:
+                        if endpoint == ENDPOINT:
+                            _pause_until = max(_pause_until, until)
+                        else:
+                            _tavily_until = max(_tavily_until, until)
+                raise LookupError(f"provider-http-{code}")
+            return parse(endpoint, reply)
+        except TimeoutError:
+            raise LookupError("provider-timeout") from None
+        except (OSError, http.client.HTTPException):
+            raise LookupError("provider-network") from None
+        except (ValueError, TypeError, AttributeError, KeyError, IndexError):
+            raise LookupError("invalid-provider-response") from None
+
+    async def search(self, query, calls, lane="pricing"):
+        reason = "search-budget"
+        empty = False
+        for endpoint in self.order:
+            if not self.remaining[lane]:
+                break
+            label = "exa" if endpoint == ENDPOINT else ("tavily-keyed" if self.key else "tavily-public")
             try:
-                reply = await asyncio.wait_for(
-                    asyncio.to_thread(get_document, ENDPOINT, search_body=body), 12
-                )
-                return results(reply)
-            except (
-                LookupError,
-                OSError,
-                ValueError,
-                TypeError,
-                AttributeError,
-                http.client.HTTPException,
-            ) as exc:
-                self.stopped = "provider-paused"
-                _pause_until = monotonic() + 3600
-                if isinstance(exc, LookupError):
-                    raise
-                raise LookupError(self.stopped) from exc
-            finally:
-                self.last = monotonic()
+                leads = await self.invoke(endpoint, query, calls, lane)
+            except LookupError as exc:
+                reason = str(exc)
+                self.trace.append(f"Discovery {lane} {label} {reason}")
+                continue
+            self.trace.append(f"Discovery {lane} {label} {len(leads)} leads")
+            if leads:
+                return leads
+            empty = True
+        if empty:
+            return []
+        raise LookupError(reason)

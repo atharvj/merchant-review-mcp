@@ -70,9 +70,10 @@ class Reply:
     location: str | None = None
     mime: str = "text/html"
     csp: str | None = None
+    retry_after: str | None = None
 
 
-def get_document(url, *, search_body=None, accept="text/html"):
+def get_document(url, *, search_body=None, tavily_key=None, accept="text/html"):
     """Pin the approved address for TCP while verifying TLS against the DNS name."""
     parts = urlsplit(url)
     host = parts.hostname
@@ -107,7 +108,10 @@ def get_document(url, *, search_body=None, accept="text/html"):
                 raise PermissionError("Unexpected search service")
             headers["Content-Type"] = "application/json"
             if host == "api.tavily.com":
-                headers["X-Tavily-Access-Mode"] = "keyless"
+                if tavily_key:
+                    headers["Authorization"] = f"Bearer {tavily_key}"
+                else:
+                    headers["X-Tavily-Access-Mode"] = "keyless"
             else:
                 headers["Accept"] = "application/json, text/event-stream"
             conn.request("POST", path, body=search_body, headers=headers)
@@ -121,6 +125,7 @@ def get_document(url, *, search_body=None, accept="text/html"):
             response.getheader("Location"),
             response.headers.get_content_type(),
             response.getheader("Content-Security-Policy"),
+            response.getheader("Retry-After"),
         )
     finally:
         conn.close()
