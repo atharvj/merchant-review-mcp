@@ -42,6 +42,7 @@ class Investigation:
         self.attempts, self.records, self.gaps = [], [], []
         self.visited = set()
         self.directory_only = False
+        self.maps_place_id = None
         pages = None
         if req.mode == "replay":
             from .fixtures import pages_for
@@ -78,7 +79,9 @@ class Investigation:
                         if name
                         and public_url(u)
                         and host(u) == host(url)
-                        and (normalized(title) == name or (" " + name + " ") in " " + normalized(u) + " ")
+                        and (
+                            normalized(title) == name or (" " + name + " ") in " " + normalized(u) + " "
+                        )
                     }
                     row.status = "listing-discovered" if len(hits) == 1 else "no-unique-listing"
                     return sorted(hits) if len(hits) == 1 else []
@@ -152,6 +155,12 @@ class Investigation:
                 await self.visit(ctx, link, "search-lead", sample)
 
     async def browse(self, ctx):
+        if self.maps_place_id and self.nav.public and self.nav.search and self.nav.pages is None:
+            from .maps import collect
+            from pricing.serp import ENDPOINT
+
+            self.sources.calls.append(ENDPOINT)
+            await collect(ctx, self, self.maps_place_id)
         if self.req.mode == "manual":
             for url in self.req.review_urls:
                 await self.visit(ctx, url, "manual-url")
@@ -159,7 +168,9 @@ class Investigation:
         if self.nav.public and self.nav.search and self.nav.pages is None:
             from .open_data import API, lookup, subject_for
 
-            if self.directory_only or not self.nav.refusal(self.req.storefront_url, "storefront"):
+            if (
+                self.directory_only or not self.nav.refusal(self.req.storefront_url, "storefront")
+            ) and not self.maps_place_id:
                 subject = subject_for(self.req)
                 if subject:
                     self.sources.calls.append(API)
@@ -232,15 +243,24 @@ class Investigation:
             if row.status == "included":
                 assisted = (
                     provider
-                    if budget and self.req.mode != "replay" and row.origin in ("browser-text", "api-text")
+                    if budget
+                    and self.req.mode != "replay"
+                    and row.origin in ("browser-text", "api-text")
                     else None
                 )
                 if assisted:
                     budget -= 1
+                # Only use the domain label when the directory subject matched
+                # that exact origin. An arbitrary supplied name is insufficient.
+                label = None
+                if row.origin == "api-text" and self.req.storefront_url and not self.req.location:
+                    domain = site(self.req.storefront_url).split(".")[0]
+                    if domain == (self.req.merchant_name or "").casefold():
+                        label = domain
                 try:
-                    await asyncio.wait_for(interpret(row, assisted), 10)
+                    await asyncio.wait_for(interpret(row, assisted, merchant=label), 10)
                 except TimeoutError:
-                    await interpret(row)
+                    await interpret(row, merchant=label)
                     row.method = "rules-model-timeout"
         summary, section = aggregate(self.records, self.evidence)
         for key, proof in self.evidence.items():

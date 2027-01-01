@@ -61,7 +61,9 @@ class PriceRequest(Model):
         host = urlsplit(self.storefront_url).hostname
         if any(urlsplit(u).hostname != host for u in self.product_urls):
             raise ValueError("Merchant products must belong to the storefront")
-        if not all(public_url(u) for u in [self.storefront_url, *self.product_urls, *self.competitor_urls]):
+        if not all(
+            public_url(u) for u in [self.storefront_url, *self.product_urls, *self.competitor_urls]
+        ):
             raise ValueError("Unsafe public URL")
         return self
 
@@ -241,7 +243,9 @@ class Investigator:
         self.visits.append(visit)
         if body:
             try:
-                item, links = await inspect(self.context, visit, body, origin, self.images, self.evidence)
+                item, links = await inspect(
+                    self.context, visit, body, origin, self.images, self.evidence
+                )
                 if item:
                     visit.outcome = "observed" if item.evidence_id else "no-visible-offer"
                     if item.evidence_id:
@@ -261,7 +265,9 @@ class Investigator:
         if (
             lead.source == "lead"
             and result.source == "unavailable"
-            and (self.nav.public or result.issues[0] in ("unapproved-host", "read-only-approval-required"))
+            and (
+                self.nav.public or result.issues[0] in ("unapproved-host", "read-only-approval-required")
+            )
         ):
             result.source = "lead"
         return result
@@ -336,6 +342,13 @@ class Investigator:
                         ],
                     )
                 )
+            if (
+                step
+                and self.nav.public
+                and getattr(self, "search_hint", None)
+                and len(self.request.product_urls) == 1
+            ):
+                terms = f"{product.name[:65]} {self.search_hint} {market} price"
             # Never submit cookies, query parameters or raw HTML to a provider.
             if any(t in terms.lower() for t in ("@", "://", "password", "token=", "secret")):
                 self.gaps.append("Unsafe product search text withheld.")
@@ -420,7 +433,9 @@ class Investigator:
                     else:
                         await self.discover(base, candidates)
         if base.source == "api" and not retailer_verified(base):
-            self.gaps.append(f"{base.product.name[:120]} quoted by API. No browser-supported comparison.")
+            self.gaps.append(
+                f"{base.product.name[:120]} quoted by API. No browser-supported comparison."
+            )
         if not candidates and "custom-service" not in base.issues:
             self.gaps.append("No candidate listings verified or discovered.")
         self.products.append(compare(base, candidates, request.threshold_percent))
@@ -439,7 +454,9 @@ class Investigator:
                     start = self.request.storefront_url
                     home, links = await self.read(start, "storefront", "storefront")
                     links = [
-                        u for u in links if urlsplit(u).hostname == urlsplit(start).hostname and u != start
+                        u
+                        for u in links
+                        if urlsplit(u).hostname == urlsplit(start).hostname and u != start
                     ]
                     if links and "custom-service" not in home.issues:
                         product = next(
@@ -481,7 +498,8 @@ class Investigator:
                 dict.fromkeys(
                     v.stopped_before
                     for v in self.visits
-                    if v.stopped_before and v.outcome in ("unapproved-host", "read-only-approval-required")
+                    if v.stopped_before
+                    and v.outcome in ("unapproved-host", "read-only-approval-required")
                 )
             ),
             reasoning=self.reasoning,

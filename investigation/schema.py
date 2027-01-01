@@ -15,12 +15,41 @@ from website.agent import WebsiteReport
 from website.navigation import public_url
 from website.urls import URL, canonical
 
+from .acquisition import Acquisition, clean, market
 from .fixtures import CASES, OTHER
 
 InputLink = Annotated[URL, BeforeValidator(canonical)]
 
 
-class UrlInput(Model):
+class Hints(Model):
+    maps_place_id: str | None = Field(
+        None,
+        pattern=r"^(?:[A-Za-z0-9_-]{10,100}|0x[0-9a-f]{1,16}:0x[0-9a-f]{1,16})$",
+        exclude_if=lambda v: v is None,
+    )
+    product_identifier: str | None = Field(
+        None,
+        max_length=90,
+        pattern=r"^[A-Za-z0-9][A-Za-z0-9 ._+-]{1,89}$",
+        exclude_if=lambda v: v is None,
+    )
+    seller_identifier: str | None = Field(
+        None,
+        max_length=64,
+        pattern=r"^[A-Za-z0-9][A-Za-z0-9 ._-]{1,63}$",
+        exclude_if=lambda v: v is None,
+    )
+
+    @model_validator(mode="after")
+    def safe_hints(self):
+        if not all(
+            clean(v) for v in (self.product_identifier, self.seller_identifier, self.maps_place_id) if v
+        ):
+            raise ValueError("Use only public identifiers")
+        return self
+
+
+class UrlInput(Hints):
     url: InputLink
     merchant_name: Text | None = None
     location: Text | None = None
@@ -34,6 +63,8 @@ class UrlInput(Model):
     def read_only(self):
         from website.public import denied
 
+        if self.maps_place_id and not self.merchant_name:
+            raise ValueError("Supply the exact business name")
         for url in (self.url, *self.product_urls, *self.competitor_urls, *self.review_urls):
             if denied(url) == "unsafe-action":
                 raise ValueError("Choose a read-only product, store or review page")
@@ -49,6 +80,9 @@ class UrlInput(Model):
         )
         return Request(
             public_entry=self.url,
+            maps_place_id=self.maps_place_id,
+            product_identifier=self.product_identifier,
+            seller_identifier=self.seller_identifier,
             search=self.search,
             merchant_name=self.merchant_name or name.replace("-", " ").title(),
             storefront_url=f"https://{p.hostname}/",
@@ -60,7 +94,7 @@ class UrlInput(Model):
         )
 
 
-class Request(Model):
+class Request(Hints):
     # Keep legacy v2 requests byte-for-field compatible when echoed by HTTP and MCP.
     public_entry: URL | None = Field(default=None, exclude_if=lambda value: value is None)
     search: bool = Field(default=False, exclude_if=lambda value: not value)
@@ -88,7 +122,13 @@ class Request(Model):
             or urlsplit(self.public_entry).hostname != urlsplit(self.storefront_url).hostname
         ):
             raise ValueError("Invalid public entry")
-        if self.search and not self.public_entry:
+        if self.maps_place_id and (
+            not self.public_entry or not self.location or market(self.public_entry) or not self.search
+        ):
+            raise ValueError("Maps requires a non-marketplace merchant, address and search")
+        if self.seller_identifier and not (self.public_entry and market(self.public_entry)):
+            raise ValueError("Seller hint requires a marketplace URL")
+        if (self.search or self.product_identifier) and not self.public_entry:
             raise ValueError("Search option requires public URL mode")
         urls = [self.storefront_url, *self.product_urls, *self.competitor_urls, *self.review_urls]
         if self.seller_review_url:
@@ -196,6 +236,7 @@ class Usage(Model):
 
 
 class Result(Model):
+    acquisition: Acquisition | None = Field(None, exclude_if=lambda v: v is None)
     environment: Literal["synthetic", "live"]
     seller: Text | None
     checkout: URL | None

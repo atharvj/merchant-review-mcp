@@ -69,7 +69,7 @@ def hypothetical(line):
     )
 
 
-def asserted(line, hit, key):
+def asserted(line, hit, key, merchant=None):
     # Attribute the event locally. A duration or a product description alone
     # does not identify an incident or who caused it.
     before, after = line[: hit.start()], line[hit.end() :]
@@ -79,9 +79,24 @@ def asserted(line, hit, key):
     ):
         return False
     if key not in GOOD:
+        # A named service provider can itself be the subject. Require a direct
+        # assertion about the matched business, never "the store used a courier".
+        attribution = line
+        if (
+            merchant
+            and len(merchant) >= 3
+            and key == "other-complaint"
+            and re.match(
+                re.escape(merchant.casefold())
+                + r" (?:is|was) (?:[a-z]+ ){0,3}(?:the )?(?:worst|terrible|bad|awful|poor) (?:delivery company|carrier|courier)\b",
+                line,
+            )
+            and not re.search(r"\b(?:not|never|isn.t|wasn.t|neither|hardly|no)\b", before)
+        ):
+            attribution = re.sub(r"\b(?:delivery company|carrier|courier)\b", "", line, count=1)
         if re.search(
             r"\b(bank|carrier|courier|manufacturer|marketplace|platform|other seller|payment processor|delivery company)\b",
-            line,
+            attribution,
         ):
             return False
         if key == "delayed-refund" and re.search(
@@ -110,7 +125,7 @@ def asserted(line, hit, key):
     return True
 
 
-def analyze(body, evidence):
+def analyze(body, evidence, merchant=None):
     events, issues = {}, []
     previous = ""
     ironic = bool(re.search(r"/s\b|yeah,? right|🙄|great.{0,15}(?:never|still no)", body, re.I))
@@ -141,7 +156,7 @@ def analyze(body, evidence):
                 quote = body[start : body.find(clause, start + len(prior)) + len(clause)]
                 if not quote or len(quote) > 500:
                     continue
-            elif not hit or not asserted(line, hit, key):
+            elif not hit or not asserted(line, hit, key, merchant):
                 continue
             elif re.search(
                 r"\b(?:not|no|never|wasn't|was not|did not|would not|isn't|without)\s+(?:an? |any |very |at all )?$",
@@ -318,8 +333,8 @@ def propose(row, s, events):
     return True
 
 
-async def interpret(row, provider=None):
-    events, row.incidents = analyze(row.body, row.evidence_id)
+async def interpret(row, provider=None, *, merchant=None):
+    events, row.incidents = analyze(row.body, row.evidence_id, merchant)
     row.method = "rules"
     row.disagreements = []
     if provider:

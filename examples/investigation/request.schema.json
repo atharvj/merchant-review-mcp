@@ -1,6 +1,47 @@
 {
   "additionalProperties": false,
   "properties": {
+    "maps_place_id": {
+      "anyOf": [
+        {
+          "pattern": "^(?:[A-Za-z0-9_-]{10,100}|0x[0-9a-f]{1,16}:0x[0-9a-f]{1,16})$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Maps Place Id"
+    },
+    "product_identifier": {
+      "anyOf": [
+        {
+          "maxLength": 90,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9 ._+-]{1,89}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Product Identifier"
+    },
+    "seller_identifier": {
+      "anyOf": [
+        {
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9 ._-]{1,63}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Seller Identifier"
+    },
     "public_entry": {
       "anyOf": [
         {

@@ -185,7 +185,11 @@ class Report(Model):
                 not proof.response_sha256
                 or not row.source_id
                 or proof.excerpt != row.body[:440]
-                or proof.source_url != "https://api.mangrove.reviews/reviews"
+                or proof.final_url != proof.source_url
+                or (proof.platform, proof.source_url) not in {
+                    ("Mangrove", "https://api.mangrove.reviews/reviews"),
+                    ("Google Maps via SerpApi", "https://serpapi.com/search.json"),
+                }
             ):
                 raise ValueError("Incomplete provider evidence")
             row.grounded()

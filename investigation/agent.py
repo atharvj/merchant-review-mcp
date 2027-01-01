@@ -2,12 +2,14 @@
 
 import asyncio
 import os
+import re
 from datetime import datetime, timezone
 from hashlib import sha256
 from time import perf_counter
 from urllib.parse import urlsplit
 from uuid import uuid4
 
+from pricing import serp
 from pricing.agent import Investigator, PriceRequest
 from pricing.compare import retailer_verified
 from pricing.discovery import Discovery
@@ -17,8 +19,10 @@ from reviews.agent import Investigation as Reviews
 from reviews.interpret import Local
 from reviews.schema import Request as ReviewRequest
 from website.agent import Investigation, explore
-from website.public import PublicNavigator
+from website.public import PublicNavigator, denied
+from website.urls import site as domain
 
+from .acquisition import eligible, independent, market, summarize
 from .analysis import seller_identity, synthesize
 from .fixtures import scenario
 from .reasoning import Ollama, advise
@@ -49,8 +53,14 @@ class NoSearch:
         raise LookupError("provider-disabled")
 
 
+def independent_catalog(url):
+    return catalog_product(url) or bool(re.fullmatch(r"https://store\.steampowered\.com/app/\d+/?", url))
+
+
 class Agent:
-    def __init__(self, request, *, limits=None, model=None, timeout=210, documents=None, interpreter=None):
+    def __init__(
+        self, request, *, limits=None, model=None, timeout=210, documents=None, interpreter=None
+    ):
         self.request = request
         self.run = create(request)
         self.limits = limits or Limits()
@@ -62,6 +72,7 @@ class Agent:
         self.library = {}
         self.hashes = {}
         self.decisions = []
+        self.quotes = []
         self.usage = Usage()
         self.tag = os.getenv("INVESTIGATION_MODEL") or None
         self.model = model or (Ollama(self.tag) if self.tag else None)
@@ -147,6 +158,7 @@ class Agent:
             job = Investigator(prices, ctx, self.provider)
             if not self.replay and not self.search:
                 job.sources.query = disabled
+            job.search_hint = req.product_identifier
             job.nav = self.nav
             job.sources.keyless_only = self.nav.public
             job.sources.discovery = self.discovery
@@ -169,6 +181,11 @@ class Agent:
         )
         review.nav = self.nav
         review.directory_only = self.directory_only
+        if name == "reviews" and req.maps_place_id:
+            if serp.configured():
+                review.maps_place_id = req.maps_place_id
+            else:
+                self.decisions.append("Maps requested. Configure a free SerpApi key to enable it.")
         review.sources.keyless_only = self.nav.public
         review.sources.discovery = self.discovery
         review.sources.lane = "reviews"
@@ -238,19 +255,28 @@ class Agent:
             self.usage.specialist_seconds[name] = round(perf_counter() - start, 3)
 
     async def coordinate(self, ctx):
+        await self.specialists(ctx)
+        if self.nav.public:
+            await independent(self)
+
+    async def specialists(self, ctx):
         req = self.request
         await self.step("website", ctx)
         site = self.outputs.get("website")
         self.checkout = None
         if site:
             self.checkout = next(
-                (v.final_url for v in site.visits if v.purpose == "checkout" and v.outcome == "observed"),
+                (
+                    v.final_url
+                    for v in site.visits
+                    if v.purpose == "checkout" and v.outcome == "observed"
+                ),
                 None,
             )
             if self.nav.public and not self.products:
                 self.products = (
                     [req.public_entry]
-                    if self.search and catalog_product(req.public_entry)
+                    if self.search and independent_catalog(req.public_entry)
                     else list(self.nav.product_urls)
                 )
                 if self.products:
@@ -264,15 +290,15 @@ class Agent:
                     and urlsplit(v.final_url).hostname == urlsplit(req.storefront_url).hostname
                 ][:3]
                 if self.products:
-                    self.decisions.append("Reused the observed storefront product destination for pricing.")
+                    self.decisions.append(
+                        "Reused the observed storefront product destination for pricing."
+                    )
         if self.nav.public and (
             urlsplit(req.public_entry).hostname in self.nav.blocked or not self.nav.cache
         ):
-            from website.public import denied
-
             if (
                 self.search
-                and catalog_product(req.public_entry)
+                and independent_catalog(req.public_entry)
                 and not req.competitor_urls
                 and site
                 and not any(v.outcome == "private-network" for v in site.visits)
@@ -282,27 +308,32 @@ class Agent:
                     "Discovery uses the separate public catalog API. No storefront retry."
                 )
                 await self.step("pricing", ctx)
+            elif (
+                req.business_type in ("service", "subscription")
+                and not self.products
+                and not req.product_identifier
+            ):
+                self.progress(
+                    "pricing", "not-applicable", "No standardized item in the declared service scope"
+                )
             else:
                 self.progress("pricing", "unavailable", "Stopped at storefront access checks")
-            # The directory has its own public records. No delegated fetch,
-            # navigation, retry or alternate origin for an inaccessible store.
+            # A failure on the primary origin does not disable a separate source.
+            private = any(v.outcome == "private-network" for v in getattr(site, "visits", []))
             if (
+                req.review_urls
+                and not private
+                and not market(req.public_entry)
+                and all(domain(u) != self.nav.primary for u in req.review_urls)
+            ):
+                await self.step("reviews", ctx)
+            elif (
                 self.search
-                and not denied(req.public_entry)
+                and eligible(req.public_entry)
+                and (not denied(req.public_entry) or req.maps_place_id)
                 and not req.review_urls
-                and site
-                and any(
-                    v.outcome
-                    in (
-                        "access-denied",
-                        "captcha",
-                        "access_denied",
-                        "robots-disallowed",
-                        "terms-restricted",
-                    )
-                    for v in site.visits
-                )
-                and not any(v.outcome == "private-network" for v in site.visits)
+                and not private
+                and self.nav.pages is None
             ):
                 self.directory_only = True
                 self.decisions.append(
@@ -320,10 +351,14 @@ class Agent:
             and not any(v.purpose == "product" for v in site.visits)
         )
         price = (
-            bool(self.products) or req.business_type not in ("service", "subscription") and not service_page
+            bool(self.products)
+            or req.business_type not in ("service", "subscription")
+            and not service_page
         )
         if not price:
-            self.progress("pricing", "not-applicable", "No standardized item in the declared service scope")
+            self.progress(
+                "pricing", "not-applicable", "No standardized item in the declared service scope"
+            )
         actions = ["reviews"] + (["pricing"] if price else [])
         options = []
         if site and site.handoff == "different-seller" and seller_identity(site) and self.checkout:
@@ -340,7 +375,9 @@ class Agent:
         options.append("none")
         facts = sorted(set(f.field for f in site.findings)) if site else []
         default = Plan(
-            first="reviews", follow_up=options[0], focus="terms" if "return_days" in facts else "identity"
+            first="reviews",
+            follow_up=options[0],
+            focus="terms" if "return_days" in facts else "identity",
         )
         self.plan = (
             await advise(
@@ -393,9 +430,12 @@ class Agent:
                 if any(" " + v + " " in s for v in ("exa", "tavily-public", "tavily-keyed"))
                 and not s.endswith("provider-paused")
             )
+            self.usage.search_calls += sum(
+                s.startswith("Discovery SerpApi") for s in self.discovery.trace
+            )
             if "reviews" in self.outputs:
                 self.usage.search_calls += sum(
-                    a.via == "mangrove" for a in self.outputs["reviews"].attempts
+                    a.via in ("mangrove", "serpapi-maps") for a in self.outputs["reviews"].attempts
                 )
             if "pricing" in self.outputs:
                 self.usage.search_calls += sum(
@@ -407,6 +447,8 @@ class Agent:
             self.run.error = "No specialist returned a report"
             return
         result = await synthesize(self)
+        if self.nav.public:
+            result.acquisition = summarize(self)
         self.run.result = result
         self.run.status = (
             "completed"

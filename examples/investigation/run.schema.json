@@ -1,5 +1,58 @@
 {
   "$defs": {
+    "Acquisition": {
+      "additionalProperties": false,
+      "properties": {
+        "merchant_domain": {
+          "title": "Merchant Domain",
+          "type": "string"
+        },
+        "scope": {
+          "enum": [
+            "merchant",
+            "product"
+          ],
+          "title": "Scope",
+          "type": "string"
+        },
+        "marketplace": {
+          "title": "Marketplace",
+          "type": "boolean"
+        },
+        "execution": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Execution",
+          "type": "object"
+        },
+        "coverage": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Coverage",
+          "type": "object"
+        },
+        "leads": {
+          "items": {
+            "$ref": "#/$defs/Lead"
+          },
+          "maxItems": 32,
+          "title": "Leads",
+          "type": "array"
+        }
+      },
+      "required": [
+        "merchant_domain",
+        "scope",
+        "marketplace",
+        "execution",
+        "coverage",
+        "leads"
+      ],
+      "title": "Acquisition",
+      "type": "object"
+    },
     "Attempt": {
       "additionalProperties": false,
       "properties": {
@@ -799,6 +852,105 @@
         "storefront_url"
       ],
       "title": "Investigation",
+      "type": "object"
+    },
+    "Lead": {
+      "additionalProperties": false,
+      "properties": {
+        "provider": {
+          "enum": [
+            "tavily",
+            "exa",
+            "serpapi"
+          ],
+          "title": "Provider",
+          "type": "string"
+        },
+        "scope": {
+          "enum": [
+            "merchant",
+            "seller",
+            "platform",
+            "product"
+          ],
+          "title": "Scope",
+          "type": "string"
+        },
+        "classification": {
+          "enum": [
+            "unverified-lead",
+            "third-party-quote"
+          ],
+          "title": "Classification",
+          "type": "string"
+        },
+        "source": {
+          "maxLength": 140,
+          "title": "Source",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 180,
+          "title": "Title",
+          "type": "string"
+        },
+        "displayed_price": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Displayed Price"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Url"
+        },
+        "provider_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Provider Id"
+        },
+        "retrieved_at": {
+          "format": "date-time",
+          "title": "Retrieved At",
+          "type": "string"
+        },
+        "response_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Response Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "provider",
+        "scope",
+        "classification",
+        "source",
+        "title",
+        "retrieved_at",
+        "response_sha256"
+      ],
+      "title": "Lead",
       "type": "object"
     },
     "Listing": {
@@ -1889,6 +2041,17 @@
     "Result": {
       "additionalProperties": false,
       "properties": {
+        "acquisition": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Acquisition"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "environment": {
           "enum": [
             "synthetic",
@@ -2816,6 +2979,47 @@
     "investigation__schema__Request": {
       "additionalProperties": false,
       "properties": {
+        "maps_place_id": {
+          "anyOf": [
+            {
+              "pattern": "^(?:[A-Za-z0-9_-]{10,100}|0x[0-9a-f]{1,16}:0x[0-9a-f]{1,16})$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Maps Place Id"
+        },
+        "product_identifier": {
+          "anyOf": [
+            {
+              "maxLength": 90,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9 ._+-]{1,89}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Product Identifier"
+        },
+        "seller_identifier": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9 ._-]{1,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Seller Identifier"
+        },
         "public_entry": {
           "anyOf": [
             {

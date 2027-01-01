@@ -97,14 +97,14 @@ def unpack(row, subject, now):
     return text, signature, datetime.fromtimestamp(payload["iat"], timezone.utc).date()
 
 
-async def attach(ctx, task, subject, attempt, row, checksum, now):
+async def attach(ctx, task, subject, attempt, row, checksum, now, *, platform="Mangrove", endpoint=API):
     text, signature, posted = row
     key = f"api-review-{len(task.images) + 1:02}"
     page = await ctx.new_page()
     try:
         await page.set_content(
             '<meta charset="utf-8"><style>body{font:22px/1.45 sans-serif;padding:45px;overflow-wrap:anywhere}article{white-space:pre-wrap}</style>'
-            f"<strong>Mangrove API · local transcript · {posted}</strong><p>{escape(subject)}</p>"
+            f"<strong>{escape(platform)} API · local transcript · {posted}</strong><p>{escape(subject)}</p>"
             f"<article>{escape(text)}</article>"
         )
         box = await page.locator("article").bounding_box()
@@ -114,10 +114,10 @@ async def attach(ctx, task, subject, attempt, row, checksum, now):
     finally:
         await page.close()
     proof = Proof(
-        platform="Mangrove",
+        platform=platform,
         origin="api",
-        source_url=API,
-        final_url=API,
+        source_url=endpoint,
+        final_url=endpoint,
         response_sha256=checksum,
         captured_at=now,
         capture_status="observed",
@@ -176,7 +176,16 @@ async def lookup(ctx, task, subject):
             row = unpack(record, subject, now)
             if row and len(task.images) < 9 and len(attempt.evidence_ids) < 5:
                 await attach(ctx, task, subject, attempt, row, checksum, now)
-        except (KeyError, AttributeError, IndexError, ValueError, TypeError, OverflowError, OSError, Error):
+        except (
+            KeyError,
+            AttributeError,
+            IndexError,
+            ValueError,
+            TypeError,
+            OverflowError,
+            OSError,
+            Error,
+        ):
             continue
     attempt.incomplete = len(rows) - len(attempt.evidence_ids)
     if attempt.evidence_ids:

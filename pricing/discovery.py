@@ -1,6 +1,8 @@
 """Bounded Exa MCP and Tavily search. Treat all returned URLs as untrusted leads."""
 
 import asyncio
+from datetime import datetime, timezone
+from hashlib import sha256
 import http.client
 import json
 import os
@@ -23,7 +25,10 @@ def delay(header, default):
     if header:
         try:
             return max(
-                0, int(header) if header.isdecimal() else parsedate_to_datetime(header).timestamp() - time()
+                0,
+                int(header)
+                if header.isdecimal()
+                else parsedate_to_datetime(header).timestamp() - time(),
             )
         except (ValueError, TypeError, OverflowError, OSError):
             pass
@@ -110,8 +115,11 @@ class Discovery:
     def __init__(self, *, fallback=False):
         self.remaining = {"pricing": 6, "reviews": 4}
         self.trace = []
+        self.responses = []
         self.key = (
-            os.getenv("TAVILY_API_KEY", "").strip() if os.getenv("PRICING_SEARCH") == "tavily-free" else ""
+            os.getenv("TAVILY_API_KEY", "").strip()
+            if os.getenv("PRICING_SEARCH") == "tavily-free"
+            else ""
         )
         self.order = [ENDPOINT]
         if fallback:
@@ -136,7 +144,9 @@ class Discovery:
         options = {"tavily_key": self.key} if endpoint == TAVILY and self.key else {}
         try:
             reply = await asyncio.wait_for(
-                asyncio.to_thread(get_document, endpoint, search_body=body_for(endpoint, query), **options),
+                asyncio.to_thread(
+                    get_document, endpoint, search_body=body_for(endpoint, query), **options
+                ),
                 12,
             )
             code = reply.status
@@ -150,7 +160,12 @@ class Discovery:
                             _tavily_until = max(_tavily_until, until)
                 raise LookupError(f"provider-http-{code}")
             try:
-                return parse(endpoint, reply)
+                rows = parse(endpoint, reply)
+                provider = "tavily" if endpoint == TAVILY else "exa"
+                self.responses.append(
+                    (lane, provider, datetime.now(timezone.utc), sha256(reply.body).hexdigest(), rows)
+                )
+                return rows
             except LookupError as exc:
                 if endpoint == ENDPOINT and str(exc) == "provider-rate-limit":
                     with _guard:

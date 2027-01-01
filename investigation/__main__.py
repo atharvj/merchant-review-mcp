@@ -83,7 +83,9 @@ def summary(run):
                     lines.append(
                         f"  {c.status}  {c.reason}  {other.seller} {value}{delta} [{provenance(other)} · {other.evidence_id or other.provider_id or '-'}]"
                     )
-                    lines.append(f"    {other.final_url or other.url or other.deal_link or other.origin}")
+                    lines.append(
+                        f"    {other.final_url or other.url or other.deal_link or other.origin}"
+                    )
                 if item.api_only:
                     lines.append(
                         f"  Third-party quotes only. Median USD {item.api_only.median} across {len(item.api_only.sellers)} stores."
@@ -111,6 +113,10 @@ def summary(run):
             lines.append(
                 "Search rate limited. A free Tavily key can provide a separate quota. See investigation/README.md."
             )
+        if r.acquisition:
+            lines.append(f"Execution {r.acquisition.execution} | Evidence {r.acquisition.coverage}")
+            for lead in r.acquisition.leads[:6]:
+                lines.append(f"  {lead.classification} · {lead.scope} · {lead.source} · {lead.title}")
         lines.append(f"{r.usage.seconds:.1f}s | {r.usage.mode} | {len(r.evidence)} evidence files")
     return "\n".join("".join(c if c.isprintable() else " " for c in line) for line in lines)
 
@@ -122,6 +128,9 @@ def main():
     group.add_argument("--live", metavar="REQUEST_JSON")
     group.add_argument("--url", help="Public merchant or product HTTPS URL")
     p.add_argument("--merchant")
+    p.add_argument("--product-identifier")
+    p.add_argument("--seller-identifier")
+    p.add_argument("--maps-place-id")
     p.add_argument("--location")
     p.add_argument(
         "--business-type", choices=["unknown", "service", "retail", "subscription"], default="unknown"
@@ -129,7 +138,9 @@ def main():
     for key in ("product", "competitor", "review"):
         p.add_argument("--" + key, action="append", default=[], metavar="HTTPS_URL")
     p.add_argument(
-        "--no-search", action="store_true", help="Keep names and search terms off the free search service"
+        "--no-search",
+        action="store_true",
+        help="Keep names and search terms off the free search service",
     )
     p.add_argument("--model", metavar="LOCAL_TAG", help="Installed Ollama model, loopback only")
     args = p.parse_args()
@@ -139,6 +150,9 @@ def main():
         try:
             req = UrlInput(
                 url=args.url,
+                maps_place_id=args.maps_place_id,
+                product_identifier=args.product_identifier,
+                seller_identifier=args.seller_identifier,
                 merchant_name=args.merchant,
                 location=args.location,
                 business_type=args.business_type,
@@ -162,7 +176,9 @@ def main():
         if run.status == "failed":
             raise SystemExit(1)
         return
-    req = replay(args.replay) if args.replay else Request.model_validate_json(Path(args.live).read_bytes())
+    req = (
+        replay(args.replay) if args.replay else Request.model_validate_json(Path(args.live).read_bytes())
+    )
     if args.live and (req.mode != "live" or req.public_entry):
         p.error("Expected a live request")
     run, images = asyncio.run(Agent(req).investigate())

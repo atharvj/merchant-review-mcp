@@ -182,6 +182,9 @@ def parse(data, url, origin):
             "sold by": "seller",
             "pack quantity": "pack",
         }.get(key, key)
+        # A prose headline such as "Model F? More like Model A+" is not a part number.
+        if key == "model" and ("?" in value or len(value.split()) > 6):
+            continue
         if key in attrs and code(attrs[key]) != code(value):
             issues.append("contradictory-" + key)
         attrs[key] = value
