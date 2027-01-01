@@ -21,11 +21,22 @@ The command prints an analyst summary and the path to `run.json` and the origina
 - Supply `--competitor URL` up to eight times or `--review URL` up to five times to replace discovery for that specialist. Mark these investigations as manually assisted.
 - Add `--model "installed-tag"` to use an existing local Ollama model. By default the CLI uses deterministic rules unless `INVESTIGATION_MODEL` is configured.
 
-**Access and privacy.** Use only public pages you have permission to investigate. Avoid personal data, credentials and signed links. Automatic search sends merchant names, location if supplied, product names or identifiers to [Exa's free keyless MCP search](https://docs.exa.ai/reference/exa-mcp). Search returns leads. The browser must verify each eligible listing. No paid API key is read in URL mode. `--no-search` disables provider queries. The agent still checks eligible pages and linked sources. Robots and linked terms checks can miss rules. They cannot grant permission.
+**Access and privacy.** Use public pages you have permission to investigate. The default sends public search terms (merchant, location or product details) to [Exa](https://docs.exa.ai/reference/exa-mcp) and falls back to [Tavily](https://docs.tavily.com/documentation/keyless). The [Mangrove API](https://docs.mangrove.reviews/) can receive a merchant domain. For a specific public branch, supply its exact name and `--location "latitude,longitude"` in decimal degrees. This counts as assisted. Keep personal data, secrets and signed links out of inputs. Use `--no-search` to disable external providers. Eligible storefront pages and linked sources can still be visited.
+
+**Optional key.** On [Tavily](https://app.tavily.com/), sign up for the free plan, leave pay-as-you-go disabled and copy an API key from the dashboard. In the same zsh terminal run
+
+```sh
+read -rs 'TAVILY_API_KEY?Tavily key (hidden) '
+export TAVILY_API_KEY PRICING_SEARCH=tavily-free
+.venv/bin/python -m investigation --url "https://www.adafruit.com/product/4900"
+unset TAVILY_API_KEY PRICING_SEARCH
+```
+
+Press Return after pasting the hidden key. This opts into Tavily first, then Exa. A configured key uses account credits. The process cannot verify your balance. Missing keys fall back to public search. Provider diagnostics contain service names, counts and failure codes. A lead requires separate verification.
 
 Only HTTPS domains on the standard port are eligible. Tracking tags and fragments are removed. Common item selectors such as `variant`, `sku`, `size` and `color` survive. Unsupported paths, repeated selectors and unknown parameters are rejected. Keep selectors when copying a product link. A variant that cannot be verified stays out of comparisons.
 
-[How public rendering works](../docs/public-web.md) · [Live evaluation](../evaluation/results/live.md) · [HTTP and MCP](../docs/frontend.md#public-url-investigations)
+[How public rendering works](../docs/public-web.md) · [Live evaluation](../evaluation/results/acquisition.md) · [HTTP and MCP](../docs/frontend.md#public-url-investigations)
 
 ## Live configuration
 

@@ -31,8 +31,8 @@ Automatic mode sends public product search terms to a provider. The default prov
 ```
 
 - [CheapShark](https://apidocs.cheapshark.com/) resolves Steam app IDs to US store quotes. Use the returned `deal_link` for attribution when linking to an offer. The investigator never follows these redirects.
-- [Little Bird](https://littlebirdelectronics.com.au/help/public-api) and [Pi Australia](https://piaustralia.com.au/help/public-api) provide catalog quotes. They [share an operator](https://piaustralia.com.au/help/supplier-ids).
-- General web discovery uses [Tavily keyless search](https://docs.tavily.com/documentation/keyless). It may rate-limit requests. HTTP 429 stops search without a retry. Python callers can pass a different `Search` implementation to `await pricing.agent.investigate(request, provider=...)`.
+- [Little Bird](https://littlebirdelectronics.com.au/help/public-api) and [Pi Australia](https://piaustralia.com.au/help/public-api) provide read-only product data. For a single variant the product handle, timestamp and API response hash support retailer verification. The detailed comparison retains these fields even when the legacy image-only projection has no evidence ID. They [share an operator](https://piaustralia.com.au/help/supplier-ids).
+- The standalone pricing CLI uses [Tavily keyless search](https://docs.tavily.com/documentation/keyless). It may rate-limit requests. HTTP 429 stops search without a retry. Python callers can pass a different `Search` implementation to `await pricing.agent.investigate(request, provider=...)`.
 
 If keyless search is rate-limited, [create a free Tavily key](https://app.tavily.com/) and leave paid usage disabled. Use the following in a private zsh session before starting the server or CLI. The key goes only to Tavily. A key increases search capacity and grants no retailer permissions.
 
@@ -67,12 +67,12 @@ Use `--automatic` without competitors to search. Supply up to three product URLs
 
 Read `funnel` to see how far candidates got. A relevant link or title still needs verification. The browser counts cover competitor pages only. Check `visits` for merchant requests.
 
-`metrics` requires browser evidence. The separate `api_only` median requires two other stores in one CheapShark response with the same game ID, Steam app, title and currency. These are US quotes. Checkout terms and store ownership remain unverified. [Operator images](../approved_review_images/README.md) stay outside both calculations.
+`metrics` accepts verified retailer pages and exact, single-variant official retailer records. The separate `api_only` median requires two other stores in one CheapShark response with the same game ID, Steam app, title and currency. These are US quotes. Checkout terms and store ownership remain unverified. [Operator images](../approved_review_images/README.md) stay outside both calculations.
 
-- `origin` records discovery via a retailer (`retail-catalog`), comparison service (`cheapshark`), web search or manual URL. `source` distinguishes leads, API quotes, browser captures and unavailable pages. API PNGs show raw responses. Chromium renders approved HTML without scripts or external assets, so dynamic prices may be missing.
+- `origin` records discovery via a retailer (`retail-catalog`), comparison service (`cheapshark`), web search or manual URL. `source` distinguishes leads, API quotes, browser captures and unavailable pages. A catalog record can be verified without an image. Where available, CheapShark PNGs show the provider response. Dynamic prices can be missing in offline rendering.
 - Compare the visible price and title against JSON-LD. Contradictory identifiers, variants, condition, promotions or currencies can exclude a listing. Seller SKUs alone never establish identity. Seller deduplication uses names and known operators. Unreported ownership links can be missed.
 - Two independent accepted sellers are required for a median. One permits only pairwise differences. Deviation is 100 × (merchant − median) / median. Item prices exclude shipping. Delivered differences require known shipping on both sides and exclude tax. There is no currency conversion.
 - `--threshold 25` flags deviations of at least 25% in either direction for review. This illustrative default has no calibration against fraud data. No fraud judgment is made.
-- Limits are two search queries per product, six external provider requests per run, eight candidates per product, 16 document visits and 75 seconds of investigation. An optional installed `WEBSITE_LOCAL_MODEL` can select a known identifier field for a refined query via local Ollama. Rules control permissions, arithmetic and matching. See `reasoning`, `searches`, `visits` and `gaps` for the decision trail.
+- Limits are two search queries per product, six web discovery calls per specialist (public URL mode budgets catalog calls separately), eight candidates per product, 16 document visits and 75 seconds of investigation. An optional installed `WEBSITE_LOCAL_MODEL` can select a known identifier field for a refined query via local Ollama. Rules control permissions, arithmetic and matching. See `reasoning`, `searches`, `visits` and `gaps` for the decision trail.
 
 [Reproduce the evaluation](../evaluation/results/README.md)

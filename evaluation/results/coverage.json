@@ -1,0 +1,30 @@
+{
+  "assisted": {
+    "correct_duplicate_flags": 0,
+    "duplicate_flags": 0,
+    "false_negative": 7,
+    "human_experiences": 26,
+    "included": 28,
+    "merchants": 26,
+    "misattributed": 0,
+    "returned": 29,
+    "subjects": 29,
+    "transcripts": 28,
+    "true_negative": 14,
+    "true_positive": 5
+  },
+  "domain": {
+    "correct_duplicate_flags": 1,
+    "duplicate_flags": 1,
+    "false_negative": 2,
+    "human_experiences": 9,
+    "included": 12,
+    "merchants": 8,
+    "misattributed": 0,
+    "returned": 15,
+    "subjects": 13,
+    "transcripts": 13,
+    "true_negative": 6,
+    "true_positive": 1
+  }
+}

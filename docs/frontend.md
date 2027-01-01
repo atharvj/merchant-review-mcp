@@ -20,7 +20,7 @@ curl -i http://127.0.0.1:8010/v2/investigations/url \
   -d '{"url":"https://www.adafruit.com/product/3400","search":false}'
 ```
 
-The MCP equivalent is `investigate_url` with `{"request":{"url":"https://www.adafruit.com/product/3400","search":false}}`. Search defaults to true and sends public terms to an external service. See [access and privacy](../investigation/README.md#public-url-mode). Both accept `merchant_name`, `location`, `business_type`, `product_urls`, `competitor_urls` and `review_urls`. The last three take arrays. Show the analyst which inputs were supplied.
+The MCP equivalent is `investigate_url` with `{"request":{"url":"https://www.adafruit.com/product/3400","search":false}}`. Search defaults to true and sends public terms to an external service. See [access and privacy](../investigation/README.md#public-url-mode). Both accept `merchant_name`, `location`, `business_type`, `product_urls`, `competitor_urls` and `review_urls`. The last three take arrays. Show the analyst which inputs were supplied. Label review evidence with `kind=api` as a local transcript. For price evidence, `origin=retail-catalog` may have a response hash and provider ID without an image. `origin=cheapshark` is a third-party quote.
 
 Read the `Location` header from the 202 response, or poll `get_investigation` using the returned `run_id`. Reuse the existing v2 report, cancellation, history and image calls below. The expanded request carries `public_entry`. Keep the original request to resubmit. The normal start route rejects this flag. Display missing prices and inaccessible sources explicitly. Render quotations as plain text. Stop the local server with Ctrl-C.
 

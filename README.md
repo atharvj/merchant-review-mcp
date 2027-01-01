@@ -8,7 +8,7 @@ After [installation](#run-locally), try an eligible public page.
 .venv/bin/python -m investigation --url "https://www.adafruit.com/product/3400"
 ```
 
-This sends public search terms to a free search provider. Add `--no-search` to skip search. Review [access and privacy](investigation/README.md#public-url-mode) before using a new source. [Live results](evaluation/results/live.md) include blocked pages and missed offers.
+By default, public search and directory lookups are enabled. Add `--no-search` to skip them. See [access and privacy](investigation/README.md#public-url-mode) and [live results](evaluation/results/acquisition.md) for actual coverage and failures.
 
 **[Read a generated investigation](examples/investigation/README.md)** · [Frontend contract](docs/frontend.md) · [Docker and deployment](docs/deployment.md)
 
