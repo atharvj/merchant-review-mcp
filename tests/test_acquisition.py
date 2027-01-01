@@ -80,3 +80,33 @@ class Acquisition(unittest.IsolatedAsyncioTestCase):
                 self.assertNotIn("private", str(task.trace))
                 self.assertEqual(get.call_args_list[0].kwargs.get("tavily_key"), "private")
                 self.assertNotIn("tavily_key", get.call_args_list[1].kwargs)
+
+    def test_bounded_compression(self):
+        import gzip
+        from unittest.mock import Mock
+
+        from website.navigation import MAX_BODY, decoded_body
+
+        stream = Mock()
+        stream.getheader.return_value = "gzip"
+        stream.read.return_value = gzip.compress(b"<h1>Store</h1>")
+        self.assertEqual(decoded_body(stream), b"<h1>Store</h1>")
+        stream.read.return_value = stream.read.return_value[:-2]
+        with self.assertRaises(ValueError):
+            decoded_body(stream)
+        stream.read.return_value = gzip.compress(b"a" * (MAX_BODY + 100))
+        self.assertEqual(len(decoded_body(stream)), MAX_BODY + 1)
+        stream.getheader.return_value = "br"
+        with self.assertRaises(ValueError):
+            decoded_body(stream)
+
+    async def test_reserve_external_visits(self):
+        task = Investigation(Request(mode="automatic", storefront_url=ROOT))
+        task.nav = PublicNavigator(ROOT, ROOT + "item")
+        first_party = [ROOT + str(i) for i in range(8)]
+        task.visit = AsyncMock(side_effect=lambda *args: list(first_party))
+        task.sources.web_results = AsyncMock(return_value=[{"url": "https://independent.example/reviews"}])
+        with patch("reviews.open_data.lookup"):
+            await task.browse(None)
+        calls = [call.args[2] for call in task.visit.await_args_list]
+        self.assertEqual(calls[:3], ["storefront", "linked", "search-lead"])

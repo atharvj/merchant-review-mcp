@@ -293,7 +293,14 @@ class Investigator:
         identifiers = {
             k: getattr(product, k) for k in ("gtin", "mpn", "model", "sku") if getattr(product, k)
         }
-        terms = product.name[:105] + " buy price"
+        market = (
+            {"AUD": "Australia", "CAD": "Canada", "GBP": "UK", "NZD": "New Zealand", "USD": "US"}.get(
+                base.currency, ""
+            )
+            if self.nav.public
+            else ""
+        )
+        terms = (product.name[:105] + " buy price " + market).strip()
         seen = {base.url, *(x.url for x in candidates)}
         for step in range(2):
             if len(candidates) >= MAX_CANDIDATES or len(self.searches) >= 6:
@@ -324,6 +331,7 @@ class Investigator:
                             else identifiers.get(key, product.name),
                             product.color,
                             product.capacity,
+                            market,
                             "price",
                         ],
                     )

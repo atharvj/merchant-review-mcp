@@ -109,6 +109,12 @@ class Offers(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(item.product.mpn, "X23")
         self.assertEqual(provenance(item), "retailer API")
         self.assertIsNone(item.evidence_id)
+        variant["barcode"] = "internal-code"
+        uncertain = await provider.product(url)
+        self.assertEqual(uncertain.product.gtin, "")
+        self.assertIn("unverified-barcode", uncertain.metadata_fields)
+        result = compare(listing("Merchant", 30, currency="AUD"), [uncertain], Decimal(25))
+        self.assertEqual(result.candidates[0].reason, "unverified-barcode")
         data["product"]["variants"].append(variant)
         with self.assertRaises(LookupError):
             await provider.product(url)

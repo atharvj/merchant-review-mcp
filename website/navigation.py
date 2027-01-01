@@ -7,6 +7,7 @@ import os
 import re
 import socket
 import ssl
+import zlib
 from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
@@ -73,6 +74,24 @@ class Reply:
     retry_after: str | None = None
 
 
+def decoded_body(response):
+    """Cap both wire and expanded size, including servers that ignore identity."""
+    data = response.read(MAX_BODY + 1)
+    encoding = (response.getheader("Content-Encoding") or "identity").strip().lower()
+    if len(data) > MAX_BODY or encoding == "identity":
+        return data
+    if encoding not in ("gzip", "deflate"):
+        raise ValueError("Unsupported content encoding")
+    try:
+        codec = zlib.decompressobj(31 if encoding == "gzip" else 15)
+        expanded = codec.decompress(data, MAX_BODY + 1)
+    except zlib.error:
+        raise ValueError("Invalid compressed response") from None
+    if len(expanded) <= MAX_BODY and (not codec.eof or codec.unused_data):
+        raise ValueError("Incomplete or concatenated response")
+    return expanded
+
+
 def get_document(url, *, search_body=None, tavily_key=None, accept="text/html"):
     """Pin the approved address for TCP while verifying TLS against the DNS name."""
     parts = urlsplit(url)
@@ -118,7 +137,7 @@ def get_document(url, *, search_body=None, tavily_key=None, accept="text/html"):
         else:
             conn.request("GET", path, headers=headers)
         response = conn.getresponse()
-        data = response.read(MAX_BODY + 1) if response.status == 200 else b""
+        data = decoded_body(response) if response.status == 200 else b""
         return Reply(
             response.status,
             data,

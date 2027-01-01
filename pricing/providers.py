@@ -14,7 +14,7 @@ from urllib.parse import urlencode, urlsplit
 
 import httpx2
 
-from product_identity import Identity
+from product_identity import Identity, gtin
 from review_api.contract import ImageRef
 from website.navigation import MAX_BODY, get_document, public_url
 from website.public import safe
@@ -232,11 +232,13 @@ class Sources:
         v = variants[0]
         if type(v["in_stock"]) is not bool or v["in_stock"] is not record["in_stock"]:
             raise LookupError("invalid-provider-response")
+        barcode = str(v.get("barcode") or "")
+        valid = bool(gtin(barcode))
         item = Identity(
             name=record["title"],
             brand=record["vendor"] or "",
             mpn=v.get("mpn") or "",
-            gtin=v.get("barcode") or "",
+            gtin=barcode if valid else "",
             sku=v["sku"] or "",
             variant="" if v.get("title") in ("Default", "Default Title") else v.get("title") or "",
         )
@@ -252,7 +254,9 @@ class Sources:
             price=v["price"],
             currency=v["price_currency"],
             available=v["in_stock"],
-            metadata_fields=["name", "brand", "mpn", "gtin", "sku", "price", "currency", "availability"],
+            metadata_fields=[k for k, value in item.model_dump().items() if value]
+            + ["price", "currency", "availability"]
+            + (["unverified-barcode"] if barcode and not valid else []),
         )
 
     async def catalog(self, host, query):

@@ -165,6 +165,8 @@ def decide(base, item, seen):
         if unusable(base) == "out-of-stock" and match(base.product, item.product).status == "accepted":
             return "uncertain", "research-only-merchant-out-of-stock"
         return "uncertain", "merchant-unverified"
+    if any("unverified-barcode" in m.metadata_fields for m in (base, item)):
+        return "uncertain", "unverified-barcode"
     identity = match(base.product, item.product)
     if identity.status != "accepted":
         return identity.status, identity.reason
