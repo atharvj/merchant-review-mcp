@@ -115,10 +115,21 @@ async def independent(agent):
     if serp.configured() and not request.competitor_urls:
         item = products[0].merchant if len(products) == 1 else None
         query = request.product_identifier or (item.product.name if item else "")
-        if query and clean(query) and (not item or item.currency in ("", "USD")):
+        if not query and not platform:
+            path = urlsplit(request.public_entry).path
+            slug = path.rstrip("/").split("/")[-1]
+            if (
+                re.search(r"/(?:products?|dp|p|item|shop)/", path)
+                and re.fullmatch(r"[a-zA-Z0-9_-]{8,90}", slug)
+                and slug.count("-") >= 2
+            ):
+                query = slug.replace("-", " ")
+                agent.url_product_hint = True
+                d.trace.append("Discovery using a product URL hint. Merchant offer unverified.")
+        if query and query.strip() and clean(query) and (not item or item.currency in ("", "USD")):
             try:
                 data, digest = await serp.search("google_shopping", query[:120])
-                agent.quotes = shopping(data, digest)
+                agent.quotes = shopping(data, digest, query)
                 d.trace.append(f"Discovery SerpApi US shopping {len(agent.quotes)} third-party quotes")
             except (ValueError, TypeError, LookupError, TimeoutError):
                 d.trace.append("Discovery SerpApi unavailable. Check free plan, key and quota.")
@@ -128,14 +139,72 @@ async def independent(agent):
         )
 
 
-def shopping(data, digest):
+def compatible(query, title):
+    """Filter obvious conflicts before displaying leads. Never establish equivalence."""
+
+    def tokens(s):
+        words = re.findall(r"[a-z0-9]+", s.casefold().replace("’", "").replace("'", ""))
+        return {
+            w.removesuffix("s") if w in {"runners", "shoes", "skillets", "books"} else w for w in words
+        }
+
+    q, t = tokens(query), tokens(title)
+    if not q:
+        return True
+    codes = {w for w in q if len(w) >= 4 and any(c.isdigit() for c in w)}
+    if re.search(r"\(u\)|\bpre[- ]?owned\b|\b(?:set|pack) of [2-9]|\b[2-9] each per", title, re.I):
+        return False
+    # Reject quantity and cross-model bundles even if the first model matches.
+    if re.search(
+        r"\b(?:[2-9]|[1-9]\d+)[ -]?(?:bags|boxes|packs?|pieces|units|bottles|pairs|sets)\b"
+        r"|\(\d+\)\s*\+|\b(?:pack|case|set|lot) of \d+\b",
+        title, re.I,
+    ):
+        return False
+    if codes and any(w.isdigit() and len(w) >= 4 for w in t - q):
+        return False
+    if codes and not codes <= t:
+        return False
+    if q - codes and query.split()[0].casefold() in q - codes and query.split()[0].casefold() not in t:
+        return False
+    if not codes and not q <= t:
+        return False
+    if len((q & t) - codes) < min(2, len(q - codes)):
+        return False
+    for variants in (
+        {"black", "white", "red", "blue", "green", "pink", "grey", "gray"},
+        {"mini", "max", "pro", "plus", "xl"},
+    ):
+        if t & variants != q & variants:
+            return False
+    units = r"\b(\d+(?:\.\d+)?)\s*(oz|ml|gb|tb|lb|pack|ct|inch|qt)\b"
+    if set(re.findall(units, query.lower())) != set(re.findall(units, title.lower())):
+        return False
+    return not (t - q) & {
+        "replacement",
+        "compatible",
+        "bundle",
+        "used",
+        "refurbished",
+        "renewed",
+        "case",
+        "manual",
+        "instructions",
+        "accessories",
+        "rental",
+        "replica",
+    }
+
+
+def shopping(data, digest, query=""):
     rows = data.get("shopping_results")
     if not isinstance(rows, list):
         raise ValueError
     stamp = datetime.now(timezone.utc)
     quotes = []
-    for row in rows[:10]:
-        if not isinstance(row, dict) or row.get("installment"):
+    seen = set()
+    for row in rows[:40]:
+        if not isinstance(row, dict) or row.get("installment") or row.get("second_hand_condition"):
             continue
         source, title, price = (row.get(field) for field in ("source", "title", "price"))
         if not all(x and clean(x) for x in (source, title, price)):
@@ -145,6 +214,10 @@ def shopping(data, digest):
         pid = str(row.get("product_id", ""))
         if not re.fullmatch("[0-9]{1,32}", pid):
             continue
+        seller = source.strip().casefold()
+        if seller in seen or not compatible(query, title):
+            continue
+        seen.add(seller)
         quotes.append(
             Lead(
                 provider="serpapi",
@@ -158,7 +231,7 @@ def shopping(data, digest):
                 response_sha256=digest,
             )
         )
-    return quotes
+    return quotes[:10]
 
 
 def summarize(agent):
@@ -207,7 +280,8 @@ def summarize(agent):
         merchant_domain=site(req.public_entry),
         marketplace=platform,
         scope="product"
-        if req.product_identifier
+        if getattr(agent, "url_product_hint", False)
+        or req.product_identifier
         or req.product_urls
         or agent.products
         and urlsplit(req.public_entry).path != "/"

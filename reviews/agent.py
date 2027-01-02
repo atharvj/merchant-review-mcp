@@ -17,6 +17,7 @@ from pricing.agent import ERRORS, provider_issue
 from pricing.providers import Sources
 from website.browser import document
 from website.navigation import Navigator, public_url
+from website.public import denied
 from website.urls import site
 
 from .browser import collect, host, normalized
@@ -43,6 +44,7 @@ class Investigation:
         self.visited = set()
         self.directory_only = False
         self.maps_place_id = None
+        self.discover_maps = False
         pages = None
         if req.mode == "replay":
             from .fixtures import pages_for
@@ -172,9 +174,13 @@ class Investigation:
                 self.directory_only or not self.nav.refusal(self.req.storefront_url, "storefront")
             ) and not self.maps_place_id:
                 subject = subject_for(self.req)
-                if subject:
+                if subject and not denied(self.req.storefront_url):
                     self.sources.calls.append(API)
                     await lookup(ctx, self, subject)
+        if self.discover_maps and not self.records:
+            from .maps import discover
+
+            await discover(ctx, self)
         if self.directory_only:
             self.gaps.append("Storefront access stopped. Only independent API evidence considered.")
             return

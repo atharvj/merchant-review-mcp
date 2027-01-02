@@ -2,6 +2,7 @@
 
 import asyncio
 import os
+import re
 from datetime import datetime, timezone
 from hashlib import sha256
 from typing import Literal, Self
@@ -232,6 +233,13 @@ async def explore(request, navigator, context):
                         continue
                     if candidate in attempted or href == visit.final_url:
                         continue
+                    # Prefer an explicit contact page over generic "support us" links.
+                    if kind == "contact" and navigator.public:
+                        if re.search(r"/(?:donate|fundrais|giving|volunteer)", urlsplit(href).path, re.I):
+                            continue
+                        if re.search(r"/contact(?:[-/_.]|$)", urlsplit(href).path, re.I):
+                            pending[candidate] = (href, visit.final_url, text)
+                            continue
                     if candidate not in pending or purpose == "product":
                         pending[candidate] = (href, visit.final_url, text)
             if pending:

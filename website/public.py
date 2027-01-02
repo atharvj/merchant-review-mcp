@@ -221,6 +221,12 @@ class PublicNavigator(Navigator):
                 raise Stopped("host-budget")
             url = f"https://{host}/robots.txt"
             reply = await self.raw(url)
+            # Some sites canonicalize only the trailing slash. Never follow
+            # a cross-origin redirect or treat a broken redirect as permission.
+            if reply.status in (301,302,307,308) and reply.location in ("/robots.txt/",url+"/"):
+                reply = await self.raw(url+"/")
+                if reply.status != 200:
+                    self.stop(host, "robots-unavailable")
             if reply.status in (404, 410):
                 parser = Protego.parse("")
             elif reply.status == 200 and reply.mime == "text/plain" and len(reply.body) <= 512000:

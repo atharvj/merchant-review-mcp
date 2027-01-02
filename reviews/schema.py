@@ -184,7 +184,7 @@ class Report(Model):
             if proof.origin == "api" and (
                 not proof.response_sha256
                 or not row.source_id
-                or proof.excerpt != row.body[:440]
+                or proof.excerpt != row.body[:440].rstrip()
                 or proof.final_url != proof.source_url
                 or (proof.platform, proof.source_url) not in {
                     ("Mangrove", "https://api.mangrove.reviews/reviews"),

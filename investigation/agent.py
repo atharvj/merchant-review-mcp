@@ -186,6 +186,12 @@ class Agent:
                 review.maps_place_id = req.maps_place_id
             else:
                 self.decisions.append("Maps requested. Configure a free SerpApi key to enable it.")
+        review.discover_maps = bool(
+            name == "reviews" and req.public_entry and self.search and serp.configured()
+            and not market(req.public_entry) and eligible(req.public_entry) and not urls
+            and not req.maps_place_id and self.nav.pages is None
+            and not any(v.outcome == "private-network" for v in getattr(self.outputs.get("website"), "visits", []))
+        )
         review.sources.keyless_only = self.nav.public
         review.sources.discovery = self.discovery
         review.sources.lane = "reviews"
@@ -330,7 +336,7 @@ class Agent:
             elif (
                 self.search
                 and eligible(req.public_entry)
-                and (not denied(req.public_entry) or req.maps_place_id)
+                and (not denied(req.public_entry) or req.maps_place_id or (serp.configured() and not market(req.public_entry)))
                 and not req.review_urls
                 and not private
                 and self.nav.pages is None
@@ -435,7 +441,7 @@ class Agent:
             )
             if "reviews" in self.outputs:
                 self.usage.search_calls += sum(
-                    a.via in ("mangrove", "serpapi-maps") for a in self.outputs["reviews"].attempts
+                    a.via in ("mangrove", "serpapi-maps", "maps-identity") for a in self.outputs["reviews"].attempts
                 )
             if "pricing" in self.outputs:
                 self.usage.search_calls += sum(

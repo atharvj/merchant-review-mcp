@@ -8,7 +8,7 @@ See the [HTTP and MCP handoff](../docs/frontend.md) for schemas, lifecycle examp
 
 ## Public URL mode
 
-See [provider access and evidence coverage](../docs/provider-access.md) for product and seller hints, optional Maps reviews and search limits.
+See [provider access and evidence coverage](../docs/provider-access.md) for product and seller hints, optional Maps reviews and search limits. [See live results and gaps](../evaluation/results/serpapi.md).
 
 Use Python 3.12 and install Chromium as shown in the [README](../README.md#run-locally). No server, account or domain registration is needed for the CLI.
 

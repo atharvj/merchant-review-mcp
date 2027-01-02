@@ -52,6 +52,8 @@ def lookup(engine, term):
         raise LookupError("serpapi-disabled")
     if engine == "google_shopping":
         params = dict(q=term, gl="us", hl="en")
+    elif engine == "google_maps":
+        params = dict(q=term, type="search", hl="en")
     elif engine == "google_maps_reviews":
         params = {"data_id" if ":" in term else "place_id": term, "hl": "en"}
     else:
@@ -63,6 +65,7 @@ def lookup(engine, term):
             or account.get("plan_monthly_price") != 0
             or account.get("plan_name", "").casefold() not in ("free", "free plan")
             or int(account.get("plan_searches_left", 0)) < 1
+            or int(account.get("this_hour_searches", 0)) >= int(account.get("account_rate_limit_per_hour", 50))
         ):
             raise LookupError("serpapi-free-quota-unconfirmed")
         data, digest = request("search.json", dict(params, engine=engine), key)

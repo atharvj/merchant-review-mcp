@@ -118,6 +118,8 @@ def get_document(url, *, search_body=None, tavily_key=None, accept="text/html"):
         conn.sock = context.wrap_socket(
             socket.create_connection((address, 443), timeout=6), server_hostname=host
         )
+        if host == "serpapi.com":
+            conn.sock.settimeout(12)
         path = parts.path or "/"
         if parts.query:
             path += "?" + parts.query

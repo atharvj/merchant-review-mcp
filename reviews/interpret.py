@@ -27,7 +27,7 @@ RULES = {
     "counterfeit-allegation": r"counterfeit|knock[- ]?off|fake (product|item|bag|shoes)",
     "support": r"(support|service|seller|staff).{0,28}(ignored|unresponsive|rude|never (replied|responded)|did not respond|terrible)|no (reply|response)|ignored (me|my)",
     "unresolved-dispute": r"(dispute|complaint|case).{0,18}(open|unresolved|pending)|unresolved (case|dispute)",
-    "other-complaint": r"very disappointed|would not recommend|bad experience|overcharged|(?:poor|terrible|awful|rude|bad) (?:food|service|support|staff)|long wait|overpriced|overly expensive|without (?:my|our) consent|undercooked|fails? to deliver|worst (?:delivery|service|support)|(?:orders?|food|service) (?:take|took|takes) (?:a ?while|too long)",
+    "other-complaint": r"very disappointed|would not recommend|(?:bad|unpleasant|terrible|awful) experience|overcharged|(?:poor|terrible|awful|rude|bad) (?:food|service|support|staff)|long wait|overpriced|overly expensive|without (?:my|our) consent|undercooked|fails? to deliver|worst (?:delivery|service|support)|(?:orders?|food|service) (?:take|took|takes) (?:a ?while|too long)",
     "positive": r"great|excellent|recommend|wonderful|friendly|helpful|amazing|happy with|love[dt]?|on time|no (?:issues|problems)|never had (?:any )?(problems|issues)|professional|very good|good experience|better prices|very pleased|fantastic|kind and",
     "resolution": r"exchanged (?:it|the item)|fixed it|replaced (?:a |the )?(?:damaged |broken )?(?:item|product)|refunded (?:the extra charge|one charge|me|my|us)|(?:received|got) (?:my |a |the )?(?:full )?refund|refund (?:arrived|came|was issued)|resolved (?:it|my|the)|(?:issue|case|problem) (?:was |is )?resolved|replaced it|money back (?:today|yesterday)",
 }
